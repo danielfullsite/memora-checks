@@ -6,13 +6,17 @@ The Node.js 20+ ES module ships with TypeScript declarations and the `memora-che
 
 [Source quickstart and feedback](../README.md) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
 
-## Install from public source
+## Install from npm
 
-Use the [root quickstart](../README.md) to clone the independent public repository. Run the CLI directly with `node javascript/cli/check.js` from the root. For local package use, run `npm install --offline --ignore-scripts --save-dev /absolute/path/to/memora-checks/javascript` in your application. Official registry publication of 0.1.3 is not verified.
+```sh
+npm install --save-dev --ignore-scripts memora-checks@0.1.3
+```
+
+See [the npm package](https://www.npmjs.com/package/memora-checks). For source review, this repository remains available.
 
 ## Try a known regression
 
-From the `javascript` directory of the cloned repository, create two UTF-8 CSV files. The candidate retrieves a note when it should abstain. It also fixes one previous mistake. Both versions score 2/3.
+In your project directory, create two UTF-8 CSV files. The candidate retrieves a note when it should abstain. It also fixes one previous mistake. Both versions score 2/3.
 
 **baseline.csv**
 
@@ -33,7 +37,7 @@ Who is my manager?,manager,manager
 ```
 
 ```sh
-node cli/check.js baseline.csv candidate.csv --max-regressions 0 --json
+./node_modules/.bin/memora-check baseline.csv candidate.csv --max-regressions 0 --json
 ```
 
 The command exits 1 because the candidate returned the city for a rent question. For this exercise, replace **candidate.csv** with the simulated output of a corrected agent. The rent question now has an empty result and the manager answer stays correct.
@@ -48,7 +52,7 @@ Who is my manager?,manager,manager
 Run the same command with the original baseline and policy.
 
 ```sh
-node cli/check.js baseline.csv candidate.csv --max-regressions 0 --json
+./node_modules/.bin/memora-check baseline.csv candidate.csv --max-regressions 0 --json
 ```
 
 The command exits 0 with 3/3 correct and zero regressions. For a real agent, fix retrieval and regenerate the candidate from the agent's actual responses. Keep the expected answers and baseline unchanged.
@@ -123,4 +127,4 @@ Run the synthetic example in the [root quickstart](../README.md) for a reproduci
 
 ## License
 
-This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included. Version 0.1.3 is the Apache-2.0 distribution. Official registry publication has not been verified.
+This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included. Version 0.1.3 is the Apache-2.0 distribution. Version 0.1.3 is listed on npm.
