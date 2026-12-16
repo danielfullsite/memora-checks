@@ -1,12 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Synthetic offline top-1 retrieval regression demo; no model or API key."""
+import argparse
 import json
 from importlib.metadata import version
-from langchain_core.documents import Document
-from langchain_core.retrievers import BaseRetriever as LangChainRetriever
-from llama_index.core import QueryBundle
-from llama_index.core.retrievers import BaseRetriever as LlamaRetriever
-from llama_index.core.schema import NodeWithScore, TextNode
 from memora_checks import collect, check
 
 cases = [
@@ -18,21 +14,36 @@ baseline = {"returns": "returns:v2", "billing": "billing:old", "shipping": "ship
 candidate = {"returns": "returns:v1", "billing": "billing:v1", "shipping": "shipping:v1"}
 fixed = {row["question"]: row["expected"] for row in cases}
 
-class SyntheticLangChain(LangChainRetriever):
-    lookup: dict[str, str]
+def build_langchain(lookup):
+    from langchain_core.documents import Document
+    from langchain_core.retrievers import BaseRetriever as LangChainRetriever
 
-    def _get_relevant_documents(self, query, *, run_manager):
-        key = self.lookup.get(query)
-        return [Document(page_content="Synthetic", metadata={"knowledge_id": key})] if key else []
+    class SyntheticLangChain(LangChainRetriever):
+        lookup: dict[str, str]
 
-class SyntheticLlamaIndex(LlamaRetriever):
-    def __init__(self, lookup):
-        super().__init__()
-        self.lookup = lookup
+        def _get_relevant_documents(self, query, *, run_manager):
+            key = self.lookup.get(query)
+            return [Document(page_content="Synthetic", metadata={"knowledge_id": key})] if key else []
 
-    def _retrieve(self, query_bundle: QueryBundle):
-        key = self.lookup.get(query_bundle.query_str)
-        return [NodeWithScore(node=TextNode(text="Synthetic", metadata={"knowledge_id": key}), score=1.0)] if key else []
+    return langchain_callback(SyntheticLangChain(lookup=lookup))
+
+
+def build_llamaindex(lookup):
+    from llama_index.core import QueryBundle
+    from llama_index.core.retrievers import BaseRetriever as LlamaRetriever
+    from llama_index.core.schema import NodeWithScore, TextNode
+
+    class SyntheticLlamaIndex(LlamaRetriever):
+        def __init__(self, lookup):
+            super().__init__()
+            self.lookup = lookup
+
+        def _retrieve(self, query_bundle: QueryBundle):
+            key = self.lookup.get(query_bundle.query_str)
+            return [NodeWithScore(node=TextNode(text="Synthetic", metadata={"knowledge_id": key}), score=1.0)] if key else []
+
+    return llamaindex_callback(SyntheticLlamaIndex(lookup))
+
 
 def top_id(items, metadata):
     if not items:
@@ -48,15 +59,25 @@ def langchain_callback(retriever):
 def llamaindex_callback(retriever):
     return lambda question: top_id(retriever.retrieve(question), lambda x: x.node.metadata)
 
-for name, build in [
-    ("langchain", lambda lookup: langchain_callback(SyntheticLangChain(lookup=lookup))),
-    ("llamaindex", lambda lookup: llamaindex_callback(SyntheticLlamaIndex(lookup))),
-]:
-    base = collect(cases, build(baseline))
-    bad = check(base, collect(cases, build(candidate)), max_regressions=0, min_accuracy=66)
-    good = check(base, collect(cases, build(fixed)), max_regressions=0, min_accuracy=66)
-    assert (bad.baseline_correct, bad.correct, bad.wins, bad.losses, bad.passed) == (2,2,1,1,False)
-    assert (good.correct, good.losses, good.passed) == (3,0,True)
-    print(name, json.dumps({"regression": bad.to_dict(), "fixed": good.to_dict()}))
-for pkg in ("memora-checks", "langchain-core", "llama-index-core"):
-    print(pkg, version(pkg))
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--framework", choices=("langchain", "llamaindex", "both"),
+                        default="both", help="Run just the selected framework (default: both).")
+    args = parser.parse_args(argv)
+    builders = {"langchain": (build_langchain, "langchain-core"),
+                "llamaindex": (build_llamaindex, "llama-index-core")}
+    selected = tuple(builders) if args.framework == "both" else (args.framework,)
+    for name in selected:
+        build, package = builders[name]
+        base = collect(cases, build(baseline))
+        bad = check(base, collect(cases, build(candidate)), max_regressions=0, min_accuracy=66)
+        good = check(base, collect(cases, build(fixed)), max_regressions=0, min_accuracy=66)
+        assert (bad.baseline_correct, bad.correct, bad.wins, bad.losses, bad.passed) == (2,2,1,1,False)
+        assert (good.correct, good.losses, good.passed) == (3,0,True)
+        print(name, json.dumps({"regression": bad.to_dict(), "fixed": good.to_dict()}))
+        print(package, version(package))
+    print("memora-checks", version("memora-checks"))
+
+
+if __name__ == "__main__":
+    main()
