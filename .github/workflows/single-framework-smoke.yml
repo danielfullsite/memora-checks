@@ -1,0 +1,56 @@
+name: Independent framework onboarding smoke
+on:
+  push:
+    branches: [verify/single-framework-onboarding-20261216]
+    paths: [".github/workflows/single-framework-smoke.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: independent-framework-onboarding-20261216
+  cancel-in-progress: true
+jobs:
+  isolation:
+    if: github.repository == 'danielfullsite/memora-checks'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [langchain, llamaindex, both]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.11"
+      - name: Install only selected public dependencies in fresh venv
+        env:
+          FRAMEWORK: ${{ matrix.framework }}
+        run: |
+          python -m venv "$RUNNER_TEMP/memora-venv"
+          PY="$RUNNER_TEMP/memora-venv/bin/python"
+          "$PY" -m pip install --no-cache-dir --only-binary=:all: memora-checks==0.1.3
+          if [ "$FRAMEWORK" = langchain ] || [ "$FRAMEWORK" = both ]; then
+            "$PY" -m pip install --no-cache-dir --only-binary=:all: langchain-core==1.9.5
+          fi
+          if [ "$FRAMEWORK" = llamaindex ] || [ "$FRAMEWORK" = both ]; then
+            "$PY" -m pip install --no-cache-dir --only-binary=:all: llama-index-core==0.14.26
+          fi
+          "$PY" -m pip check
+      - name: Verify absent optional dependency and run synthetic regression check
+        env:
+          FRAMEWORK: ${{ matrix.framework }}
+        run: |
+          PY="$RUNNER_TEMP/memora-venv/bin/python"
+          if [ "$FRAMEWORK" = langchain ]; then
+            "$PY" -c 'import importlib.util; assert importlib.util.find_spec("llama_index") is None; print("llama_index absent")'
+          elif [ "$FRAMEWORK" = llamaindex ]; then
+            "$PY" -c 'import importlib.util; assert importlib.util.find_spec("langchain_core") is None; print("langchain_core absent")'
+          fi
+          workdir="$(mktemp -d)"
+          env -i PATH="$PATH" HOME="$workdir" LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false "$PY" examples/framework_retrieval.py --framework "$FRAMEWORK"
+          if [ "$FRAMEWORK" = both ]; then
+            env -i PATH="$PATH" HOME="$workdir" LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false "$PY" examples/framework_retrieval.py
+          fi
+          echo "NATIVE ISOLATION $FRAMEWORK PASS"
