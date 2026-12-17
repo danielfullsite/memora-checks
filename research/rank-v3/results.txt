@@ -1,0 +1,9 @@
+dense scifact [0.787611, 0.62697] [0.766, 0.569903] {'n': 300, 'same': 199, 'down': 40, 'up': 35, 'out3': 18, 'in3': 8}
+dense nfcorpus [0.14915, 0.515083] [0.155378, 0.515844] {'n': 323, 'same': 53, 'down': 11, 'up': 8, 'out3': 5, 'in3': 5}
+dense combined {'n': 623, 'same': 252, 'down': 51, 'up': 43, 'out3': 23, 'in3': 13}
+hybrid scifact [0.787611, 0.62697] [0.847556, 0.645464] {'n': 300, 'same': 233, 'down': 39, 'up': 44, 'out3': 11, 'in3': 15}
+hybrid nfcorpus [0.14915, 0.515083] [0.172697, 0.546644] {'n': 323, 'same': 87, 'down': 16, 'up': 13, 'out3': 6, 'in3': 7}
+hybrid combined {'n': 623, 'same': 320, 'down': 55, 'up': 57, 'out3': 17, 'in3': 22}
+rerank scifact [0.787611, 0.62697] [0.787611, 0.610656] {'n': 300, 'same': 242, 'down': 52, 'up': 50, 'out3': 12, 'in3': 21}
+rerank nfcorpus [0.14915, 0.515083] [0.14915, 0.543879] {'n': 323, 'same': 222, 'down': 34, 'up': 55, 'out3': 12, 'in3': 23}
+rerank combined {'n': 623, 'same': 464, 'down': 86, 'up': 105, 'out3': 24, 'in3': 44}
