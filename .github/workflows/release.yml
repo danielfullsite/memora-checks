@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Publish only the selected registry after a reviewed v0.1.3 tag
+        description: Publish only the selected registry after a reviewed v0.1.4 tag
         type: choice
         default: verify
         options: [verify, npm, pypi]
@@ -30,6 +30,7 @@ jobs:
           mkdir -p dist/npm dist/pypi
           (cd javascript && npm pack --ignore-scripts --pack-destination ../dist/npm)
           python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist/pypi ./python
+          python scripts/verify-release-artifacts.py dist/npm dist/pypi
           python -m pip install --no-index --no-deps dist/pypi/*.whl
           memora-checks --version
           mkdir -p /tmp/memora-smoke
@@ -42,7 +43,7 @@ jobs:
           path: dist/
           if-no-files-found: error
   npm:
-    if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.3'
+    if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.4'
     needs: verify
     environment: npm
     runs-on: ubuntu-latest
@@ -60,7 +61,7 @@ jobs:
           path: dist
       - run: npm publish --access public --ignore-scripts dist/npm/*.tgz
   pypi:
-    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.3'
+    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.4'
     needs: verify
     environment: pypi
     runs-on: ubuntu-latest

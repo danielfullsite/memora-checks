@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 __all__ = ["Report", "check", "collect"]
 
 _MAX_CASES = 100_000

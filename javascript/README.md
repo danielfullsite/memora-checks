@@ -4,7 +4,7 @@ Compare a candidate retrieval run to an approved baseline. Fail the build when a
 
 The Node.js 20+ ES module ships with TypeScript declarations and the `memora-check` command. It has no runtime dependencies. Checks on existing files run locally without a server, model or account.
 
-[Source quickstart and feedback](../README.md) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
+[Source quickstart and feedback](https://github.com/danielfullsite/memora-checks#readme) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
 
 ## Why does RAG still retrieve outdated documents?
 
@@ -15,7 +15,7 @@ The current policy ranks first, but an obsolete revision reaches the model at ra
 ## Install from npm
 
 ```sh
-npm install --save-dev --ignore-scripts memora-checks@0.1.3
+npm install --save-dev --ignore-scripts memora-checks@0.1.4
 ```
 
 See [the npm package](https://www.npmjs.com/package/memora-checks). For source review, this repository remains available.
@@ -129,8 +129,8 @@ The optional **Review counts in Memora** link in that Markdown opens an editable
 | 1    | One or both thresholds missed                                           |
 | 2    | Invalid input, bad arguments, incompatible cases or summary write error |
 
-Run the synthetic example in the [root quickstart](../README.md) for a reproducible paired comparison.
+Run the synthetic example in the [root quickstart](https://github.com/danielfullsite/memora-checks#readme) for a reproducible paired comparison.
 
 ## License
 
-This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included. Version 0.1.3 is the Apache-2.0 distribution. Version 0.1.3 is listed on npm.
+This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included.

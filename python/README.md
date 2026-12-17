@@ -2,7 +2,7 @@
 
 Catch newly incorrect memory lookups after changing an agent, even when overall accuracy improves. Python 3.10 or newer, no runtime dependencies. The check runs locally and requires no account.
 
-[Source quickstart and feedback](../README.md) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
+[Source quickstart and feedback](https://github.com/danielfullsite/memora-checks#readme) · [Standalone GitHub Action](https://github.com/danielfullsite/memora-action)
 
 ## Why does RAG still retrieve outdated documents?
 
@@ -15,7 +15,7 @@ The current policy ranks first, but an obsolete revision reaches the model at ra
 In an active Python virtual environment:
 
 ```sh
-python -m pip install memora-checks==0.1.3
+python -m pip install memora-checks==0.1.4
 ```
 
 Check the [PyPI package](https://pypi.org/project/memora-checks/) and use `python -m memora_checks` for the CLI. The public source remains available for review.
@@ -81,8 +81,8 @@ For CI, use the reviewed local source on the runner and generate your own candid
 
 ## Develop
 
-Run the [root synthetic example](../README.md) with the installed CLI. To build from source, run `python -m pip wheel . --no-deps --wheel-dir dist` from the repository's `python` directory.
+Run the [root synthetic example](https://github.com/danielfullsite/memora-checks#readme) with the installed CLI. To build from source, run `python -m pip wheel . --no-deps --wheel-dir dist` from the repository's `python` directory.
 
 ## License
 
-This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included. Version 0.1.3 is the Apache-2.0 distribution. Version 0.1.3 is listed on PyPI.
+This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTICE. Hosted Memora services and proprietary modules are not included.
