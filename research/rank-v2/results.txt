@@ -1,0 +1,8 @@
+scifact
+{"after": 0.70594444, "before": 0.72427778, "down": 22, "gained3": 2, "k": 5, "lost3": 7, "n": 300, "same_hits": 213, "up": 13}
+{"after": 0.75955556, "before": 0.78761111, "down": 35, "gained3": 3, "k": 10, "lost3": 9, "n": 300, "same_hits": 228, "up": 18}
+{"after": 0.82911111, "before": 0.82922222, "down": 47, "gained3": 3, "k": 20, "lost3": 9, "n": 300, "same_hits": 250, "up": 24}
+nfcorpus
+{"after": 0.1215142, "before": 0.11954184, "down": 14, "gained3": 6, "k": 5, "lost3": 4, "n": 323, "same_hits": 145, "up": 16}
+{"after": 0.1475782, "before": 0.14914999, "down": 22, "gained3": 4, "k": 10, "lost3": 4, "n": 323, "same_hits": 161, "up": 19}
+{"after": 0.17548577, "before": 0.17879386, "down": 20, "gained3": 6, "k": 20, "lost3": 6, "n": 323, "same_hits": 157, "up": 18}
