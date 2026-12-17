@@ -4,6 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from check import report
+
 ROOT = Path(__file__).parent
 
 
@@ -15,7 +17,19 @@ class Checks(unittest.TestCase):
         r = self.run_check("after.json", "--before", "before.json", "--k", "2")
         self.assertEqual(r.returncode, 1)
         self.assertEqual(json.loads(r.stdout), dict(cases=4, k=2, passing=1, missing=1,
-            stale=1, invalid_anchor=1, regressions=3, fixes=1, lost_evidence_cases=1))
+            stale=1, invalid_anchor=1, regressions=3, fixes=1,
+            new_missing=1, resolved_missing=1, new_stale=1, resolved_stale=0,
+            new_invalid_anchor=1, resolved_invalid_anchor=0, lost_evidence_cases=1))
+
+    def test_counts_new_defect_on_already_failing_case(self):
+        before = {"q": ({"current"}, {"retired"}, [], True)}
+        after = {"q": ({"current"}, {"retired"}, ["retired"], True)}
+        self.assertEqual(
+            report(after, 1, before)["new_stale"], 1
+        )
+        self.assertEqual(
+            report(after, 1, before)["regressions"], 0
+        )
 
     def test_cutoff(self):
         self.assertEqual(json.loads(self.run_check("after.json", "--k", "1").stdout)["stale"], 0)

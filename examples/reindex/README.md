@@ -26,7 +26,7 @@ Rerun the same queries. Save fresh ranked IDs as `run2.json`. Keep the labels an
 python check.py run2.json --before run1.json --k 2
 ```
 
-Exit 0 means all current checks pass, 1 means at least one failed, 2 means invalid input. Regressions and fixes count changes in whole-case pass status. Lost evidence counts cases that dropped any previously retrieved required ID, even if already failing. Duplicate IDs consume ranks. Required means **all** listed IDs must appear. Forbidden means **none** may appear. These checks cannot establish answer correctness or independently prove a rebuild occurred.
+Exit 0 means all current checks pass, 1 means at least one failed, 2 means invalid input. Regressions and fixes count changes in whole-case pass status. `new_missing`, `new_stale` and `new_invalid_anchor` also reveal a newly introduced defect even when that case was already failing for another reason; their `resolved_*` counterparts show only that individual defect clearing. Lost evidence counts cases that dropped any previously retrieved required ID, even if already failing. Duplicate IDs consume ranks. Required means **all** listed IDs must appear. Forbidden means **none** may appear. These checks cannot establish answer correctness or independently prove a rebuild occurred.
 
 ## Three regression tests to adapt
 

@@ -51,6 +51,9 @@ def report(rows, k, previous=None):
         old = evaluate(previous, k)
         out["regressions"] = sum(not any(old[q]) and any(current[q]) for q in rows)
         out["fixes"] = sum(any(old[q]) and not any(current[q]) for q in rows)
+        for i, name in enumerate(("missing", "stale", "invalid_anchor")):
+            out[f"new_{name}"] = sum(not old[q][i] and current[q][i] for q in rows)
+            out[f"resolved_{name}"] = sum(old[q][i] and not current[q][i] for q in rows)
         out["lost_evidence_cases"] = sum(
             bool((rows[q][0] & set(previous[q][2][:k])) - set(rows[q][2][:k])) for q in rows
         )
