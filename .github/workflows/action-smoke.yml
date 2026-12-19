@@ -1,0 +1,71 @@
+name: Standalone release gate smoke
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/action-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Create synthetic fixtures only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, uuid
+          p = pathlib.Path('smoke')
+          p.mkdir()
+          b = [
+              {'question':'returns','expected':'current','actual':'current'},
+              {'question':'billing','expected':'correct','actual':'wrong'},
+              {'question':'shipping','expected':'standard','actual':'standard'}
+          ]
+          f = [b[0], {**b[1], 'actual':'correct'}, b[2]]
+          c = [{**b[0], 'actual':'obsolete'}, f[1], b[2]]
+          project = {'format':'memora-project','version':1,'project':{'id':str(uuid.uuid4()),'name':'Synthetic test only','baseline':0,'critical':[0],'maxRegressions':0,'minAccuracy':0,'runs':[{'label':'reviewed','cases':b},{'label':'corrected','cases':f}]}}
+          for n,x in [('project',project),('bad',c),('good',f),('invalid',[])]:
+              (p/f'{n}.json').write_text(json.dumps(x))
+          PY
+      - uses: danielfullsite/memora-action@3fc08850af38469e04a157c7c26a029cb66b4d5f
+        id: bad
+        continue-on-error: true
+        with:
+          project: smoke/project.json
+          candidate: smoke/bad.json
+      - uses: danielfullsite/memora-action@3fc08850af38469e04a157c7c26a029cb66b4d5f
+        id: good
+        with:
+          project: smoke/project.json
+          candidate: smoke/good.json
+      - uses: danielfullsite/memora-action@3fc08850af38469e04a157c7c26a029cb66b4d5f
+        id: invalid
+        continue-on-error: true
+        with:
+          project: smoke/project.json
+          candidate: smoke/invalid.json
+      - name: Assert all three expected decisions
+        env:
+          BAD_OUTCOME: ${{ steps.bad.outcome }}
+          BAD_STATUS: ${{ steps.bad.outputs.status }}
+          BAD_REGRESSIONS: ${{ steps.bad.outputs.regressions }}
+          BAD_CRITICAL: ${{ steps.bad.outputs.criticalFailures }}
+          GOOD_STATUS: ${{ steps.good.outputs.status }}
+          GOOD_CORRECT: ${{ steps.good.outputs.correct }}
+          INVALID_OUTCOME: ${{ steps.invalid.outcome }}
+          INVALID_STATUS: ${{ steps.invalid.outputs.status }}
+        shell: bash
+        run: |
+          test "$BAD_OUTCOME" = failure
+          test "$BAD_STATUS" = FAIL
+          test "$BAD_REGRESSIONS" = 1
+          test "$BAD_CRITICAL" = 1
+          test "$GOOD_STATUS" = PASS
+          test "$GOOD_CORRECT" = 3
+          test "$INVALID_OUTCOME" = failure
+          test "$INVALID_STATUS" = INVALID
