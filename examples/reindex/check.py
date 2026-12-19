@@ -5,8 +5,17 @@ import sys
 from pathlib import Path
 
 
+def reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError
+        result[key] = value
+    return result
+
+
 def load(path):
-    data = json.loads(path.read_text(encoding="utf8"))
+    data = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=reject_duplicate_keys)
     if not isinstance(data, list) or not data:
         raise ValueError
     result = {}

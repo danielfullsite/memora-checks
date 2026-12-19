@@ -28,6 +28,8 @@ python check.py run2.json --before run1.json --k 2
 
 Exit 0 means all current checks pass, 1 means at least one failed, 2 means invalid input. Regressions and fixes count changes in whole-case pass status. Lost evidence counts cases that dropped any previously retrieved required ID, even if already failing. Duplicate IDs consume ranks. Required means **all** listed IDs must appear. Forbidden means **none** may appear. These checks cannot establish answer correctness or independently prove a rebuild occurred.
 
+Malformed JSON and duplicate object keys are rejected with exit 2, so an accidental repeated `retrieved` or label field cannot silently replace an earlier value. Error messages do not print the input.
+
 ## Three regression tests to adapt
 
 - **Rewrite and move.** Rewrite a file with a unique new phrase and move a different file outside the indexed folder. After indexing settles, query both. Require the rewritten file on its new phrase and forbid the moved file at every rank within k. Also check the backing store because an absent search hit cannot prove deletion.
