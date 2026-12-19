@@ -44,4 +44,6 @@ For a live index use [the framework notebooks](../README.md). Hold query IDs, re
 
 ## Independent replication
 
-To challenge the result, recompute the two means from ranks.json in another implementation. Then change the tokenizer or corpus and report the full grid, the dataset version, missing IDs and differences, including failures to reproduce. [Open a replication report](https://github.com/danielfullsite/memora-checks/issues/new?title=SciFact%20replication). Do not include private data.
+For a quick check of the saved rankings, run `python verify_ranks.py`. It independently recomputes the two means and the lost/gained IDs from `ranks.json`, without the corpus or a framework. It uses the same saved judgments and rankings, so it does not independently validate their generation or the selection of the counterexample.
+
+To challenge the result, recompute the rankings and means from the public data, or change the tokenizer or corpus and report the full grid, the dataset version, missing IDs and differences, including failures to reproduce. [Open a replication report](https://github.com/danielfullsite/memora-checks/issues/new?title=SciFact%20replication). Do not include private data.
