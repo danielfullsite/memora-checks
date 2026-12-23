@@ -1,0 +1,214 @@
+[
+  {
+    "mode": "sync",
+    "cleanup": "incremental",
+    "healthy": {
+      "linked_before_final": 1,
+      "deleted": 1,
+      "old_present": false,
+      "ranked": [
+        "manual-v2"
+      ]
+    },
+    "candidate": {
+      "linked_before_final": 0,
+      "deleted": 0,
+      "old_present": true,
+      "ranked": [
+        "manual-v2",
+        "manual-v1"
+      ]
+    },
+    "healthy_result": {
+      "version": 1,
+      "decision": "PASS",
+      "reasons": [],
+      "rows": [
+        {
+          "number": 1,
+          "decision": "PASS",
+          "reasons": [],
+          "oldRank": 1,
+          "newRank": 1
+        }
+      ]
+    },
+    "candidate_result": {
+      "version": 1,
+      "decision": "BLOCK",
+      "reasons": [
+        "forbidden"
+      ],
+      "rows": [
+        {
+          "number": 1,
+          "decision": "BLOCK",
+          "reasons": [
+            "forbidden"
+          ],
+          "oldRank": 1,
+          "newRank": 1
+        }
+      ]
+    }
+  },
+  {
+    "mode": "sync",
+    "cleanup": "scoped_full",
+    "healthy": {
+      "linked_before_final": 1,
+      "deleted": 1,
+      "old_present": false,
+      "ranked": [
+        "manual-v2"
+      ]
+    },
+    "candidate": {
+      "linked_before_final": 0,
+      "deleted": 0,
+      "old_present": true,
+      "ranked": [
+        "manual-v2",
+        "manual-v1"
+      ]
+    },
+    "healthy_result": {
+      "version": 1,
+      "decision": "PASS",
+      "reasons": [],
+      "rows": [
+        {
+          "number": 1,
+          "decision": "PASS",
+          "reasons": [],
+          "oldRank": 1,
+          "newRank": 1
+        }
+      ]
+    },
+    "candidate_result": {
+      "version": 1,
+      "decision": "BLOCK",
+      "reasons": [
+        "forbidden"
+      ],
+      "rows": [
+        {
+          "number": 1,
+          "decision": "BLOCK",
+          "reasons": [
+            "forbidden"
+          ],
+          "oldRank": 1,
+          "newRank": 1
+        }
+      ]
+    }
+  },
+  {
+    "mode": "async",
+    "cleanup": "incremental",
+    "healthy": {
+      "linked_before_final": 1,
+      "deleted": 1,
+      "old_present": false,
+      "ranked": [
+        "manual-v2"
+      ]
+    },
+    "candidate": {
+      "linked_before_final": 0,
+      "deleted": 0,
+      "old_present": true,
+      "ranked": [
+        "manual-v2",
+        "manual-v1"
+      ]
+    },
+    "healthy_result": {
+      "version": 1,
+      "decision": "PASS",
+      "reasons": [],
+      "rows": [
+        {
+          "number": 1,
+          "decision": "PASS",
+          "reasons": [],
+          "oldRank": 1,
+          "newRank": 1
+        }
+      ]
+    },
+    "candidate_result": {
+      "version": 1,
+      "decision": "BLOCK",
+      "reasons": [
+        "forbidden"
+      ],
+      "rows": [
+        {
+          "number": 1,
+          "decision": "BLOCK",
+          "reasons": [
+            "forbidden"
+          ],
+          "oldRank": 1,
+          "newRank": 1
+        }
+      ]
+    }
+  },
+  {
+    "mode": "async",
+    "cleanup": "scoped_full",
+    "healthy": {
+      "linked_before_final": 1,
+      "deleted": 1,
+      "old_present": false,
+      "ranked": [
+        "manual-v2"
+      ]
+    },
+    "candidate": {
+      "linked_before_final": 0,
+      "deleted": 0,
+      "old_present": true,
+      "ranked": [
+        "manual-v2",
+        "manual-v1"
+      ]
+    },
+    "healthy_result": {
+      "version": 1,
+      "decision": "PASS",
+      "reasons": [],
+      "rows": [
+        {
+          "number": 1,
+          "decision": "PASS",
+          "reasons": [],
+          "oldRank": 1,
+          "newRank": 1
+        }
+      ]
+    },
+    "candidate_result": {
+      "version": 1,
+      "decision": "BLOCK",
+      "reasons": [
+        "forbidden"
+      ],
+      "rows": [
+        {
+          "number": 1,
+          "decision": "BLOCK",
+          "reasons": [
+            "forbidden"
+          ],
+          "oldRank": 1,
+          "newRank": 1
+        }
+      ]
+    }
+  }
+]

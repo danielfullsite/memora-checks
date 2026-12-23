@@ -19,6 +19,7 @@ Local, open source (Apache-2.0), no account and no model key.
 | Record what a LangChain chain retrieves, without changing it | [LangChain recorder](python/README.md#langchain) |
 | Compare two captured Dify retrieval runs | [Dify capture guide and local demo](examples/dify-capture/) (Marketplace review pending) |
 | Compare Knolo receipt integrity with paired retrieval checks | [Local Knolo receipt demo](examples/knolo-receipts/) |
+| Detect retired LangChain chunks after an interrupted reindex | [Local timeout and stale revision check](examples/langchain-reindex-timeout/) |
 | Fail a build when the first result gets worse | [Python and Node.js CLI](#reproduce-a-regression-in-minutes-free-local) |
 | Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
 | See the same two runs side by side, or check one query, in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
