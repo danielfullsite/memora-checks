@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "memora-checks"
-version = "0.1.6"
+version = "0.1.7"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 description = "RAG regression testing: compare two retrieval runs question by question and see which ones lost their source"
