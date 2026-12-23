@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-WORDS_INDEXED = 40
+WORDS_INDEXED = 12
 STOP = set("a an and are can do every from has have how i is of on or the to what when you".split())
 
 

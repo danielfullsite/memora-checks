@@ -1,0 +1,58 @@
+# Copy to .github/workflows/retrieval-check.yml
+name: Retrieval check
+
+on:
+  pull_request:
+    # Run it only when something that affects retrieval changes:
+    # paths: ["app/search/**", "docs/**", "requirements.txt"]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Ask the same questions before and after the change
+        shell: bash
+        run: |
+          # The first parent of the pull request's test merge is the target branch.
+          git worktree add --quiet --detach "$RUNNER_TEMP/before" HEAD^1
+          cp retrieval_check.py retrieval_questions.json "$RUNNER_TEMP/before/"
+          run() {
+            python -m venv "$RUNNER_TEMP/venv-$1"
+            "$RUNNER_TEMP/venv-$1/bin/pip" install --quiet memora-checks==0.1.6 -r "$2/requirements.txt"
+            (cd "$2" && "$RUNNER_TEMP/venv-$1/bin/python" retrieval_check.py "$RUNNER_TEMP/$1.jsonl")
+          }
+          run before "$RUNNER_TEMP/before"
+          run after "$PWD"
+
+      - name: Name the questions that lost their source
+        shell: bash
+        run: |
+          status=0
+          "$RUNNER_TEMP/venv-after/bin/memora-checks" "$RUNNER_TEMP/before.jsonl" "$RUNNER_TEMP/after.jsonl" --k 5 > "$RUNNER_TEMP/report.txt" || status=$?
+          cat "$RUNNER_TEMP/report.txt"
+          { echo '```text'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      # Keeps both runs next to the pull request, so the decision can be reviewed later.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retrieval-check
+          path: |
+            ${{ runner.temp }}/before.jsonl
+            ${{ runner.temp }}/after.jsonl
+            ${{ runner.temp }}/report.txt
+          if-no-files-found: ignore
+          retention-days: 30
