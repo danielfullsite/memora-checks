@@ -143,6 +143,28 @@ print(report.passed, report.wins, report.losses)  # True 1 0
 
 `collect(cases, callback)` validates every label before starting. It calls `callback(question)` once per row, in order, passing only the trimmed question. Return the first note ID or `None` for abstention. A callback exception propagates to the caller. The callback may contact your provider if you configure it to do so. Each returned row includes the question, optional category, expected ID and new actual ID. Treat this data as sensitive.
 
+### Export first results from Chroma
+
+Pass the dictionary returned by `collection.query(...)` and one expected ID per query.
+The adapter reads only `ids`. It uses the first hit in each list and records an empty list as `None`.
+
+```python
+import json
+from pathlib import Path
+from memora_checks.adapters.chroma import to_cases
+
+questions = ["How do I return it?", "Is it free?"]
+expected = ["returns", None]
+result = {"ids": [["returns", "shipping"], []]}  # Synthetic collection.query result
+cases = to_cases(result, expected, questions=questions)
+Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
+```
+
+Repeat with the new results and save as `candidate.json`, then run
+`memora-checks baseline.json candidate.json`. Keep the questions and expected IDs in the
+same order. If you omit `questions`, the labels are positional (`query-1`, `query-2`, ...),
+so a change in query order can go undetected.
+
 ## Input format
 
 Pass a JSON array or an object containing a `cases` array. Use the corresponding parsed Python values in the SDK. Both runs must contain 1–100,000 cases in the same order.
