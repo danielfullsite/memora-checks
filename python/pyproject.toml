@@ -36,7 +36,7 @@ Issues = "https://github.com/danielfullsite/memora-checks/issues"
 memora-checks = "memora_checks.__main__:main"
 
 [tool.setuptools]
-packages = ["memora_checks"]
+packages = ["memora_checks", "memora_checks.adapters"]
 
 [tool.setuptools.package-data]
 memora_checks = ["py.typed", "memora-examples.json"]
