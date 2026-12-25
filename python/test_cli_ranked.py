@@ -45,6 +45,23 @@ class RankedCommand(unittest.TestCase):
         example = HERE.parent / "examples" / "ranked" / "ranked_diff.py"
         self.assertEqual(example.read_bytes(), (HERE / "memora_checks" / "ranked.py").read_bytes())
 
+    def test_swapped_question_order_names_first_index_and_both_questions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            baseline = Path(tmp) / "baseline.json"
+            candidate = Path(tmp) / "candidate.json"
+            rows = [
+                {"question": "q1", "expected": "n1", "actual": "n1"},
+                {"question": "q2", "expected": "n2", "actual": "n2"},
+                {"question": "q3", "expected": "n3", "actual": "n3"},
+            ]
+            baseline.write_text(json.dumps(rows), encoding="utf-8")
+            candidate.write_text(json.dumps([rows[0], rows[2], rows[1]]), encoding="utf-8")
+            code, _, err = self.run_cli(baseline, candidate, "--no-telemetry")
+            self.assertEqual(code, 2)
+            self.assertIn("index 1", err)
+            self.assertIn("q2", err)
+            self.assertIn("q3", err)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -57,12 +57,15 @@ export function compareReports(before, after, lang = "en") {
         "Cada caso requiere una pregunta para comparar.",
         number,
       );
-    if (question !== b.question.trim() || a.category !== b.category)
+    if (question !== b.question.trim() || a.category !== b.category) {
+      const baselineQuestion = JSON.stringify(question);
+      const candidateQuestion = JSON.stringify(b.question.trim());
       fail(
-        "Match the questions and categories in the same order.",
-        "Las preguntas y categorías deben coincidir en el mismo orden.",
+        `index ${i} differs (baseline: ${baselineQuestion}, candidate: ${candidateQuestion}).`,
+        `el índice ${i} difiere (referencia: ${baselineQuestion}, candidato: ${candidateQuestion}).`,
         number,
       );
+    }
     if (a.expected !== b.expected)
       fail(
         "The expected note ID changed between reports.",

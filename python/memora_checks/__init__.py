@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
+import json
 
 __version__ = "0.1.10"
 from .integrity import integrity
@@ -183,7 +184,11 @@ def check(
     wins = losses = answerable = hits = rejected = old_hits = old_rejected = 0
     for i, (a, b) in enumerate(zip(left, right, strict=True), 1):
         if (a.category, a.question) != (b.category, b.question):
-            raise ValueError(f"Case {i}: align questions and categories in the same order.")
+            raise ValueError(
+                f"Case {i}. index {i - 1} differs "
+                f"(baseline: {json.dumps(a.question, ensure_ascii=False)}, "
+                f"candidate: {json.dumps(b.question, ensure_ascii=False)})."
+            )
         if a.expected != b.expected:
             raise ValueError(f"Case {i}: expected note IDs differ.")
         was_correct = a.expected == a.actual
