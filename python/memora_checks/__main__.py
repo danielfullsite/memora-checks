@@ -77,6 +77,25 @@ def _review_link(r: Report) -> str:
     )
 
 
+def _check_question_order(baseline, candidate) -> None:
+    left = baseline.get("cases") if isinstance(baseline, dict) else baseline
+    right = candidate.get("cases") if isinstance(candidate, dict) else candidate
+    if not isinstance(left, list) or not isinstance(right, list) or len(left) != len(right):
+        return
+    for index, (a, b) in enumerate(zip(left, right)):
+        if not isinstance(a, dict) or not isinstance(b, dict):
+            return
+        qa, qb = a.get("question"), b.get("question")
+        if not isinstance(qa, str) or not isinstance(qb, str):
+            return
+        qa, qb = qa.strip(), qb.strip()
+        if qa != qb:
+            raise ValueError(
+                f'Index {index}: baseline question "{qa}" does not match candidate question "{qb}". '
+                "Use the same question order in both files."
+            )
+
+
 def _append_summary(report: Report, baseline: Path, candidate: Path) -> None:
     destination = os.environ.get("GITHUB_STEP_SUMMARY")
     if not destination:
@@ -153,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         baseline = _read(args.baseline, "baseline")
         candidate = _read(args.candidate, "candidate")
+        _check_question_order(baseline, candidate)
         report = check(
             baseline,
             candidate,

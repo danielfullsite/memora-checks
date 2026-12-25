@@ -41,6 +41,25 @@ class RankedCommand(unittest.TestCase):
             self.assertIn("add --k", self.run_cli(b, b)[2])
         self.assertIn("1 worse, 1 better", self.run_cli("--demo")[1])
 
+    def test_different_question_order_names_first_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = (Path(tmp) / name for name in ("before.json", "after.json"))
+            a.write_text(json.dumps([
+                {"question": "alpha", "expected": "x", "actual": "x"},
+                {"question": "bravo", "expected": "x", "actual": "x"},
+                {"question": "charlie", "expected": "x", "actual": "x"},
+            ]))
+            b.write_text(json.dumps([
+                {"question": "alpha", "expected": "x", "actual": "x"},
+                {"question": "charlie", "expected": "x", "actual": "x"},
+                {"question": "bravo", "expected": "x", "actual": "x"},
+            ]))
+            code, _, err = self.run_cli(a, b, "--no-telemetry")
+            self.assertEqual(code, 2)
+            self.assertIn(
+                'Index 1: baseline question "bravo" does not match candidate question "charlie". '
+                "Use the same question order in both files.", err)
+
     def test_the_one_file_example_is_the_same_code(self):
         example = HERE.parent / "examples" / "ranked" / "ranked_diff.py"
         self.assertEqual(example.read_bytes(), (HERE / "memora_checks" / "ranked.py").read_bytes())

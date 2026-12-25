@@ -46,6 +46,20 @@ async function load(file, label) {
   return { info, rows: parseCases(raw, file) };
 }
 
+function checkQuestionOrder(baseline, candidate) {
+  if (!Array.isArray(baseline.rows) || !Array.isArray(candidate.rows) || baseline.rows.length !== candidate.rows.length) return;
+  for (let index = 0; index < baseline.rows.length; index++) {
+    const a = baseline.rows[index];
+    const b = candidate.rows[index];
+    if (!a || typeof a !== "object" || !b || typeof b !== "object") return;
+    if (typeof a.question !== "string" || typeof b.question !== "string") return;
+    const qa = a.question.trim();
+    const qb = b.question.trim();
+    if (qa !== qb)
+      throw Error(`Index ${index}: baseline question "${qa}" does not match candidate question "${qb}". Use the same question order in both files.`);
+  }
+}
+
 function display(s, markdown = false) {
   const rate = (hits, total) =>
     total ? `${hits}/${total} (${((100 * hits) / total).toFixed(2)}%)` : "N/A";
@@ -190,6 +204,7 @@ async function main() {
   };
   const baseline = await load(positionals[0], "Baseline");
   const candidate = await load(positionals[1], "Candidate");
+  checkQuestionOrder(baseline, candidate);
   const summary = summarize(check(baseline.rows, candidate.rows, options));
   if (values["github-summary"])
     await appendSummary(summary, [baseline, candidate]);

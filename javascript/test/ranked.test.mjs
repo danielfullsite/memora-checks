@@ -140,6 +140,16 @@ test("refuses what it cannot compare", () => {
   assert.throws(() => compare(one, parse('{"id":"other","retrieved":["a"]}'), 1), /same questions/);
 });
 
+test("different question order names the first mismatch", () => {
+  const a = join(dir, "order-a.json"), b = join(dir, "order-b.json");
+  const rows = (order) => order.map((question) => ({ question, expected: "x", actual: "x" }));
+  writeFileSync(a, JSON.stringify(rows(["alpha", "bravo", "charlie"])));
+  writeFileSync(b, JSON.stringify(rows(["alpha", "charlie", "bravo"])));
+  const res = run(process.execPath, [cli, a, b, "--no-telemetry"]);
+  assert.equal(res.status, 2);
+  assert.match(res.stderr, /Index 1: baseline question "bravo" does not match candidate question "charlie"\. Use the same question order in both files\./);
+});
+
 test("the older first-result check still works, and a .jsonl file asks for --k", () => {
   const c = join(dir, "c.json");
   writeFileSync(c, JSON.stringify([{ question: "q", expected: "x", actual: "x" }]));
