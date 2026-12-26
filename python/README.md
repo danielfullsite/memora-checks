@@ -296,7 +296,9 @@ order mismatch can be detected rather than silently comparing the wrong rows.
 Pass one list of `NodeWithScore` objects returned by `retriever.retrieve(question)`
 per query. The adapter reads only the first hit's `node.node_id` and records an
 empty list as `None`. Use stable node IDs and the original questions or stable
-labels for both runs. The adapter is duck-typed and adds no dependency on LlamaIndex.
+labels for both runs. For document-level IDs, pass `source_key="file_name"` to
+prefer the first node's metadata value, falling back to `node_id` if that key is
+missing or null. The adapter is duck-typed and adds no dependency on LlamaIndex.
 
 ```python
 import json
