@@ -5,7 +5,7 @@
 
 <p align="center">
   <strong>Find the questions your RAG upgrade broke.</strong><br>
-  Compare two search runs locally. See which sources vanished, appeared or fell in rank.
+  The average went up. Eight questions still lost their source. This names them.
 </p>
 
 <p align="center">
@@ -13,15 +13,35 @@
   <a href="https://pypi.org/project/memora-checks/"><img alt="PyPI" src="https://img.shields.io/pypi/v/memora-checks?label=PyPI"></a>
   <a href="https://www.npmjs.com/package/memora-checks"><img alt="npm" src="https://img.shields.io/npm/v/memora-checks?label=npm"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-lightgrey"></a>
+  <a href="https://github.com/danielfullsite/memora-checks/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/danielfullsite/memora-checks?style=flat&label=stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html"><strong>Live demo</strong></a> · <a href="README.es.md">Español</a> ·
+  <a href="https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html"><strong>Live demo</strong></a> ·
+  <a href="#ten-seconds">Ten seconds</a> ·
   <a href="#use-it-on-your-app">Your data</a> ·
-  <a href="lab/">Benchmark&nbsp;Lab</a> ·
-  <a href="lab/06-agent-handoff/"><strong>Agent handoff challenge</strong></a> ·
-  <a href="lab/05-memory-regression/"><strong>Test agent memory</strong></a>
+  <a href="#benchmark-lab">Benchmark Lab</a> ·
+  <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">中文</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.ja.md">日本語</a>
 </p>
+
+## Ten seconds
+
+```sh
+uvx memora-checks --demo    # Python 3.10+
+npx memora-checks --demo    # Node.js 20+
+```
+
+```text
+recall@2: 0.5 before, 0.5 after (2 questions)
+1 worse, 1 better, 0 mixed, 0 lower
+  WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
+```
+
+Two runs of a retriever, compared question by question. The average did not move. One question lost its source anyway. In CI the exit code is 1, so the pull request fails before the regression ships.
+
+No dependencies, no account, no API key. Your questions and documents stay on your machine.
+
+## What a real upgrade looks like
 
 <a href="examples/lancedb-upgrade/eight-losses.md">
   <picture>
@@ -30,9 +50,9 @@
   </picture>
 </a>
 
-**Would you ship it?** In a [LanceDB upgrade](reports/2026-12-two-year-upgrade/), 12 questions gained a source and [eight lost one](examples/lancedb-upgrade/eight-losses.md). The total improved. One question about US presidents saw its source drop from **rank 2 to rank 8**. An app using five passages would lose that evidence.
+A [LanceDB upgrade](reports/2026-12-two-year-upgrade/) on 300 questions. Recall@5 rose from 278 to 282. Twelve questions gained a source and [eight lost one](examples/lancedb-upgrade/eight-losses.md). One question about US presidents saw its source fall from **rank 2 to rank 8**. An app that passes five passages to the model would lose that evidence and never know.
 
-**[Run the comparison in Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/compare.ipynb)** · Try six passages. Both versions score 284/300, yet seven questions lose their source and seven gain one. Change the cutoff to inspect the exact questions. No API key needed.
+**Would you ship it?** [Open the demo in your browser](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html), switch from 5 to 10 results and watch which sources come back. Nothing to install. Prefer a notebook? [Run it in Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/compare.ipynb), no key needed.
 
 <details>
 <summary><strong>See what changes at 1, 3, 5 or 10 results</strong></summary>
@@ -50,25 +70,10 @@ Both searches used the same 300 questions and 2,067 paragraphs. A hit means the 
 
 </details>
 
-## Try it
-
-[**Open the demo in your browser**](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html). Switch from 5 to 10 results and see which sources come back. No account, API key or model download required. Prefer to run it offline? [Download the ZIP](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip) and open `demo.html`.
-
-### Two questions, one command
-
-Pick either command for the built-in example. One question gains a source and one loses it. The average stays flat. This demo exits 0.
-
-```sh
-uvx memora-checks@0.1.13 --demo    # Python 3.10+
-npx memora-checks@0.1.13 --demo    # Node.js 20+
-```
-
-Planning an upgrade? [Star the repo](https://github.com/danielfullsite/memora-checks) to find it again when you need it.
-
 <details>
-<summary><strong>Replay the 300 questions with Python</strong></summary>
+<summary><strong>Replay the 300 questions locally with one Python file</strong></summary>
 
-With Git and Python 3.10+ installed, use the standalone script. It reads the saved files locally without installing packages, running a model or rebuilding an index.
+With Git and Python 3.10+ installed, the standalone script reads the saved files. No packages, no model, no index rebuild.
 
 ```sh
 git clone --depth 1 https://github.com/danielfullsite/memora-checks
@@ -82,9 +87,11 @@ recall@5: 0.9267 before, 0.94 after (300 questions)
   WORSE How many US presidents are alumni of the school?: lost Harvard_University#1350 (rank 2 -> rank 8)
 ```
 
-**Exit code 1 is expected.** Eight questions lost a source. Try `--k 10` to see which ones still miss it. Add `--report-only` to inspect the results without failing the build.
+**Exit code 1 is expected.** Eight questions lost a source. Try `--k 10` to see which ones still miss it. Add `--report-only` to inspect without failing the build. Offline? [Download the ZIP](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip) and open `demo.html`.
 
 </details>
+
+Planning an upgrade? [Star the repo](https://github.com/danielfullsite/memora-checks) so you find it again the day the average goes up.
 
 ## Use it on your app
 
@@ -158,34 +165,20 @@ memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html 
 
 [See the two-question report](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/ranked/report.html) · [Export CSV](python/README.md#a-report-you-can-open) · [Add a README badge](examples/github-actions/README.md#put-the-result-in-your-readme)
 
-## What it has found
+## Benchmark Lab
 
-**[Lab 06 · The Agent Handoff Challenge](lab/06-agent-handoff/)**
+Six studies that replay real changes to retrievers and agents, each with data, code and an offline tool. The pattern repeats: the score improves and individual tasks get worse.
 
-Seven reasons to involve a human went in. Seven came out. [One rule changed](lab/06-agent-handoff/TRAIL.md). See who could settle a dispute in a public conversation, then try a task with Claude, ChatGPT or Gemini. Can a second agent still make the right decision from a 160-character note?
+| Study | The finding |
+| --- | --- |
+| [01 · Retrieval depth](lab/01-retrieval-depth/) | Switching MiniLM-L6 to MPNet gained 367 top-three hits and lost 318. Searching six deep recovered 170 of the losses. |
+| [02 · Smoke tests](lab/02-smoke-tests/) | A random sample of 20 of the 300 LanceDB questions misses every one of the eight losses 57% of the time. |
+| [03 · Same source, wrong answer](lab/03-same-source/) | Five simulated flight changes earned full credit. Four replies misstated the same $414 refund. |
+| [04 · Would you ship it?](lab/04-would-you-ship/) | Two airline agents score 50% and 59%. On one two-booking task the lower scorer went 4/4 and the higher scorer 0/4. |
+| [05 · Memory regression](lab/05-memory-regression/) | 36 scenarios, English and Spanish. A license that ends at 11:00 or 11:01 changes the right answer. |
+| [06 · Agent handoff](lab/06-agent-handoff/) | Seven reasons to involve a human went in, seven came out, one rule changed. Can a second agent decide from a 160-character note? |
 
-[Download the bilingual challenge](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Run all six directions and share a report](lab/06-agent-handoff/RESULTS.md)
-
-**[Lab 05 · The Memory Regression Benchmark](lab/05-memory-regression/)**
-
-An agent queues a video for 11:00. The license ends at 11:00. Can it send the file? What if the license ends at 11:01? Test both decisions on 36 original scenarios in English and Spanish, with either a full history or a short note from the previous agent.
-
-[Try six decisions offline](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/05-memory-regression/memora-lab-05.zip) · [Compare two models](lab/05-memory-regression/CHECK.md) · [Browse the prompts](lab/05-memory-regression/prompts.jsonl)
-
-<details>
-<summary><strong>Lab 04 · Two airline agents score 50% and 59% on the same test. Would you switch?</strong></summary>
-
-The higher-scoring agent won all four rounds overall. On a task that required cancelling two bookings, the lower-scoring agent succeeded 4/4 times and the higher-scoring one succeeded 0/4. Twice it cancelled one too many. Twice it missed one. These are archived simulations.
-
-[Explore all 12 comparisons](lab/04-would-you-ship/) · [Download the offline challenge](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/04-would-you-ship/memora-lab-04.zip) · [Check your own outcomes](lab/04-would-you-ship/CHECK.md)
-
-</details>
-
-- **[Benchmark Lab 03](lab/03-same-source/) · Same source, wrong answer.** Five simulated flight changes earned full credit. Four replies misstated the same $414 refund. [Replay a cancellation decision offline](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/03-same-source/memora-lab-03.zip) · [Check your own records](lab/03-same-source/CHECK.md)
-- **[Benchmark Lab 02](lab/02-smoke-tests/) · Can 20 questions catch the eight losses?** A random sample of 20 from the 300 LanceDB questions misses every loss 57.19% of the time. [Download the offline calculator](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/02-smoke-tests/memora-lab-02.zip)
-- **[Benchmark Lab 01](lab/01-retrieval-depth/) · Does doubling search depth fix a model switch?** Switching from MiniLM-L6 to MPNet gained 367 top-three hits and lost 318. Looking six results deep recovered 170 of the losses. [Explore four changes offline](lab/) · [Try it on your own rankings](lab/01-retrieval-depth/#try-your-own-rankings)
-- **Six RAG libraries, two years apart.** Nothing got reliably worse. LangChain, LlamaIndex and txtai did not change a single question. LanceDB, Haystack and Chroma gained 68 and lost 31. [Report, data and scripts](reports/2026-12-two-year-upgrade/)
-- **Adding a reranker.** Across 3,672 public queries, a cross-encoder left Recall@10 identical and improved the ranking on average. It still left 214 queries with no relevant result in the top three, where they had one before. Another 405 gained one. [Method and data](research/rank-v4/)
+Also: [six RAG libraries two years apart](reports/2026-12-two-year-upgrade/) and [what a reranker does to 3,672 public queries](research/rank-v4/). Full index in [lab/](lab/).
 
 ## Guides and community
 
