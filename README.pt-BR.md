@@ -1,6 +1,6 @@
-# Memora Checks: descubra quais perguntas a sua última mudança no RAG quebrou
+# Memora Checks: testes de regressão para RAG e busca em documentos
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Español (skills)](skills/README.es.md)
+[English](README.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 Você trocou o modelo de embeddings, mudou o chunking ou atualizou um documento. A média parece igual, mas algumas perguntas que ontem recuperavam a fonte certa agora não recuperam mais. O Memora Checks compara as duas execuções pergunta por pergunta e nomeia as que pioraram.
 
@@ -12,7 +12,7 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 
 Roda local, código aberto (Apache-2.0), sem conta, sem chave de modelo, sem dependências.
 
-## Teste em 30 segundos
+## Início rápido
 
 ```sh
 pip install memora-checks && memora-checks --demo      # Python 3.10+
@@ -23,13 +23,11 @@ Sem instalar nada: [abra a demonstração no navegador](https://htmlpreview.gith
 
 Os dois comandos imprimem as três linhas acima a partir de duas perguntas inventadas. Depois, aponte a ferramenta para a sua própria exportação: veja «Primeira verificação no seu projeto» abaixo.
 
-Se ela nomear uma pergunta que você teria colocado em produção quebrada, uma estrela neste repositório é como a próxima pessoa vai encontrá-la.
-
-## O número: um cross-encoder manteve o Recall@10 idêntico e ainda assim moveu 1.313 primeiros acertos
+## Resultado medido: mesmo Recall@10, 1.313 primeiros acertos em outra posição
 
 ![As mesmas 3.672 consultas do BEIR, quatro mudanças de recuperação: quantos primeiros acertos desceram e quantos saíram do top 3](research/rank-v4/chart.svg)
 
-Em 3.672 consultas de cinco corpora do BEIR (SciFact, NFCorpus, ArguAna, SCIDOCS, FiQA), reordenar o mesmo top 10 do BM25 com um cross-encoder (ms-marco-MiniLM-L6-v2) mantém o Recall@10 inalterado por construção. Pergunta por pergunta, a história é outra: o primeiro acerto julgado relevante desceu em **495** consultas (subiu em 818), e **214 consultas perderam o último acerto relevante do top 3** (405 ganharam um). Um pipeline que passa só três documentos ao modelo perde a evidência nessas 214 enquanto o Recall@10 diz «sem mudança». Um reranker bi-encoder faz o mesmo (485 abaixo, 220 fora do top 3).
+Em 3.672 consultas de cinco corpora do BEIR (SciFact, NFCorpus, ArguAna, SCIDOCS, FiQA), reordenar o mesmo top 10 do BM25 com um cross-encoder (ms-marco-MiniLM-L6-v2) mantém o Recall@10 inalterado por construção. Pergunta por pergunta, houve mudanças: o primeiro acerto julgado relevante desceu em **495** consultas (subiu em 818), e **214 consultas perderam o último acerto relevante do top 3** (405 ganharam um). Um pipeline que passa só três documentos ao modelo perde a evidência nessas 214 enquanto o Recall@10 diz «sem mudança». Um reranker bi-encoder faz o mesmo (485 abaixo, 220 fora do top 3).
 
 Reproduza offline com as classificações congeladas, só biblioteca padrão:
 
@@ -39,9 +37,9 @@ cd research/rank-v4 && python score.py        # imprime 24 linhas; compare com r
 
 [Método, protocolo e reexecução completa a partir do BEIR](research/rank-v4/README.md) · [a execução anterior com 623 consultas](research/rank-v3/README.md)
 
-Limites que importam: um cross-encoder e um bi-encoder MiniLM, não um reranker LLM; uma única máquina arm64, então empates próximos podem diferir em outra enquanto os rankings congelados reproduzem exatamente; os rótulos do BEIR são incompletos; o corte em três é ilustrativo; nada aqui avalia a qualidade da resposta gerada. A afirmação é estreita: uma média não diz quais perguntas quebraram, e uma comparação pareada diz.
+Limites: um cross-encoder e um bi-encoder MiniLM, não um reranker LLM; uma única máquina arm64, então empates próximos podem diferir em outra enquanto os rankings congelados reproduzem exatamente; os rótulos do BEIR são incompletos; o corte em três é ilustrativo; nada aqui avalia a qualidade da resposta gerada. A afirmação é estreita: uma média não diz quais perguntas quebraram, e uma comparação pareada diz.
 
-## Reproduza uma regressão em minutos (grátis, local)
+## Reproduzir uma regressão localmente
 
 Instale em um projeto ou ambiente virtual novo:
 

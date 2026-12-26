@@ -1,6 +1,6 @@
-# The long guide
+# Extended guide
 
-Everything that does not fit on the [front page](../README.md): examples by stack, the reviewed baseline workflow, notebooks, agent skills and privacy.
+Examples by stack, the reviewed baseline workflow, notebooks, agent skills and privacy. For a shorter list, see the [documentation index](README.md).
 
 ## Start here
 
