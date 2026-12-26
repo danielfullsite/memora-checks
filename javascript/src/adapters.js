@@ -80,3 +80,34 @@ export function llamaindexToCases(results, expected, { questions } = {}) {
     return id;
   });
 }
+
+// Weaviate accepts lists of plain object mappings, not SDK response instances.
+function isMapping(value) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+/** Export the first hit from each Weaviate query's object list. */
+export function weaviateToCases(results, expected, { questions, idKey = "uuid" } = {}) {
+  if (!Array.isArray(results))
+    throw new TypeError("Expected a list of Weaviate results, one per query.");
+  if (typeof idKey !== "string" || !idKey)
+    throw new TypeError("Provide a nonempty Weaviate ID key.");
+  return toCases(results, expected, questions, (objects) => {
+    if (!Array.isArray(objects))
+      throw new TypeError("Expected Weaviate results with a list of objects per query.");
+    for (const object of objects) {
+      if (!isMapping(object))
+        throw new TypeError("Expected Weaviate results with a list of objects per query.");
+    }
+    if (!objects.length) return null;
+    const first = objects[0];
+    const fields = idKey === "uuid" ? first
+      : Object.hasOwn(first, "properties") ? first.properties : null;
+    const id = isMapping(fields) && Object.hasOwn(fields, idKey) ? fields[idKey] : null;
+    if (id == null)
+      throw new TypeError(`The first Weaviate object needs an ID for ${JSON.stringify(idKey)}.`);
+    return id;
+  });
+}
