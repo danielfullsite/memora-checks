@@ -101,6 +101,15 @@ export function qdrantToCases<T extends { readonly id: NoteId }>(
   expected: readonly NoteId[],
   options: { questions: readonly string[] },
 ): Prediction[];
+type PineconeMatch = { readonly id: NonNullable<NoteId> };
+/** Export the first hit per Pinecone query, using null for empty match lists. */
+export function pineconeToCases<
+  T extends readonly (readonly PineconeMatch[] | { readonly matches: readonly PineconeMatch[] })[],
+>(
+  responses: T,
+  expected: readonly NoteId[],
+  options: { questions: readonly string[] },
+): Prediction[];
 /** Export the first hit per Chroma query, using null for empty ID lists. */
 export function chromaToCases<T extends { readonly ids: readonly (readonly NoteId[])[] }>(
   result: T,

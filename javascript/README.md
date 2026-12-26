@@ -231,6 +231,11 @@ an `id`. For Chroma, pass the query result with its `ids` lists in query order. 
 use the first ID in each list and return `null` for an empty list. Supply one expected ID
 and one original question or stable label per query.
 
+For [Pinecone query results](https://sdk.pinecone.io/typescript/types/QueryResponse.html), pass
+one response with a `matches` array, or the bare array, per query to
+`pineconeToCases(responses, expected, { questions })`. Each match needs an `id`.
+The first match supplies the actual ID, and an empty array records `null`.
+
 ```js
 import { chromaToCases, qdrantToCases } from "memora-checks";
 
