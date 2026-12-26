@@ -469,6 +469,5 @@ def _baseline_from_git(ref: str, candidate: str) -> str:
     return handle.name
 
 
-
 if __name__ == "__main__":
     sys.exit(main())
