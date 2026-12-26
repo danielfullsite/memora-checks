@@ -378,6 +378,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     parser.add_argument("before", nargs="?", help="a file, or a folder with several runs of the same version")
     parser.add_argument("after", nargs="?")
+    parser.add_argument("--baseline-from-git", metavar="REF", help="compare the one positional file against itself as it was at this git ref")
     parser.add_argument("--k", type=int, help="how many results reach your model")
     parser.add_argument("--fields", help="names in your own file: rows=results,id=query_id,relevant=gold,retrieved=ids")
     parser.add_argument("--same", help="refuse to compare if these differ between runs: index,model")
