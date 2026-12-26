@@ -14,6 +14,16 @@ All questions and ranks are in that one HTML file. No uploads, model calls or ac
 
 If your browser restricts local HTML, use the [expandable tables on GitHub](eight-losses.md#how-many-passages-reach-your-model). They show the same four cutoffs.
 
+## Try the tie in Memora
+
+At six passages, both versions find the expected source for **284 of 300 questions**. Which seven questions lost their source?
+
+1. Download [the two comparison files](Memora-Top6.zip) and unzip them.
+2. Open [Memora Checks](https://memora.services/checks?lang=en&utm_source=github#files). Select `before.json` first and `after.json` second, then choose **Compare**.
+3. Look for the Harvard presidents question in the losses. Seven gains offset seven losses. Each file records the expected paragraph ID when present in the first six results and `outside_top_6` otherwise.
+
+[Try one question from your own support queue](https://memora.services/try?lang=en&utm_source=github#own). Remove personal details, compare the reply with your approved answer and repeat after the next update.
+
 ## Run the comparison
 
 From this directory in a clone, choose one of these commands.
