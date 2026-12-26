@@ -1,0 +1,86 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Memora Checks · Evidence lab</title>
+<style>body{margin:6vh auto;padding:0 5%;max-width:800px;background:#faf9ff;color:#211c38;font:17px/1.5 system-ui}h1{font-size:clamp(36px,6vw,60px);line-height:1.06;letter-spacing:-.05em;margin:.5em 0}b,a{color:#6132ce}section{background:white;border:1px solid #ded9ed;border-radius:20px;padding:5%;margin:25px 0}button,i{display:inline-block;font:inherit;border:0;border-radius:8px;padding:5px 10px;background:#eeeaf8;color:#51496d}button{cursor:pointer}button[aria-pressed=true],a.cta{background:#6030dc;color:white}i{margin:2px;font: bold 15px monospace}i.hit{background:#d0f7e7;color:#086044}article{display:grid;grid-template-columns:36% 32% 32%;align-items:center;padding:12px 0;border-top:1px solid #eee;font-size:14px}h2{font-size:32px;margin:12px 0}small{display:block;color:#635a78}a.cta{display:inline-block;padding:12px;border-radius:10px;text-decoration:none}details{margin:24px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}button{min-width:44px;min-height:44px}article div{overflow-wrap:anywhere}@media(max-width:500px){i{padding:5px 4px;margin:1px}section{padding:4%}article{font-size:13px}h2{font-size:26px}}</style>
+<b>MEMORA CHECKS　/　EVIDENCE LAB</b><h1>What did your AI lose<br>after the update?</h1>
+Four synthetic queries from ERGON. Change the number of results your assistant sees. Watch what happens to the evidence it needs.
+<section>Results per query<br><button>1</button> <button>2</button> <button>3</button>
+<div id="report" aria-live="polite"></div></section>
+<a class=cta href="https://github.com/danielfullsite/memora-checks">Try Memora Checks on your data</a>
+<p>Run one comparison locally. <a href="https://github.com/danielfullsite/memora-checks/issues/4">Share sanitized counts on GitHub</a> with your cutoff, what changed and what you fixed. Keep private queries and documents off GitHub.</p>
+<small>If Memora Checks helped you catch a regression, you can star the project on GitHub. Independent browser calculation of mean recall. This measures retrieval only. No data leaves this file until you follow a link.</small>
+<details><summary>Source, reproduction & MIT license</summary><a href="https://github.com/engel214/ergon-context-efficiency/pull/13">ERGON #13 · Yan Engel</a><pre>In ERGON at ca9bc7e with memora-checks==0.1.10, reproduce k=3
+python3 benchmarks/memora_paired_report.py benchmarks/paired-evidence-cases.json before after
+
+MIT License
+
+Copyright (c) 2026 Yan Engel
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+<script>
+const rows={
+  "schema": "ergon-context-comparison/1",
+  "top_k": 3,
+  "rows": [
+    {
+      "id": "rank-only",
+      "expected": ["a"],
+      "methods": {
+        "before": {"retrieved": ["a", "x", "y"]},
+        "after": {"retrieved": ["x", "a", "y"]}
+      }
+    },
+    {
+      "id": "partial-loss",
+      "expected": ["a", "b"],
+      "methods": {
+        "before": {"retrieved": ["a", "b", "x"]},
+        "after": {"retrieved": ["a", "x", "y"]}
+      }
+    },
+    {
+      "id": "empty-answerable",
+      "expected": ["a"],
+      "methods": {
+        "before": {"retrieved": ["a"]},
+        "after": {"retrieved": []}
+      }
+    },
+    {
+      "id": "unchanged",
+      "expected": ["a"],
+      "methods": {
+        "before": {"retrieved": ["x", "a"]},
+        "after": {"retrieved": ["x", "a"]}
+      }
+    }
+  ]
+}
+.rows;
+function render(k){
+let sums=[0,0], body='';
+for(let r of rows){
+body+='<article><div>'+r.id.replaceAll('-',' ')+'<small>Needs '+r.expected.join(' + ')+'</small></div>';
+['before','after'].forEach((m,j)=>{
+let ids=r.methods[m].retrieved.slice(0,k);
+sums[j]+=r.expected.filter(x=>ids.includes(x)).length/r.expected.length;
+body+='<div>'+(ids.map(x=>'<i class="'+(r.expected.includes(x)?'hit':'')+'">'+x+'</i>').join('')||'Empty')+'</div>';
+});body+='</article>'}
+document.querySelector('#report').innerHTML='<h2>'+sums.map(s=>s*100/rows.length+'%').join(' → ')+'</h2><p>Mean recall at '+k+'. Green tiles mark required sources.</p><article><b>Query</b><b>Before</b><b>After</b></article>'+body+'<p>'+(k===1?'The first query loses its source when it slips to second place.':'The first query still sees source a. Increasing the cutoff cannot recover the missing b or fix an empty result in this sample.')+'</p>';
+document.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',i+1===k);b.onclick=()=>render(i+1)})}
+render(3)</script></html>
