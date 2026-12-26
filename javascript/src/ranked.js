@@ -4,7 +4,7 @@
 import { appendFile, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { htmlReport } from "./ranked-html.js";
+import { htmlReport, style, escape } from "./ranked-html.js";
 
 const KINDS = ["worse", "better", "mixed", "lower"];
 
@@ -474,6 +474,7 @@ async function against(baseline, candidates, fields, k, values) {
   const baseContents = await Promise.all(basePaths.map(read));
   const base = baseContents.map((content) => parse(content, fields));
   const rows = [];
+  const pages = [];
   let everywhere;
   for (const [index, candidate] of candidates.entries()) {
     const paths = await files(candidate);
@@ -484,6 +485,7 @@ async function against(baseline, candidates, fields, k, values) {
     if (values.common) [before, after, extra] = shared(before, after);
     const result = { ...compareRuns(before, after, k), ...extra };
     rows.push({ label: labels[index], ...result });
+    pages.push({ label: labels[index], result, before, after });
     const ids = new Set([...result.worse, ...result.mixed].map(({ id }) => id));
     everywhere = everywhere ? new Set([...everywhere].filter((id) => ids.has(id))) : ids;
   }
@@ -527,6 +529,18 @@ async function against(baseline, candidates, fields, k, values) {
       ["candidate", "recall before", "recall after", ...KINDS],
       ...rows.map((r) => [r.label, csvRecall(r.recall_before), csvRecall(r.recall_after), ...counts(r)]),
     ])].join("\n");
+  } else if (values.format === "html") {
+    const pyValue = (value) => value === null ? "None" : recall(value);
+    const table = rows.map((r) => `<tr><td>${escape(r.label)}</td><td class=n>${pyValue(r.recall_before)}</td><td class=n>${pyValue(r.recall_after)}</td>` +
+      KINDS.map((kind) => `<td class=n>${r[kind].length}</td>`).join("") + "</tr>").join("");
+    const bodies = pages.map(({ label, result, before, after }) => {
+      const page = htmlReport(result, before, after, `${baseline} vs ${label}`);
+      return page.split("<body>")[1].split("</body>")[0];
+    });
+    rendered = `<!doctype html><html lang=en><meta charset=utf-8><title>${escape(baseline)}: ${rows.length} candidates</title>` +
+      `<style>${style}</style><body><h1>${escape(baseline)} against ${rows.length} candidates</h1>` +
+      `<table><tr><th>candidate</th><th>recall@${k} before</th><th>after</th><th>worse</th><th>better</th><th>mixed</th>` +
+      `<th>lower</th></tr>${table}</table>` + bodies.map((body) => `<hr>${body}`).join("") + "</body></html>";
   } else rendered = plain;
   if (values.output) await writeFile(values.output, rendered + "\n", "utf8");
   else console.log(rendered);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Keep the layout and styles in sync with python/memora_checks/ranked.py.
 
-const style = `
+export const style = `
 :root{--ink:#1c1c1c;--muted:#6b6b6b;--line:#e3e3e3;--worse:#b3261e;--better:#1b6e3a;--mark:#fff3b0;--bg:#fafaf8}
 body{font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:32px 24px;max-width:1100px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 10px}
@@ -27,7 +27,7 @@ footer{color:var(--muted);font-size:12px;margin-top:40px}
 `;
 
 const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" };
-const escape = (value) => value.replace(/[&<>"']/g, (character) => entities[character]);
+export const escape = (value) => value.replace(/[&<>"']/g, (character) => entities[character]);
 const recall = (value) => (Number.isInteger(value) ? value.toFixed(1) : String(value));
 
 function list(items, targets, other, k) {
@@ -73,7 +73,7 @@ function agreedRank(runs, key, targets) {
   return ranks.size === 1 ? [...ranks][0] || "" : "";
 }
 
-export function htmlReport(result, before, after) {
+export function htmlReport(result, before, after, title = "Retrieval comparison") {
   const { k } = result;
   const runs = [...before, ...after];
   const expected = (key) => runs.map((run) => run.get(key)?.expected).find((ids) => ids != null) ?? [];
@@ -112,8 +112,8 @@ export function htmlReport(result, before, after) {
   }
 
   return [
-    `<!doctype html><html lang=en><meta charset=utf-8><title>Retrieval comparison</title><style>${style}</style><body>`,
-    "<h1>Retrieval comparison</h1>",
+    `<!doctype html><html lang=en><meta charset=utf-8><title>${escape(title)}</title><style>${style}</style><body>`,
+    `<h1>${escape(title)}</h1>`,
     `<p class="sub">${labels.join(" · ") || "no scored questions"}</p>`,
     `<div class="counts">${counts.join("")}</div>`,
     labeled.length ? `<h2>Questions that changed</h2>${labeled.join("")}` : "",
