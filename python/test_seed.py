@@ -52,6 +52,19 @@ class Pick(unittest.TestCase):
 
 
 class Read(unittest.TestCase):
+    def test_semicolon_csv_and_other_delimiters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "log.csv"
+            path.write_text('question;user\nHow do I get a refund;1\n"Refund; how long?";2\n', encoding="utf-8")
+            self.assertEqual(read(path), ["How do I get a refund", "Refund; how long?"])
+            path.write_text('"user";"msg"\n1;"A, B; or C?"\n', encoding="utf-8")
+            self.assertEqual(read(path, "msg"), ["A, B; or C?"])
+            path.write_text('question,"user;id"\nRefund; how long?,1\n', encoding="utf-8")
+            self.assertEqual(read(path), ["Refund; how long?"])
+            tab = path.with_suffix(".tsv")
+            tab.write_text("question\tuser\nRefund; how long?\t1\n", encoding="utf-8")
+            self.assertEqual(read(tab), ["Refund; how long?"])
+
     def test_every_format(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)

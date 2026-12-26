@@ -68,6 +68,10 @@ def read(path: str | Path, field: str | None = None) -> list[str]:
         return _texts(whole, field)
     if suffix in (".csv", ".tsv"):
         reader = csv.DictReader(io.StringIO(text), delimiter="\t" if suffix == ".tsv" else ",")
+        # Only reconsider the delimiter when the comma reader saw a single header.
+        header = reader.fieldnames
+        if suffix == ".csv" and header and len(header) == 1 and ";" in header[0]:
+            reader = csv.DictReader(io.StringIO(text), delimiter=";")
         if not reader.fieldnames:
             return []
         names = (field,) if field else ASKED

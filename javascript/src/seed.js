@@ -68,6 +68,9 @@ function columns(text, delimiter, field, name) {
   const rows = delimited(text, delimiter);
   const { value: header } = rows.next();
   if (!header?.length) return [];
+  if (delimiter === "," && header.length === 1 && header[0].includes(";")) {
+    return columns(text, ";", field, name);
+  }
   const names = field ? [field] : ASKED;
   const key = names.find((name) => header.includes(name));
   if (key === undefined) throw new Error(`no column named ${names.join(" or ")} in ${name}; pass --field`);
