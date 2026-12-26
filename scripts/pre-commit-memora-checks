@@ -1,0 +1,8 @@
+#!/bin/sh
+# pre-commit entry point for the memora-checks hook (see .pre-commit-hooks.yaml).
+# pre-commit runs this file from its own clone of this repository, so the Python
+# package in python/ sits next to it and nothing has to be installed. Every
+# argument comes from `args:` in the user's .pre-commit-config.yaml.
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+PYTHONPATH="$root/python${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m memora_checks "$@"
