@@ -224,12 +224,17 @@ The result contains `passed`, `baseline`, `candidate`, `comparison` and both thr
 
 Returns the same aggregate fields as CLI `--json`. The counts include answerable cases, correct first notes (`hits`) and correct abstentions (`rejected`). Accuracy and its signed change (`delta`) are fractions. The two-sided exact McNemar p-value is descriptive and does not affect the gate. Its statistical interpretation assumes independent pairs and may be unreliable when many questions share a profile.
 
-### Export first results from Qdrant, Chroma or LlamaIndex
+### Export first results from Qdrant, Chroma, Pinecone or LlamaIndex
 
 For Qdrant, pass one point list or response with a `points` list per query. Each point needs
 an `id`. For Chroma, pass the query result with its `ids` lists in query order. Both adapters
 use the first ID in each list and return `null` for an empty list. Supply one expected ID
 and one original question or stable label per query.
+
+For [Pinecone query results](https://sdk.pinecone.io/typescript/types/QueryResponse.html), pass
+one response with a `matches` array, or the bare array, per query to
+`pineconeToCases(responses, expected, { questions })`. Each match needs an `id`.
+The first match supplies the actual ID, and an empty array records `null`.
 
 ```js
 import { chromaToCases, qdrantToCases } from "memora-checks";
@@ -250,6 +255,10 @@ For [LlamaIndex.TS retrievers](https://developers.llamaindex.ai/typescript/frame
 pass one `NodeWithScore` list per question to `llamaindexToCases(results, expected, { questions })`.
 It uses the first hit's `node.id_` or falls back to `node.node_id`. An empty hit list
 records `null`. The adapter also accepts plain objects with these fields.
+LlamaIndex creates new random IDs each time you rebuild unless you set `id_` yourself.
+Give each node an ID that stays the same in both runs, or every question will look lost.
+
+The Pinecone and LlamaIndex adapters are on `main` and not yet in npm 0.1.13.
 
 ## GitHub Actions
 

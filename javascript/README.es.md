@@ -200,7 +200,7 @@ Devuelve los mismos campos agregados que `--json` del CLI. Los conteos incluyen 
 
 ### Exportar primeros resultados de Qdrant o Chroma
 
-[Consulta el ejemplo, en inglés](README.md#export-first-results-from-qdrant-or-chroma). Cada consulta necesita un identificador de fuente esperado y una etiqueta estable. Usa las mismas etiquetas en el mismo orden al comparar versiones.
+[Consulta el ejemplo, en inglés](README.md#export-first-results-from-qdrant-chroma-pinecone-or-llamaindex). Cada consulta necesita un identificador de fuente esperado y una etiqueta estable. Usa las mismas etiquetas en el mismo orden al comparar versiones.
 
 ## GitHub Actions
 

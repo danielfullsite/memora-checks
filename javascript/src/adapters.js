@@ -36,6 +36,24 @@ export function qdrantToCases(results, expected, { questions } = {}) {
   });
 }
 
+/** Export the first hit from each Pinecone query's match list. */
+export function pineconeToCases(responses, expected, { questions } = {}) {
+  if (!Array.isArray(responses))
+    throw new TypeError("Expected a list of Pinecone responses, one per query.");
+  return toCases(responses, expected, questions, (response) => {
+    const matches = Array.isArray(response) ? response : response?.matches;
+    if (!Array.isArray(matches))
+      throw new TypeError("Expected Pinecone results with a list of matches per query.");
+    for (const match of matches) {
+      if (!match || typeof match !== "object" || Array.isArray(match))
+        throw new TypeError("Expected Pinecone results with a list of matches per query.");
+      if (!Object.hasOwn(match, "id") || match.id == null)
+        throw new TypeError("Every Pinecone match needs an id.");
+    }
+    return matches.length ? matches[0].id : null;
+  });
+}
+
 /** Export the first hit from each ID list in a Chroma query result. */
 export function chromaToCases(result, expected, { questions } = {}) {
   const ids = result?.ids;
