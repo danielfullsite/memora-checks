@@ -152,8 +152,15 @@ const same = (a, b) => a.length === b.length && a.every((item, i) => item === b[
 /** Compare what each run found in its first k results, question by question. */
 export function compare(before, after, k) {
   if (!Number.isInteger(k) || k < 1) throw new Error("k must be an integer of at least 1");
-  if (before.size !== after.size || [...before.keys()].some((id) => !after.has(id)))
-    throw new Error("the two runs do not hold the same questions");
+  if (before.size !== after.size || [...before.keys()].some((id) => !after.has(id))) {
+    const onlyFirst = [...before.keys()].filter((id) => !after.has(id));
+    const onlySecond = [...after.keys()].filter((id) => !before.has(id));
+    const missing = (items, side) =>
+      `${items.length} only in the ${side}${items.length ? ` (such as ${JSON.stringify(items[0])})` : ""}`;
+    throw new Error(
+      `the two runs do not hold the same questions: ${missing(onlyFirst, "first")}, ${missing(onlySecond, "second")}. Use --common to compare the ones they share`,
+    );
+  }
   let [scored, abstentions, unlabeled] = [0, 0, 0];
   const totals = [0, 0];
   const changed = Object.fromEntries(KINDS.map((kind) => [kind, []]));

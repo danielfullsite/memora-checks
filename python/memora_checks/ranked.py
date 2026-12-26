@@ -143,7 +143,18 @@ def _rank(ranked: list, source: str) -> int | None:
 def compare(before: dict, after: dict, k: int) -> dict:
     """Compare what each run found in its first k results, question by question."""
     if before.keys() != after.keys():
-        raise ValueError("the two runs do not hold the same questions")
+        only_first = [key for key in before if key not in after]
+        only_second = [key for key in after if key not in before]
+
+        def _missing(items: list[str], side: str) -> str:
+            sample = f" (such as {json.dumps(items[0], ensure_ascii=False)})" if items else ""
+            return f"{len(items)} only in the {side}{sample}"
+
+        raise ValueError(
+            "the two runs do not hold the same questions: "
+            f"{_missing(only_first, 'first')}, {_missing(only_second, 'second')}. "
+            "Use --common to compare the ones they share"
+        )
     scored, totals = 0, [0.0, 0.0]
     changed = {"worse": [], "better": [], "mixed": [], "lower": []}
     unlabeled, moves = 0, []

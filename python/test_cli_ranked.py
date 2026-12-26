@@ -132,6 +132,33 @@ class RankedCommand(unittest.TestCase):
         example = HERE.parent / "examples" / "ranked" / "ranked_diff.py"
         self.assertEqual(example.read_bytes(), (HERE / "memora_checks" / "ranked.py").read_bytes())
 
+    def test_mismatch_error_names_missing_questions_and_common_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b, c = (Path(tmp) / name for name in ("a.jsonl", "b.jsonl", "c.jsonl"))
+            record(a, {"shared?": ["x"], 'only "first"?\nnext': ["x"], "later first?": ["x"]}, lambda q: ["x"])
+            record(b, {"shared?": ["x"], "only 'second'?": ["x"]}, lambda q: ["x"])
+            record(c, {"shared?": ["x"]}, lambda q: ["x"])
+
+            code, out, err = self.run_cli(a, b, "--k", "1")
+            self.assertEqual((code, out), (2, ""))
+            self.assertEqual(
+                err.strip(),
+                'Cannot compare: the two runs do not hold the same questions: '
+                '2 only in the first (such as "only \\"first\\"?\\nnext"), '
+                '1 only in the second (such as "only \'second\'?"). '
+                'Use --common to compare the ones they share',
+            )
+
+            code, out, err = self.run_cli(a, c, "--k", "1")
+            self.assertEqual((code, out), (2, ""))
+            self.assertEqual(
+                err.strip(),
+                'Cannot compare: the two runs do not hold the same questions: '
+                '2 only in the first (such as "only \\"first\\"?\\nnext"), '
+                '0 only in the second. '
+                'Use --common to compare the ones they share',
+            )
+
     def test_friendlier_error_when_question_order_differs(self):
         with tempfile.TemporaryDirectory() as tmp:
             baseline = Path(tmp) / "baseline.json"

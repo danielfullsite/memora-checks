@@ -209,6 +209,48 @@ test("refuses what it cannot compare", () => {
   assert.throws(() => compare(one, parse('{"id":"other","retrieved":["a"]}'), 1), /same questions/);
 });
 
+test("mismatch error names missing questions on each side and matches Python", () => {
+  const pythonCommand = process.platform === "win32" ? "python" : "python3";
+  const a = file("mismatch-a.jsonl", [
+    { id: "shared?", relevant: ["x"], retrieved: ["x"] },
+    { id: 'only "first"?\nnext', relevant: ["x"], retrieved: ["x"] },
+    { id: "later first?", relevant: ["x"], retrieved: ["x"] },
+  ]);
+  const b = file("mismatch-b.jsonl", [
+    { id: "shared?", relevant: ["x"], retrieved: ["x"] },
+    { id: "only 'second'?", relevant: ["x"], retrieved: ["x"] },
+  ]);
+  const c = file("mismatch-c.jsonl", [
+    { id: "shared?", relevant: ["x"], retrieved: ["x"] },
+  ]);
+
+  const both = run(process.execPath, [cli, a, b, "--k", "1"]);
+  const bothPy = run(pythonCommand, [python, a, b, "--k", "1"]);
+  const expectedBoth =
+    'Cannot compare: the two runs do not hold the same questions: ' +
+    '2 only in the first (such as "only \\"first\\"?\\nnext"), ' +
+    '1 only in the second (such as "only \'second\'?"). ' +
+    'Use --common to compare the ones they share\n';
+  assert.deepEqual([both.status, both.stdout, both.stderr], [2, "", expectedBoth]);
+  assert.deepEqual(
+    [bothPy.status, bothPy.stdout, bothPy.stderr.replaceAll("\r\n", "\n")],
+    [2, "", expectedBoth],
+  );
+
+  const oneSide = run(process.execPath, [cli, a, c, "--k", "1"]);
+  const oneSidePy = run(pythonCommand, [python, a, c, "--k", "1"]);
+  const expectedOneSide =
+    'Cannot compare: the two runs do not hold the same questions: ' +
+    '2 only in the first (such as "only \\"first\\"?\\nnext"), ' +
+    '0 only in the second. ' +
+    'Use --common to compare the ones they share\n';
+  assert.deepEqual([oneSide.status, oneSide.stdout, oneSide.stderr], [2, "", expectedOneSide]);
+  assert.deepEqual(
+    [oneSidePy.status, oneSidePy.stdout, oneSidePy.stderr.replaceAll("\r\n", "\n")],
+    [2, "", expectedOneSide],
+  );
+});
+
 test("the older first-result check still works, and a .jsonl file asks for --k", () => {
   const c = join(dir, "c.json");
   writeFileSync(c, JSON.stringify([{ question: "q", expected: "x", actual: "x" }]));
