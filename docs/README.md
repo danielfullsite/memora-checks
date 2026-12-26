@@ -55,7 +55,7 @@ The HTML report is a single file with question text and source IDs. Review it be
 | Ragas | [Compare two exports](../examples/ragas/README.md) |
 | Promptfoo, DeepEval | [Reuse your evaluations](../examples/README.md#promptfoo-and-deepeval-reuse-your-existing-evaluations) |
 | Qdrant, Chroma | [Adapters](../examples/adapters/README.md) |
-| pgvector, Weaviate, Pinecone | [Python adapters](../python/README.md#export-first-results-from-pgvector) |
+| pgvector, Weaviate, Pinecone, Elasticsearch, OpenSearch | [Python adapters](../python/README.md#export-first-results-from-pgvector) |
 | Haystack | [Pipeline example](../examples/haystack/README.md) |
 | Dify | [Capture and compare](../examples/dify-capture/README.md) |
 | Claude Code, Codex, Cursor | [Agent skills](../skills/README.md) |
