@@ -359,7 +359,7 @@ export function text(result) {
   return lines.join("\n");
 }
 
-function csvReport(result, before, after) {
+function comparisonRows(result, before, after) {
   const changed = new Map();
   for (const kind of KINDS) for (const item of result[kind])
     changed.set(item.id, [kind, item.lost.map(({ source }) => source), item.found.map(({ source }) => source)]);
@@ -376,7 +376,27 @@ function csvReport(result, before, after) {
     });
     rows.push([id, status, JSON.stringify(lost), JSON.stringify(gained), ...ranks]);
   }
-  return csvRows(rows);
+  return rows;
+}
+
+function csvReport(result, before, after) {
+  return csvRows(comparisonRows(result, before, after));
+}
+
+function markdownTable(rows) {
+  const cell = (value) => String(value).replaceAll("\\", "\\\\").replaceAll("|", "\\|").replace(/\r\n|[\r\n]/g, " ");
+  const line = (row) => "| " + row.map(cell).join(" | ") + " |";
+  return [line(rows[0]), line(rows[0].map(() => "---")), ...rows.slice(1).map(line)].join("\n");
+}
+
+function markdownReport(result, before, after) {
+  const summary = [];
+  if (result.scored)
+    summary.push(`recall@${result.k}: ${recall(result.recall_before)} before, ${recall(result.recall_after)} after (${result.scored} questions)`);
+  if (result.scored || result.abstentions) summary.push(KINDS.map((kind) => `${result[kind].length} ${kind}`).join(", "));
+  const rows = comparisonRows(result, before, after);
+  rows[0] = ["question", "status", "lost", "gained", "rank before", "rank after"];
+  return [...(summary.length ? [summary.join("; "), ""] : []), markdownTable(rows)].join("\n");
 }
 
 function csvRows(rows) {
@@ -397,7 +417,7 @@ BEFORE and AFTER are files, or folders with several runs of the same version.
   --max-lost N      Questions allowed to get worse (default 0)
   --report-only     Exit 0 whatever got worse
   --github-summary  Also write the report to the job summary
-  --format FORMAT   Write text (default), CSV, or HTML
+  --format FORMAT   Write text (default), CSV, HTML, or Markdown
   --output PATH     Write the report to a file (required for HTML)
   --json            Print the full comparison as JSON
   --demo            Show the output on two made-up questions
@@ -494,6 +514,14 @@ async function against(baseline, candidates, fields, k, values) {
       ["candidate", "recall_before", "recall_after", ...KINDS],
       ...rows.map((r) => [r.label, csvRecall(r.recall_before), csvRecall(r.recall_after), ...counts(r)]),
     ]));
+  } else if (values.format === "markdown") {
+    const csvRecall = (value) => value === null ? "" : recall(value);
+    const rendered = [lines[0], "", markdownTable([
+      ["candidate", "recall before", "recall after", ...KINDS],
+      ...rows.map((r) => [r.label, csvRecall(r.recall_before), csvRecall(r.recall_after), ...counts(r)]),
+    ])].join("\n");
+    if (values.output) await writeFile(values.output, rendered + "\n", "utf8");
+    else console.log(rendered);
   } else console.log(plain);
   return !values["report-only"] && rows.some((r) => r.worse.length + r.mixed.length > Number(values["max-lost"])) ? 1 : 0;
 }
@@ -525,13 +553,14 @@ export async function main(argv) {
       console.log(usage);
       return 0;
     }
-    if (!["text", "csv", "html"].includes(values.format)) throw new Error("--format must be text, csv or html");
+    if (!["text", "csv", "html", "markdown"].includes(values.format)) throw new Error("--format must be text, csv, html or markdown");
     if (values.json && values.format !== "text")
       throw new Error(`choose --json or --format ${values.format}, not both`);
     if (values.format === "html" && !values.output) throw new Error("--format html needs --output report.html");
     const emit = async (result, before, after, plain) => {
       let rendered = plain;
       if (values.format === "csv") rendered = csvReport(result, before, after);
+      if (values.format === "markdown") rendered = markdownReport(result, before, after);
       if (values.format === "html") rendered = htmlReport(result, before, after);
       if (values.output) await writeFile(values.output, rendered + "\n", "utf8");
       else console.log(rendered);

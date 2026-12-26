@@ -119,6 +119,8 @@ A question counts as worse only when every run before had its source and no run 
 
 ## A report you can open
 
+`--format markdown` in the source CLI writes a pasteable comparison table to stdout (or `--output report.md`), including with `--against`. It retains the comparison exit code.
+
 `--format html` writes one self-contained page. Try it in the folder with the two [LanceDB example files](https://github.com/danielfullsite/memora-checks/tree/main/examples/lancedb-upgrade).
 
 ```sh
