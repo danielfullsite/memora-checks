@@ -9,7 +9,7 @@ Python 3.10 or newer, no runtime dependencies, no account, no model key. Your da
 ## See it work
 
 ```sh
-python -m pip install memora-checks==0.1.13
+python -m pip install memora-checks==0.1.14
 memora-checks --demo
 ```
 
@@ -24,11 +24,11 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 Run this once, from the folder where your app runs and in the same environment, so it can import your code:
 
 ```sh
-python -m pip install memora-checks==0.1.13
+python -m pip install memora-checks==0.1.14
 memora-checks init
 ```
 
-With uv: `uv run --with memora-checks==0.1.13 memora-checks init`
+With uv: `uv run --with memora-checks==0.1.14 memora-checks init`
 
 It reads your code without running it, lists the functions that look like your search and asks which one answers your users. Without a terminal it stops there: name it with `--search module:function`. Then it calls that function, up to 70 times for the default 12 questions, and writes four files. It never replaces one that exists:
 
@@ -362,6 +362,6 @@ This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTIC
 
 ## CLI privacy / Privacidad del CLI
 
-Checks 0.1.13 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.14 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
 
-Checks 0.1.13 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.14 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
