@@ -271,6 +271,38 @@ test("ranked candidates match Python for text, CSV, JSON, and the loss gate", ()
   assert.equal(run(process.execPath, [cli, ...args, "--report-only"]).status, 0);
 });
 
+test("ranked candidates write text, CSV, and JSON to --output matching Python", () => {
+  const pythonCommand = process.platform === "win32" ? "python" : "python3";
+  const baseline = file("against-out-base.jsonl", [
+    { id: "lost", relevant: ["a"], retrieved: ["a"] },
+    { id: "kept", relevant: ["b"], retrieved: ["b"] },
+  ]);
+  const a = file("against-out-a.jsonl", [
+    { id: "lost", relevant: ["a"], retrieved: ["x"] },
+    { id: "kept", relevant: ["b"], retrieved: ["b"] },
+  ]);
+  const b = file("against-out-b.jsonl", [
+    { id: "lost", relevant: ["a"], retrieved: ["x"] },
+    { id: "kept", relevant: ["b"], retrieved: ["x"] },
+  ]);
+  const args = [baseline, "--against", a, b, "--k", "1", "--labels", "A,B", "--max-lost", "1"];
+  for (const [name, format] of [["text", []], ["csv", ["--format", "csv"]], ["json", ["--json"]]]) {
+    const nodeOutput = join(dir, `against-node-${name}.out`);
+    const pythonOutput = join(dir, `against-python-${name}.out`);
+    const js = run(process.execPath, [cli, ...args, ...format, "--output", nodeOutput]);
+    const py = run(pythonCommand, [python, ...args, ...format, "--output", pythonOutput]);
+    assert.deepEqual([js.status, js.stdout, js.stderr], [1, "", ""]);
+    assert.equal(py.status, 1, py.stderr);
+    const nodeText = readFileSync(nodeOutput, "utf8");
+    const pythonText = readFileSync(pythonOutput, "utf8").replaceAll("\r\n", "\n");
+    if (format.includes("--json")) assert.deepEqual(JSON.parse(nodeText), JSON.parse(pythonText));
+    else assert.equal(nodeText, pythonText);
+  }
+  const reportOnlyOut = join(dir, "against-node-report-only.txt");
+  const reportOnly = run(process.execPath, [cli, ...args, "--output", reportOnlyOut, "--report-only"]);
+  assert.deepEqual([reportOnly.status, reportOnly.stdout, reportOnly.stderr], [0, "", ""]);
+});
+
 test("Markdown demo prints a pasteable table with no next-step message", () => {
   const result = run(process.execPath, [cli, "--demo", "--format", "markdown"]);
   assert.deepEqual([result.status, result.stderr], [0, ""]);
