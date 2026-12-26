@@ -260,6 +260,12 @@ records `null`. The adapter also accepts plain objects with these fields.
 LlamaIndex creates new random IDs each time you rebuild unless you set `id_` yourself.
 Give each node an ID that stays the same in both runs, or every question will look lost.
 
+For pgvector, pass one result row array per query to `pgvectorToCases(rows, expected, { questions })`.
+Select the ID as the first column for array rows (e.g. `["returns", 0.1]`), or as the `id`
+field for object rows returned by clients such as `pg` and `postgres.js`. Only the first
+row supplies the actual ID; an empty row array records `null`. Use stable IDs and questions
+in the same order in both runs. This adapter is on `main` and not yet in npm 0.1.13.
+
 The Pinecone and LlamaIndex adapters are on `main` and not yet in npm 0.1.13.
 
 ## GitHub Actions
