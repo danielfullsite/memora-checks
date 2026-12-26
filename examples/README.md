@@ -18,6 +18,10 @@ The current policy ranks first, but an obsolete revision reaches the model at ra
 
 [Run the Python or Node.js example](stale-rag/) with a failing and a corrected fixture. Repeat after each reindex with LangChain or LlamaIndex. The example checks the top k results separately from the SDK’s first-result comparison.
 
+## Compare two Ragas exports
+
+[Run the Ragas example](ragas/) to find the questions that lost a reference source even when their ID recall stayed flat. Compare two local JSONL files with the standard library. The output uses aggregate counts by default.
+
 ## Vector store adapters
 
 [Qdrant and Chroma adapters](adapters/): one function each, offline demos that name the question that broke.

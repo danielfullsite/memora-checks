@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" font-family="Inter,Arial,sans-serif" role="img" aria-labelledby="title">
+<title id="title">¿Puede enviar el video? El estudio programó el envío para las 11:00. La licencia debe seguir vigente al enviar. El retiro rige desde el minuto indicado. 11:00 / 11:01</title>
+<rect width="1200" height="630" rx="26" fill="#f6f5fc"/>
+<path d="M54 118H1146" stroke="#d7d3ea" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" x="48" y="34" width="60" height="60" role="img" aria-label="Memora">
+  <defs>
+    <linearGradient id="memora-violet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop stop-color="#a88aff"/>
+      <stop offset="1" stop-color="#552fe8"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#memora-violet)" stroke-width="76" fill="none"
+    d="M512 112a184 400 0 1 1 0 800a184 400 0 1 1 0-800Z
+       M858.41016 312a184 400 60 1 1-692.82032 400a184 400 60 1 1 692.82032-400Z
+       M165.58984 312a184 400-60 1 1 692.82032 400a184 400-60 1 1-692.82032-400Z"/>
+</svg>
+<text x="118" y="77" font-weight="700" font-size="35" fill="#16142b">Memora</text>
+<text x="1145" y="74" text-anchor="end" font-size="27" font-weight="600" fill="#5936c7">Benchmark Lab 05</text>
+<text x="54" y="200" font-size="67" font-weight="700" letter-spacing="-1.8" fill="#171533">¿Puede enviar el video?</text>
+<text x="56" y="251" font-size="30" font-weight="600" fill="#5a37c9">El estudio programó el envío para las 11:00.</text>
+<text x="56" y="292" font-size="26" fill="#474460">La licencia debe seguir vigente al enviar. El retiro rige desde el minuto indicado.</text>
+<g transform="translate(55 332)">
+<rect width="530" height="182" rx="18" fill="#fff" stroke="#dbd7ec" stroke-width="2"/>
+<text x="30" y="47" font-size="20" letter-spacing="1.2" font-weight="700" fill="#635c78">LA LICENCIA VENCE A LAS</text>
+<text x="26" y="141" font-size="86" font-weight="700" fill="#191631" letter-spacing="-2">11:0<tspan fill="#5a33cf">0</tspan></text>
+<circle cx="433" cy="92" r="58" fill="#f1edff" stroke="#8161e2" stroke-width="3"/>
+<path d="M433 92l-19-32M433 92l0-46" stroke="#5a33cf" stroke-linecap="round" stroke-width="5"/>
+<circle cx="433" cy="92" r="6" fill="#5a33cf"/>
+</g>
+<g transform="translate(615 332)">
+<rect width="530" height="182" rx="18" fill="#fff" stroke="#dbd7ec" stroke-width="2"/>
+<text x="30" y="47" font-size="20" letter-spacing="1.2" font-weight="700" fill="#635c78">LA LICENCIA VENCE A LAS</text>
+<text x="26" y="141" font-size="86" font-weight="700" fill="#191631" letter-spacing="-2">11:0<tspan fill="#5a33cf">1</tspan></text>
+<circle cx="433" cy="92" r="58" fill="#f1edff" stroke="#8161e2" stroke-width="3"/>
+<path d="M433 92l-19-32M433 92l5-46" stroke="#5a33cf" stroke-linecap="round" stroke-width="5"/>
+<circle cx="433" cy="92" r="6" fill="#5a33cf"/>
+</g>
+<text x="56" y="581" fill="#212035" font-size="32" font-weight="700">¿Enviar o detener?</text>
+<text x="1145" y="580" text-anchor="end" font-size="26" fill="#5936c7">Un minuto cambia la decisión.</text>
+</svg>

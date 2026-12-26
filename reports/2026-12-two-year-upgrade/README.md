@@ -2,7 +2,7 @@
 
 **Nothing got reliably worse. In three of the six, not one question changed. In the other three, 68 questions gained their source and 31 lost it. Even the upgrade that gained the most lost 18.**
 
-An average hides that. LanceDB's score on scientific claims went from 214 to 231 of 300. That is a real gain, and inside it are 8 questions whose source is gone from the first five results.
+An average hides that. LanceDB's score on scientific claims went from 214 to 231 of 300. That is a real gain, and inside it are 8 questions that lost a source from the first five results. One of the eight still has two other accepted sources there.
 
 The biggest surprise was on the old side. With its old default, Chroma could miss the single closest document, and which questions it missed changed every time the index was rebuilt.
 
@@ -15,7 +15,9 @@ I ran the same `pip install` as if it were 1 January 2025 and again as of 25 Dec
 
 ## Results
 
-| Library | Questions | Source in the first 5, old | New | Lost | Found | p |
+*Before* and *after* count the questions with a source in the first five results.
+
+| Library | Questions | Before | After | Lost | Found | p |
 |---|---|---|---|---|---|---|
 | LanceDB | Science claims | 214 | 231 | 8 | 25 | 0.005 |
 | | English | 278 | 282 | 8 | 12 | 0.50 |
@@ -37,7 +39,7 @@ p is a sign test on lost against found. Two rows are below 0.05, but I ran 21 co
 
 ## What moved, and why
 
-I read every lost question and switched one old behaviour back at a time until the change disappeared.
+Every lost question was checked, switching one old behaviour back at a time until the change disappeared.
 
 ### Chroma 0.6.0 to 1.5.9: one search setting
 

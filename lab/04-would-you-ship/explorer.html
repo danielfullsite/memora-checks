@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Would you ship it? · Memora Benchmark Lab 04</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f7f7fc;--panel:white;--ink:#191829;--mute:#57566f;--line:#dfdfec;--a:#5832c6;--weak:#f0ecff;--miss:#ac1a44;--pink:#ffe4ea;--ok:#07654d;--mint:#d4f5ec;--stable:#eeeff6}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#11111a;--panel:#1b1b27;--ink:#f6f5ff;--mute:#c3bfd6;--line:#3a3a4d;--a:#c5adff;--weak:#332a50;--miss:#ffb1c4;--pink:#552439;--ok:#78e2c5;--mint:#153f38;--stable:#303040}
+}
+[hidden]{display:none!important}
+body{margin:auto;max-width:1112px;padding:0 24px 30px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header,.brand,.language,button,.row,.route,summary,footer,.controls,.legend,.marks,.actions{display:flex;align-items:center;gap:10px}
+header,.row,.route,summary,footer{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.045em;gap:7px}
+.brand svg{width:35px;height:35px}
+.series{font-size:14px;font-weight:600;letter-spacing:0;color:var(--mute);border-left:1px solid var(--line);padding-left:14px;margin-left:7px}
+.series b,em,summary:hover{color:var(--a);font-style:normal}
+button,summary,select{font:inherit;color:var(--a);font-weight:650;cursor:pointer}
+button,select{justify-content:center;min-height:46px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 14px}
+button:hover,select:hover{border-color:var(--a)}
+:focus-visible{outline:3px solid var(--a);outline-offset:4px}
+:focus{scroll-margin:20px}
+.language{padding:3px;border:1px solid var(--line);gap:2px;border-radius:13px}
+.language button{font-size:13px;min-height:36px;min-width:44px;padding:5px 10px;color:var(--mute);background:none;border-color:transparent;border-radius:9px}
+.language button:hover{border-color:var(--a)}
+.language button[aria-pressed=true],.primary{background:var(--a);color:var(--panel)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(40px,5.9vw,70px);letter-spacing:-.06em;margin:clamp(28px,4.5vw,56px) 0 14px}
+h2{font-size:clamp(23px,2.4vw,29px);letter-spacing:-.04em}
+p,footer,.legend{color:var(--mute)}
+#lead{font-size:clamp(16px,1.7vw,19px);max-width:80ch;margin-bottom:28px}
+.icon{height:20px;width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.panel,details,.ticket{background:var(--panel);border:1px solid var(--line);border-radius:21px}
+.ticket{position:relative;display:grid;grid-template-columns:63% 37%;box-shadow:0 9px 30px #2d205009}
+.ticket:before,.ticket:after{content:"";position:absolute;left:63%;width:32px;height:16px;background:var(--bg);transform:translateX(-50%);border:1px solid var(--line);border-top:0;border-radius:0 0 20px 20px;top:-1px;z-index:1}
+.ticket:after{top:auto;bottom:-1px;transform:translateX(-50%) rotate(180deg)}
+.board{overflow:hidden;isolation:isolate;position:relative;padding:clamp(25px,3.7vw,44px);border-radius:20px 0 0 20px;background:radial-gradient(ellipse at 110% 140%,#9976ff,transparent 57%),linear-gradient(119deg,#332077,#5629ca 72%);color:white;display:flex;flex-direction:column;justify-content:center}
+.waves{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.14}
+.route{font-size:15px;flex-wrap:wrap;font-weight:550}
+.route b{letter-spacing:.12em;text-transform:uppercase;font-size:14px}
+.scores{display:grid;grid-template-columns:1fr 38% 1fr;align-items:center;margin:33px 0 27px}
+.scores div:last-child{text-align:right}
+.scores b{display:block;font-size:clamp(54px,7.8vw,91px);line-height:1.07;letter-spacing:-.046em;margin:4px 0 10px -.04em}
+.scores span{font-size:18px;font-weight:650}
+.scores small{font-size:16px}
+.scores svg{width:100%}
+.source{padding-top:16px;border-top:1px solid #ffffff54;font-size:14px}
+.stub{padding:clamp(24px,3.4vw,42px);display:flex;justify-content:center;flex-direction:column;gap:13px}
+.stub p{margin-bottom:9px}
+.stub button{min-height:53px;font-size:17px}
+.primary:hover{box-shadow:0 0 0 3px var(--weak)}
+#review{background:var(--weak)}
+.actions{flex-wrap:wrap;justify-content:flex-end;margin:18px 0;font-size:14px}
+#local{margin-right:auto}
+#headline{font-size:clamp(30px,4vw,47px);margin-top:24px}
+#headline em{color:var(--miss)}
+#ledger{font-size:17px;margin-bottom:20px}
+.controls{flex-wrap:wrap;gap:10px 17px;margin-bottom:18px}
+select{font-size:15px;min-width:0;width:100%;color:var(--ink);font-weight:600}
+.controls label{display:grid;gap:4px;max-width:100%;font-size:14px;color:var(--mute);font-weight:600}
+#total{margin-left:auto;font-size:15px}
+#total b{display:block;color:var(--ink);font-size:22px;letter-spacing:-.035em}
+.analysis{display:grid;align-items:start;grid-template-columns:minmax(0,1.74fr) minmax(0,1fr);gap:16px}
+.panel{padding:clamp(18px,2.35vw,26px)}
+.legend{gap:8px;font-size:15px;font-weight:600;flex-wrap:wrap;margin:2px 0 19px;justify-content:space-between}
+.legend span{display:flex;gap:6px;align-items:center}
+.up{color:var(--ok);background:var(--mint)}
+.down{color:var(--miss);background:var(--pink)}
+.equal{color:var(--mute);background:var(--stable)}
+.legend b{border-radius:8px;width:28px;text-align:center;line-height:28px}
+#tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+#tiles button{padding:0;min-height:42px;font-size:14px;gap:1px;border:1px solid transparent;border-radius:8px}
+#tiles button:hover{border-color:currentColor}
+#tiles button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+#tiles button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#hint,#desc,#unit{font-size:14px;margin-top:14px}
+#change{padding:4px 9px;border-radius:9px;font-size:15px}
+#inspect{position:sticky;top:12px}
+#unit{margin-top:10px}
+.agent{font-weight:600;font-size:15px;margin:14px 0}
+.marks{gap:4px;margin-top:6px}
+.marks i{background:var(--stable);height:12px;border-radius:4px;border:1px solid var(--line);flex:1}
+.marks .filled{background:var(--a);border-color:var(--a)}
+#next{width:100%;margin-top:20px;font-size:15px}
+details{border-radius:15px}
+summary{padding:16px 21px;list-style:none;color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+details[open] .icon{transform:rotate(180deg)}
+details p{padding:0 21px 16px;max-width:96ch;font-size:15px}
+footer{margin-top:16px;flex-wrap:wrap;font-size:14px}
+#err{color:var(--miss)}
+@media(max-width:970px){
+  .scores{grid-template-columns:1fr 32% 1fr}
+  .analysis{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+  #tiles button{font-size:12px}
+  #tiles{gap:5px}
+  .legend{font-size:14px}
+  .legend span{gap:4px}
+  .legend b{width:22px;line-height:24px}
+}
+@media(max-width:820px){
+  body{max-width:660px;padding:0 16px 22px}
+  .ticket,.analysis{grid-template-columns:100%}
+  .ticket:before,.ticket:after{display:none}
+  .board{border-radius:20px 20px 0 0;padding:26px}
+  .stub{gap:10px;padding:21px 24px}
+  .stub p{margin-bottom:4px}
+  .stub button{min-height:48px}
+  .scores{margin:20px 0;grid-template-columns:1fr 35% 1fr}
+  #lead{margin-bottom:19px}
+  h1{margin-top:22px}
+  .controls label{flex:auto}
+  #total{margin-left:0}
+  #total b{display:inline;margin-right:10px}
+  #inspect{grid-row:1;position:static}
+  #inspect.panel{padding:16px}
+  #next{margin-top:4px}
+  #desc,#unit{margin-top:6px}
+  #local{width:100%}
+  .actions{justify-content:flex-start;margin:14px 0}
+  .agent{margin:8px 0 12px}
+  .analysis{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  #inspect{order:-1}
+  #agents{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  #agents .row{flex-wrap:wrap;align-items:start;gap:0 5px}
+  #agents .agent{display:flex;flex-direction:column;justify-content:space-between;font-size:14px}
+  #agents .marks i{height:8px}
+}
+@media(max-width:820px) and (min-height:630px){
+  #inspect{position:sticky;top:4px;z-index:2;box-shadow:0 4px 12px #11123016}
+  #tiles button{scroll-margin-top:300px}
+  #tiles button{font-size:14px}
+}
+@media(max-width:560px){
+  body{padding:0 12px 20px}
+  header{padding:12px 0}
+  .brand{display:grid;grid-template-columns:auto 1fr;gap:0 5px;font-size:19px;line-height:1.15}
+  .brand svg{grid-row:span 2}
+  .series{border:0;padding:0;margin:0;font-size:12px}
+  .board,.stub{padding:17px}
+  .route{font-size:13px;gap:4px}
+  .route b{font-size:12px}
+  .scores{grid-template-columns:1fr 30% 1fr}
+  .scores b{font-size:clamp(40px,12.5vw,65px)}
+  .scores span{font-size:15px}
+  .scores small,.source{font-size:13px}
+  .source{padding-top:12px}
+  #tiles{grid-template-columns:repeat(5,1fr);gap:6px}
+  #tiles button{min-height:44px}
+  .legend{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;margin-bottom:14px;gap:3px;line-height:1.3}
+  .legend span span{display:block}
+  .legend{align-items:start}
+  .legend span{flex-direction:column}
+  .panel{padding:13px}
+  summary{padding:14px}
+  .actions button{flex:1 1 auto}
+  .controls{gap:8px}
+  #pair{font-size:14px;padding-inline:6px}
+  #agents .row{flex-direction:column;flex:1;justify-content:space-between}
+  #agents .agent{font-size:13px}
+}
+@media(max-width:375px){
+  .legend span span{max-width:77px}
+  .legend span{font-size:12px}
+  #headline em{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Memora">
+  <defs>
+    <linearGradient id="memora-violet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop stop-color="#a88aff"/>
+      <stop offset="1" stop-color="#552fe8"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#memora-violet)" stroke-width="76" fill="none"
+    d="M512 112a184 400 0 1 1 0 800a184 400 0 1 1 0-800Z
+       M858.41016 312a184 400 60 1 1-692.82032 400a184 400 60 1 1 692.82032-400Z
+       M165.58984 312a184 400-60 1 1 692.82032 400a184 400-60 1 1-692.82032-400Z"/>
+</svg>
+    <strong aria-hidden="true">Memora</strong>
+    <span class="series" lang="en">Benchmark Lab <b>04</b></span>
+  </div>
+  <div class="language" role="group" aria-label="Language / Idioma">
+    <button lang="en" data-lang="en" aria-label="English">EN</button>
+    <button lang="es" data-lang="es" aria-label="Español">ES</button>
+  </div>
+</header>
+<noscript>Enable JavaScript for this offline study. Activa JavaScript para explorar el estudio sin conexión.</noscript>
+<main>
+  <section id="challenge" aria-labelledby="question">
+    <h1 id="question" tabindex="-1"><span id="first"></span> <em id="last"></em></h1>
+    <p id="lead"></p>
+    <div class="ticket">
+      <div class="board">
+        <svg class="waves" viewBox="0 0 680 350" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#fff">
+          <path id="wave" d="M-20 184 Q140 424 330 252 T702 40 M-20 204 Q140 444 330 272 T702 60 M-20 224 Q140 464 330 292 T702 80"/>
+          <use href="#wave" y="60"/><use href="#wave" y="120"/><use href="#wave" y="180"/>
+        </svg>
+        <div class="route"><b id="sector"></b><span id="volume"></span></div>
+        <div class="scores">
+          <div><span id="aLabel"></span><b id="aPct"></b><small id="aRuns"></small></div>
+          <svg viewBox="0 0 200 80" aria-hidden="true">
+            <path d="M12 59 Q100 -8 188 59" stroke="white" opacity=".8" fill="none" stroke-width="2" stroke-dasharray="5 6"/>
+            <g fill="#fff">
+              <circle cx="12" cy="59" r="5"/><circle cx="188" cy="59" r="5"/>
+              <path id="plane" transform="translate(100 25)" d="M23 0Q23 -4 11 -4H6L-6 -21H-11L-5 -4L-16 -3L-21 -9H-24L-21 0L-24 9H-21L-16 3L-5 4L-11 21H-6L6 4H11Q23 4 23 0"/>
+            </g>
+          </svg>
+          <div><span id="bLabel"></span><b id="bPct"></b><small id="bRuns"></small></div>
+        </div>
+        <div class="source" id="stamp"></div>
+      </div>
+      <div class="stub">
+        <h2 id="decision"></h2>
+        <p id="prompt"></p>
+        <button id="ship" class="primary">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg><span id="shipText"></span>
+        </button>
+        <button id="review">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span id="reviewText"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section id="report" hidden aria-labelledby="headline">
+    <h1 id="headline" tabindex="-1" aria-describedby="ledger"><span id="overall"></span> <em id="losses"></em></h1>
+    <p id="ledger" aria-live="polite"></p>
+    <div class="controls">
+      <label><span id="domainLabel"></span><select id="domain"></select></label>
+      <label><span id="pairLabel"></span><select id="pair"></select></label>
+      <div id="total"><b id="rates"></b><span id="runs"></span></div>
+    </div>
+    <div class="analysis">
+      <section class="panel" aria-labelledby="hint">
+        <div class="legend">
+          <span><b class="up" aria-hidden="true">↑</b><span id="gains"></span></span>
+          <span><b class="down" aria-hidden="true">↓</b><span id="drops"></span></span>
+          <span><b class="equal" aria-hidden="true">=</b><span id="ties"></span></span>
+        </div>
+        <div id="tiles" role="group" aria-labelledby="hint"></div>
+        <p id="hint"></p>
+      </section>
+      <section class="panel" id="inspect" aria-labelledby="task">
+        <div aria-live="polite" aria-atomic="true">
+          <div class="row"><h2 id="task"></h2><b id="change"></b></div>
+          <p id="desc"></p>
+          <p id="unit"></p>
+          <div id="agents"></div>
+        </div>
+        <button id="next"><span id="nextText"></span> →</button>
+      </section>
+    </div>
+  </section>
+  <div class="actions">
+    <p id="local"></p>
+    <button id="reset" hidden><span aria-hidden="true">↺</span><span id="again"></span></button>
+    <button id="download">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-6-6 6 6 6-6M4 15v5h16v-5"/></svg><span id="save"></span>
+    </button>
+  </div>
+  <p id="err" role="alert"></p>
+  <details>
+    <summary><span id="how"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <p id="method"></p>
+    <p id="scope"></p>
+    <p id="lesson"></p>
+  </details>
+</main>
+<footer><span>Memora Benchmark Lab · 04</span><span id="privacy"></span></footer>
+<script type="application/json" id="results">{"airline":{"claude":[2,0,4,4,4,1,4,0,4,0,2,4,0,4,0,0,1,4,4,4,3,1,1,0,1,4,0,1,4,2,4,4,0,0,3,0,1,0,2,0,4,0,4,0,4,0,4,2,2,3],"gpt":[4,1,1,4,3,0,4,0,4,0,2,4,2,4,0,4,4,1,4,4,1,0,1,0,1,3,4,1,4,3,4,4,0,0,4,0,4,2,1,0,4,1,2,2,1,4,4,3,0,4],"gpt-mini":[4,0,4,3,4,4,4,0,3,2,0,3,3,4,0,4,4,1,0,3,2,0,0,0,0,4,1,3,2,0,3,3,0,1,3,0,4,0,3,0,4,0,1,0,3,2,4,1,3,4],"o4":[4,3,4,4,4,2,4,0,2,1,4,1,2,4,0,4,3,3,2,4,3,3,2,0,0,4,4,0,4,1,3,3,0,0,3,0,4,0,0,0,4,4,0,4,2,1,4,4,2,4]},"retail":{"claude":[2,4,4,2,3,4,4,4,4,4,2,4,2,4,4,2,3,4,4,2,1,4,3,4,4,3,4,3,0,3,4,4,4,0,0,4,2,2,3,4,4,2,4,4,4,4,4,4,4,0,4,4,4,4,4,3,3,2,4,2,4,4,3,2,4,4,3,4,4,2,4,1,2,4,4,4,0,4,4,1,3,3,0,4,4,4,4,4,4,4,4,1,2,4,3,4,4,4,0,1,4,4,4,4,3,1,4,3,4,0,4,3,4,4],"gpt":[0,3,0,0,0,3,4,4,4,4,4,4,4,4,3,2,4,4,1,3,0,3,4,4,4,3,4,0,0,4,4,4,4,4,0,4,1,3,3,3,4,1,4,2,4,3,4,3,4,4,4,1,4,4,4,4,1,3,4,1,4,4,3,4,2,4,4,4,4,4,4,3,0,4,2,4,1,4,4,2,3,4,0,4,4,4,4,4,4,4,4,3,3,4,3,1,4,4,3,0,1,1,4,3,3,3,3,2,4,2,1,3,1,4],"gpt-mini":[1,2,0,0,0,4,4,2,3,4,4,3,3,4,2,2,1,4,4,2,0,3,4,3,4,4,4,0,0,3,4,4,4,2,0,3,0,4,2,4,4,0,3,1,4,3,3,2,4,4,4,4,3,3,2,4,0,2,3,3,4,3,4,2,2,4,3,4,4,3,4,0,2,4,2,4,3,4,2,0,4,4,2,3,4,3,4,4,4,4,3,3,3,3,2,1,4,4,1,1,2,2,3,0,0,3,4,2,4,0,1,0,0,4],"o4":[2,4,4,4,4,3,3,3,2,4,4,4,4,4,3,1,4,4,4,4,0,4,3,3,4,4,4,2,3,0,4,3,3,0,1,4,4,4,2,1,4,0,4,0,4,2,3,3,4,4,4,4,4,4,3,4,3,4,4,1,3,4,3,3,3,4,2,1,4,2,4,0,0,4,1,4,3,3,4,0,4,1,2,1,4,4,3,3,4,4,4,4,3,1,2,4,4,4,0,3,0,4,3,1,2,3,3,1,3,1,1,3,1,4]}}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('results').textContent);
+const names = {claude:'Claude 3.7 Sonnet', 'gpt-mini':'GPT-4.1 mini', gpt:'GPT-4.1', o4:'o4-mini'};
+const url = 'https://github.com/danielfullsite/memora-checks/tree/main/lab/04-would-you-ship';
+const sum = a => a.reduce((s,n) => s+n, 0);
+let lang = navigator.language.startsWith('es') ? 'es' : 'en';
+let domain = 'airline', pair = 'claude/o4', choice = null, task = 42;
+const tr = (en,es) => lang === 'es' ? es : en;
+const domainName = d => d === 'airline' ? tr('Airline','Aerolínea') : tr('Retail','Comercio');
+const pct = (n,d) => (100*n/d).toLocaleString(lang,{maximumFractionDigits:2})+'%';
+const taskName = n => tr('Task ','Tarea ')+n;
+const kind = d => d>0 ? 'up' : d<0 ? 'down' : 'equal';
+const direction = d => d>0 ? '↑' : d<0 ? '↓' : '=';
+function pairs() {
+  const rows = data[domain];
+  const keys = Object.keys(rows).sort((a,b) => sum(rows[a])-sum(rows[b]));
+  return keys.flatMap((a,i) => keys.slice(i+1).map(b => a+'/'+b));
+}
+function compare() {
+  const [a,b] = pair.split('/');
+  const A = data[domain][a], B = data[domain][b];
+  const delta = A.map((v,i) => B[i]-v);
+  const gains = delta.filter(d => d>0), drops = delta.filter(d => d<0);
+  const total = 4*A.length;
+  return {a,b,A,B,delta,total,lo:sum(A),hi:sum(B),up:gains.length,down:drops.length,
+    same:A.length-gains.length-drops.length,plus:sum(gains),minus:-sum(drops)};
+}
+function setText(copy) {
+  for (const [id,str] of Object.entries(copy)) $(id).textContent = str;
+}
+function chooseTask(i,focus=false) {
+  const {a,b,A,B,delta} = compare();
+  task = i;
+  const d = delta[i];
+  for (const [j,cell] of Array.from($('tiles').children).entries()) {
+    cell.tabIndex = i===j ? 0 : -1;
+    cell.setAttribute('aria-pressed',i===j);
+  }
+  setText({
+    task:taskName(i),change:(d>0?'+':'')+d,
+    desc:domain==='airline' && pair==='claude/o4' && i===42
+      ? tr('Two bookings needed cancellation. B cancelled one too many twice and missed one twice.',
+           'Había que cancelar dos reservas. B canceló una de más en dos intentos y dejó una pendiente en los otros dos.')
+      :domain==='airline' && pair==='claude/o4' && i===30
+      ? tr('Three trials had the same $414 refund. B reported $61, $207 and $414. All three earned full credit.',
+           'Tres intentos tuvieron el mismo reembolso de 414 USD. B informó 61, 207 y 414 USD. Los tres obtuvieron la máxima puntuación.')
+      :domain==='airline' && i===42 ? tr('The task called for cancelling two flight bookings.','La tarea pedía cancelar dos reservas de vuelos.') : '',
+    unit:tr('Runs with full credit','Intentos con puntuación máxima')
+  });
+  $('desc').hidden = !$('desc').textContent;
+  $('change').className = kind(d);
+  $('agents').replaceChildren();
+  for (const [key,n] of [[a,A[i]],[b,B[i]]]) {
+    const row = document.createElement('div');
+    row.className = 'agent';
+    const marks = [1,2,3,4].map(j => j<=n?'<i class="filled"></i>':'<i></i>').join('');
+    row.innerHTML = '<div class="row"><span>'+names[key]+'</span><b>'+n+'/4</b></div><div class="marks" aria-hidden="true">'+marks+'</div>';
+    $('agents').append(row);
+  }
+  if (focus) $('tiles').children[i].focus();
+}
+function report() {
+  const {A,B,delta,total,lo,hi,up,down,same,plus,minus} = compare();
+  const rates = pct(lo,total)+' → '+pct(hi,total);
+  $('domain').replaceChildren(...Object.keys(data).map(d => new Option(domainName(d),d)));
+  $('domain').value = domain;
+  $('pair').replaceChildren(...pairs().map(p => new Option(p.split('/').map(k=>names[k]).join(' → '),p)));
+  $('pair').value = pair;
+  setText({
+    overall:tr('Higher overall.','Mejor promedio.'),
+    losses:tr(down+' tasks scored lower.',down+' tareas empeoraron.'),
+    ledger:tr('B earned full credit in '+plus+' more runs across '+up+' tasks and '+minus+' fewer across '+down+' others. Net gain of '+(hi-lo)+' runs.',
+      'B logró '+plus+' aciertos más en '+up+' tareas y '+minus+' menos en otras '+down+'. El saldo fue de '+(hi-lo)+' aciertos más.'),
+    domainLabel:tr('Domain','Área'),pairLabel:tr('Agent A → Agent B','Agente A → Agente B'),
+    rates,runs:lo+'/'+total+' → '+hi+'/'+total,
+    gains:tr(up+' improved',up+' mejoraron'),drops:tr(down+' declined',down+' empeoraron'),ties:tr(same+' unchanged',same+' sin cambios'),
+    hint:tr('Select a task ID or use the arrow keys to compare all '+A.length+' tasks.',
+      'Elige un número o usa las flechas para comparar las '+A.length+' tareas.'),
+    nextText:tr('Next decline','Siguiente caída')
+  });
+  $('tiles').replaceChildren();
+  delta.forEach((d,i) => {
+    const button = document.createElement('button');
+    button.className = kind(d);
+    button.textContent = i+' '+direction(d);
+    button.title = taskName(i)+' · '+A[i]+'/4 → '+B[i]+'/4';
+    button.setAttribute('aria-label',button.title);
+    button.onclick = () => {
+      chooseTask(i);
+      if ($('inspect').getBoundingClientRect().top<0) $('inspect').scrollIntoView({block:'center'});
+    };
+    $('tiles').append(button);
+  });
+  chooseTask(task);
+}
+function render() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  const start = choice===null;
+  $('challenge').hidden = !start;
+  $('report').hidden = $('reset').hidden = start;
+  const {total,lo,hi,A} = compare();
+  const runs = n => tr(n+' of '+total+' runs',n+' de '+total);
+  setText({
+    first:tr('Would you','¿Lo pondrías en'),last:tr('ship it?','producción?'),
+    lead:tr('Two AI agents take the same airline test. Here’s how often each earns full credit.',
+      'Dos agentes de IA hacen la misma prueba de aerolínea. Solo cuentan los intentos con puntuación máxima.'),
+    sector:domainName(domain),volume:tr(A.length+' tasks × 4 runs per agent',A.length+' tareas × 4 intentos por agente'),
+    aLabel:tr('Agent A','Agente A'),bLabel:tr('Agent B','Agente B'),
+    aPct:pct(lo,total),bPct:pct(hi,total),aRuns:runs(lo),bRuns:runs(hi),
+    stamp:tr('τ²-bench · June 2025 simulations','τ²-bench · Simulaciones de junio de 2025'),
+    decision:tr('Replace A with B?','¿Cambiarías A por B?'),
+    prompt:tr('Make your call to reveal the results for each task.','Elige una opción para ver los resultados de cada tarea.'),
+    shipText:tr('Ship B','Lanzar B'),reviewText:tr('Review first','Revisar primero'),
+    local:tr('Historical simulations · Hypothetical release','Simulaciones históricas · Lanzamiento hipotético'),
+    again:tr('Start over','Volver al inicio'),
+    save:start ? tr('Save challenge · PNG','Guardar reto · PNG') : tr('Save results · PNG','Guardar resultados · PNG'),
+    how:tr('How the scores work','Cómo se calculan los resultados'),
+    method:tr('We compared four agents across 50 airline tasks and 114 retail tasks in the June 2025 τ²-bench archive. Each task has four runs per agent. The score is the percentage of runs earning the benchmark’s full reward of 1. The other runs earned 0.',
+      'Comparamos cuatro agentes en 50 tareas de aerolínea y 114 de comercio del archivo de τ²-bench de junio de 2025. Cada agente hizo cuatro intentos por tarea. La puntuación es el porcentaje de intentos que recibieron 1 punto, el máximo de la prueba. Los demás recibieron 0.'),
+    scope:tr('We chose the opening example after seeing the data. For each of six pairs per domain, A has the lower overall score. The models differ and settings may differ too. Four repeated simulations per task cannot establish causes or predict production performance.',
+      'Elegimos el ejemplo inicial tras ver los datos. En cada uno de los seis pares por área, A tiene la puntuación global más baja. Los modelos son distintos y la configuración también puede variar. Cuatro simulaciones por tarea no permiten determinar causas ni predecir el rendimiento en producción.'),
+    lesson:tr('For a real release, identify critical tasks before testing. Review any declines and repeat those tests under matched conditions.',
+      'Antes de probar un cambio real, identifica las tareas críticas. Revisa las que empeoren y repite las pruebas en condiciones equivalentes.'),
+    privacy:tr('Works offline. Your choice stays on this page.','Funciona sin conexión. Tu elección se queda en esta página.'),
+    err:''
+  });
+  if (!start) {
+    report();
+    $('local').textContent = domain==='airline' && pair==='claude/o4'
+      ? tr('Your call · ','Tu decisión · ')+$(choice+'Text').textContent
+      : $('stamp').textContent;
+  }
+  document.title = $('question').textContent+' · Memora Benchmark Lab 04';
+}
+function decide(value) {
+  choice = value;
+  domain = 'airline';
+  pair = 'claude/o4';
+  task = 42;
+  render();
+  $(choice?'headline':'question').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => { lang=b.dataset.lang; render(); };
+$('ship').onclick = () => decide('ship');
+$('review').onclick = () => decide('review');
+$('reset').onclick = () => decide(null);
+$('domain').onchange = () => {
+  domain = $('domain').value;
+  pair = domain==='airline' ? 'claude/o4' : 'gpt-mini/claude';
+  changePair();
+};
+$('pair').onchange = () => { pair=$('pair').value; changePair(); };
+function changePair() {
+  const {delta} = compare();
+  task = delta.indexOf(Math.min(...delta));
+  render();
+}
+$('next').onclick = () => {
+  const {delta} = compare();
+  let i = task;
+  do { i=(i+1)%delta.length; } while (delta[i]>=0 && i!==task);
+  chooseTask(i);
+};
+$('tiles').onkeydown = e => {
+  const cols = getComputedStyle($('tiles')).gridTemplateColumns.split(' ').length;
+  const end = $('tiles').children.length-1;
+  const jumps = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols,Home:-task,End:end-task};
+  if (Object.hasOwn(jumps,e.key)) {
+    e.preventDefault();
+    chooseTask(Math.max(0,Math.min(end,task+jumps[e.key])),true);
+  }
+};
+// Draw from local data. Cards never include the reader's choice.
+async function exportCard() {
+  const logo = new Image();
+  logo.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(document.querySelector('.brand svg').outerHTML);
+  await logo.decode();
+  const start = choice===null;
+  const {a,b,A,lo,hi,total,delta} = compare();
+  const card = document.createElement('canvas');
+  card.width = 1400;
+  card.height = 800;
+  const ctx = card.getContext('2d');
+  const ink = '#191829', violet = '#5832c6', muted = '#57566f';
+  function box(x,y,w,h,r,fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.roundRect(x,y,w,h,r);
+    ctx.fill();
+  }
+  function text(str,x,y,size,weight=600,color=ink,align='left',max=1270) {
+    ctx.fillStyle=color;
+    ctx.textAlign=align;
+    ctx.font=weight+' '+size+'px system-ui,sans-serif';
+    ctx.fillText(str,x,y,max);
+  }
+  box(0,0,1400,800,0,'#f7f7fc');
+  ctx.drawImage(logo,54,40,64,64);
+  text('Memora',128,85,38,750);
+  text('Benchmark Lab 04',332,84,27,650,violet);
+  text($('stamp').textContent,1340,83,24,550,muted,'right');
+  const title = start ? $('question').textContent : $('headline').textContent;
+  text(title,60,197,start?76:64,750);
+  text($('sector').textContent+'   ·   '+$('volume').textContent+'   ·   '+tr('Full credit','Puntuación máxima'),62,254,29,500,muted);
+  const grad = ctx.createLinearGradient(70,300,1330,640);
+  grad.addColorStop(0,'#36227a');
+  grad.addColorStop(.74,'#5328c7');
+  grad.addColorStop(1,'#7346e2');
+  box(60,295,1280,355,30,grad);
+  if (start) {
+    for (const [x,k] of [[340,'a'],[1060,'b']]) {
+      text($(k+'Label').textContent,x,378,36,600,'white','center');
+      text($(k+'Pct').textContent,x,530,159,750,'white','center');
+      text($(k+'Runs').textContent+tr('',' intentos'),x,595,31,500,'white','center');
+    }
+    ctx.strokeStyle='#d1beff';
+    ctx.lineWidth=3;
+    ctx.setLineDash([9,9]);
+    ctx.beginPath();
+    ctx.moveTo(535,510);
+    ctx.quadraticCurveTo(700,358,865,510);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(700,434);
+    ctx.scale(1.9,1.9);
+    ctx.fillStyle='white';
+    ctx.fill(new Path2D($('plane').getAttribute('d')));
+    ctx.restore();
+    text(tr('Ship B or review first?', '¿Lanzar B o revisar primero?'),62,714,33,700,violet);
+  } else {
+    text(names[a]+'  →  '+names[b],106,372,34,600,'white','left',685);
+    text(pct(lo,total)+' → '+pct(hi,total),104,486,80,750,'white','left',690);
+    text(lo+'/'+total+'  →  '+hi+'/'+total,106,559,36,500,'white');
+    const colors=['#99f0d7','#ffc1d1','#e1d9ff'];
+    const columns = A.length===50 ? 10 : 19;
+    const pitch = A.length===50 ? 46 : 25;
+    const origin = 1058-columns*pitch/2;
+    delta.forEach((d,i) => {
+      const x = origin+i%columns*pitch;
+      const y = (A.length===50?356:396)+Math.floor(i/columns)*pitch;
+      box(x,y,pitch-4,pitch-4,5,colors[d>0?0:d<0?1:2]);
+      text(direction(d),x+(pitch-4)/2,y+pitch*.65,pitch*.52,700,ink,'center');
+    });
+    ['gains','drops','ties'].forEach((id,i) => {
+      const x = 64+i*421;
+      box(x,688,25,25,5,colors[i]);
+      text(['↑','↓','='][i]+' '+$(id).textContent,x+37,713,30,650);
+    });
+  }
+  text(url,62,766,22,500,muted);
+  text(tr('Simulated tasks','Tareas simuladas'),1338,766,22,500,muted,'right');
+  const link=document.createElement('a');
+  link.download='memora-lab-04-'+(start?'challenge':domain+'-'+a+'-'+b)+'-'+lang+'.png';
+  link.href=card.toDataURL('image/png');
+  link.click();
+}
+$('download').onclick = () => exportCard().catch(() => {
+  $('err').textContent=tr('Could not save the PNG. Try a recent browser.','No se pudo guardar el PNG. Prueba con un navegador actualizado.');
+});
+render();
+</script>
+</body>
+</html>

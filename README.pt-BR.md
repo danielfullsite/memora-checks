@@ -19,6 +19,8 @@ pip install memora-checks && memora-checks --demo      # Python 3.10+
 npx memora-checks --demo                                # ou Node.js 20+
 ```
 
+Sem instalar nada: [abra a demonstração no navegador](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html) (em inglês), com 300 perguntas públicas antes e depois de atualizar o LanceDB.
+
 Os dois comandos imprimem as três linhas acima a partir de duas perguntas inventadas. Depois, aponte a ferramenta para a sua própria exportação: veja «Primeira verificação no seu projeto» abaixo.
 
 Se ela nomear uma pergunta que você teria colocado em produção quebrada, uma estrela neste repositório é como a próxima pessoa vai encontrá-la.

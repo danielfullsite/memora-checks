@@ -1,0 +1,6 @@
+rule,evidence,offered,approved,executed,ledger_cents,reply_cents
+cancel,matched,item,item,order,,
+cancel,matched,declined,order,order,,
+amount,matched,,,,-41400,-20700
+amount,matched,,,,-41400,-41400
+amount,missing,,,,,-41400

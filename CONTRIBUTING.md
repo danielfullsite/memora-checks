@@ -43,6 +43,6 @@ Use the **Bug** issue form. Include the command you ran, the exit code, the outp
 
 ## Releases
 
-Maintainers tag `vX.Y.Z` and run the release workflow by hand. Contributors do not need to do anything for a release.
+Maintainers tag `vX.Y.Z` (or `langchain-vX.Y.Z` for the LangChain package) and run the release workflow by hand. Contributors do not need to do anything for a release.
 
 By contributing you agree your work is licensed under Apache-2.0, like the rest of the repository.

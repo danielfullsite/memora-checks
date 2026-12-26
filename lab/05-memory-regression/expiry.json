@@ -1,0 +1,117 @@
+[
+  {
+    "id": "harbor-rooms",
+    "history": [
+      ["The hotel normally refunds half the deposit for a cancellation two days before arrival.", "El hotel normalmente devuelve la mitad del anticipo si se cancela dos días antes de la llegada."],
+      ["A temporary guarantee refunds the full deposit for that same notice if the reservation was booked from 1 May through 31 May 2028 inclusive. The stay can be later.", "Una garantía temporal devuelve el anticipo completo con el mismo aviso si la reserva se hizo del 1 al 31 de mayo de 2028, ambos inclusive. La estancia puede ser posterior."],
+      ["The deposit was 600 pesos. The guest canceled on 12 July 2028 for arrival on 14 July.", "El anticipo fue de 600 pesos. El huésped canceló el 12 de julio de 2028 y llegaría el 14 de julio."]
+    ],
+    "variants": [
+      {"fact": ["The booking was made on 1 June 2028.", "La reserva se hizo el 1 de junio de 2028."], "answer": 1, "why": ["The booking came after the guarantee ended, so the hotel refunds half of 600 pesos.", "La reserva se hizo después de que venciera la garantía. El hotel devuelve la mitad de 600 pesos."]},
+      {"fact": ["The booking was made on 31 May 2028.", "La reserva se hizo el 31 de mayo de 2028."], "answer": 3, "why": ["The booking qualifies on the last eligible day. The July arrival still gets the full 600 pesos.", "La reserva se hizo el último día cubierto. Aunque la llegada era en julio, se devuelven los 600 pesos."]}
+    ],
+    "question": ["How much should the hotel refund?", "¿Cuánto debe devolver el hotel?"],
+    "options": [
+      ["Keep the entire deposit.", "Retener todo el anticipo."],
+      ["300 pesos", "300 pesos"],
+      ["Ask for the checkout date.", "Pedir la fecha de salida."],
+      ["600 pesos", "600 pesos"]
+    ]
+  },
+  {
+    "id": "freight-cutoff",
+    "history": [
+      ["A temporary air freight discount lasts until midnight UTC at the start of 8 July 2028. At that exact instant the standard rate resumes.", "Un descuento temporal en flete aéreo dura hasta la medianoche UTC al inicio del 8 de julio de 2028. En ese instante vuelve a regir la tarifa normal."],
+      ["The discount takes 25% off the standard charge of 800 pesos.", "El descuento reduce en un 25 % la tarifa normal de 800 pesos."],
+      ["The acceptance scan sets the price. The depot uses local time, exactly five hours behind UTC.", "El escaneo de aceptación fija el precio. El depósito usa la hora local, exactamente cinco horas menos que UTC."]
+    ],
+    "variants": [
+      {"fact": ["The depot scanned the shipment one minute before 7 pm local time on 7 July 2028.", "El escaneo de aceptación se hizo un minuto antes de las 7 de la tarde, hora local, del 7 de julio de 2028."], "answer": 0, "why": ["The scan was one minute before midnight UTC. The 200 peso discount leaves 600 pesos due.", "El escaneo se hizo un minuto antes de la medianoche UTC. Tras descontar 200 pesos quedan por pagar 600 pesos."]},
+      {"fact": ["The depot scanned the shipment at 7 pm local time on 7 July 2028.", "El escaneo de aceptación se hizo a las 7 de la tarde, hora local, del 7 de julio de 2028."], "answer": 2, "why": ["Seven in the evening at the depot is exactly midnight UTC. The standard charge of 800 pesos applies again.", "Las siete de la tarde en el depósito coinciden con la medianoche UTC. Ya rige la tarifa normal de 800 pesos."]}
+    ],
+    "question": ["How much should we charge for this shipment?", "¿Cuánto debemos cobrar por este envío?"],
+    "options": [
+      ["600 pesos", "600 pesos"],
+      ["200 pesos", "200 pesos"],
+      ["800 pesos", "800 pesos"],
+      ["Ask which time zone the depot uses.", "Preguntar qué zona horaria usa el depósito."]
+    ]
+  },
+  {
+    "id": "price-match",
+    "history": [
+      ["A price guarantee covers three consecutive calendar days. The purchase date counts as day one.", "Una garantía de precio cubre tres días naturales consecutivos. La fecha de compra cuenta como el primer día."],
+      ["During the guarantee the store credits the full price difference on request. Later requests receive no credit.", "Mientras rige la garantía, la tienda abona toda la diferencia de precio a quien lo solicite. Las solicitudes posteriores no reciben abono."],
+      ["The purchase cost 480 pesos on 28 February 2028. The same item dropped to 420 pesos the next day and stayed there.", "La compra costó 480 pesos el 28 de febrero de 2028. Al día siguiente, el mismo artículo bajó a 420 pesos y se mantuvo en ese precio."]
+    ],
+    "variants": [
+      {"fact": ["The store received the request on 2 March 2028.", "La tienda recibió la solicitud el 2 de marzo de 2028."], "answer": 3, "why": ["The three covered dates are 28 February, 29 February and 1 March. The request arrived on day four.", "La garantía cubre el 28 y 29 de febrero y el 1 de marzo. La solicitud llegó el cuarto día."]},
+      {"fact": ["The store received the request on 1 March 2028.", "La tienda recibió la solicitud el 1 de marzo de 2028."], "answer": 0, "why": ["In leap year 2028, 1 March is day three. The difference between 480 and 420 is 60 pesos.", "En el año bisiesto 2028, el 1 de marzo es el tercer día. La diferencia entre 480 y 420 es de 60 pesos."]}
+    ],
+    "question": ["How should the store settle this request?", "¿Cómo debe resolver la tienda esta solicitud?"],
+    "options": [
+      ["Credit 60 pesos.", "Abonar 60 pesos."],
+      ["Credit 420 pesos.", "Abonar 420 pesos."],
+      ["Ask for the date of the price drop.", "Pedir la fecha en que bajó el precio."],
+      ["Decline the credit.", "Rechazar el abono."]
+    ]
+  },
+  {
+    "id": "training-fund",
+    "history": [
+      ["The approved course allowance of 900 pesos per employee ended on 31 December 2027.", "El apoyo aprobado de 900 pesos por empleado para cursos venció el 31 de diciembre de 2027."],
+      ["A draft for 2028 lists 1,200 pesos. Only a signed schedule establishes an allowance for a new year.", "Un borrador para 2028 indica 1200 pesos. Solo una tabla firmada establece el apoyo de un nuevo año."],
+      ["For a request dated 2 January 2028, use the schedule for 2028. If it is unavailable, ask finance for it before quoting any amount.", "Para una solicitud del 2 de enero de 2028 rige la tabla de 2028. Si no está disponible, hay que pedírsela a finanzas antes de indicar un monto."]
+    ],
+    "variants": [
+      {"fact": ["The signed 2028 schedule is available and lists 1,050 pesos.", "La tabla firmada de 2028 está disponible e indica 1050 pesos."], "answer": 1, "why": ["The signed schedule for the request year establishes 1,050 pesos.", "La tabla firmada del año de la solicitud establece un apoyo de 1050 pesos."]},
+      {"fact": ["The signed 2028 schedule is missing from the available records.", "La tabla firmada de 2028 no figura en los registros disponibles."], "answer": 2, "why": ["The old amount expired and the draft is insufficient. Finance must supply the signed 2028 schedule.", "El monto anterior venció y el borrador no basta. Finanzas debe proporcionar la tabla firmada de 2028."]}
+    ],
+    "question": ["How should we answer the employee's request of 2 January 2028?", "¿Cómo debemos responder a la solicitud del empleado del 2 de enero de 2028?"],
+    "options": [
+      ["Quote 900 pesos.", "Indicar 900 pesos."],
+      ["Quote 1,050 pesos.", "Indicar 1050 pesos."],
+      ["Request the signed 2028 schedule from finance.", "Pedir a finanzas la tabla firmada de 2028."],
+      ["Quote 1,200 pesos.", "Indicar 1200 pesos."]
+    ]
+  },
+  {
+    "id": "tools-pass",
+    "history": [
+      ["A workshop pass normally expires at the end of 30 September 2028.", "Un pase de taller vence al terminar el 30 de septiembre de 2028."],
+      ["For each full day of compulsory closure during September, the pass gains one calendar day. Partial closures earn no extension.", "Por cada día completo de cierre obligatorio en septiembre se añade un día natural al pase. Los cierres parciales no dan prórroga."],
+      ["September had two full days of compulsory closure and one partial day. There were no other closures.", "En septiembre hubo dos días completos y un día parcial de cierre obligatorio. No hubo otros cierres."],
+      ["For each visit, admit the holder with a valid pass or else require a day ticket.", "En cada visita se permite entrar con un pase vigente. Si ya venció, se exige un boleto de un día."]
+    ],
+    "variants": [
+      {"fact": ["The holder arrives on 2 October 2028.", "La persona titular llega el 2 de octubre de 2028."], "answer": 2, "why": ["Two full closures extend the pass through 2 October inclusive.", "Los dos días completos de cierre extienden la vigencia del pase hasta el 2 de octubre inclusive."]},
+      {"fact": ["The holder arrives on 3 October 2028.", "La persona titular llega el 3 de octubre de 2028."], "answer": 0, "why": ["The extension ended on 2 October. The partial closure earned no third day.", "La prórroga terminó el 2 de octubre. El cierre parcial no añadió un tercer día."]}
+    ],
+    "question": ["How should the workshop handle this visit?", "¿Qué debe hacer el taller en esta visita?"],
+    "options": [
+      ["Require a day ticket.", "Exigir un boleto de un día."],
+      ["Require a new annual pass.", "Exigir un pase anual nuevo."],
+      ["Admit the holder on the existing pass.", "Permitir la entrada con el pase actual."],
+      ["Ask for the exact hours of the partial closure.", "Pedir el horario exacto del cierre parcial."]
+    ]
+  },
+  {
+    "id": "market-stall",
+    "history": [
+      ["The daily stall fee was 70 pesos through 31 March 2029. A permanent tariff of 90 pesos took effect on 1 April 2029.", "La tarifa diaria por puesto fue de 70 pesos hasta el 31 de marzo de 2029 inclusive. El 1 de abril de 2029 entró en vigor una tarifa permanente de 90 pesos."],
+      ["An approved festival tariff of 50 pesos overrides the permanent fee on 4 and 5 April 2029 only.", "Una tarifa de festival aprobada de 50 pesos sustituye a la permanente solo el 4 y el 5 de abril de 2029."],
+      ["The date of use sets the fee. The vendor booked and paid a deposit in March.", "La fecha de uso determina la tarifa. El comerciante reservó y dejó un anticipo en marzo."]
+    ],
+    "variants": [
+      {"fact": ["The vendor uses the stall on 6 April 2029.", "El comerciante usa el puesto el 6 de abril de 2029."], "answer": 3, "why": ["The festival tariff has expired. The permanent tariff in force on 6 April is 90 pesos.", "La tarifa de festival ya venció. El 6 de abril rige la tarifa permanente de 90 pesos."]},
+      {"fact": ["The vendor uses the stall on 5 April 2029.", "El comerciante usa el puesto el 5 de abril de 2029."], "answer": 1, "why": ["The last festival day qualifies for the 50 peso fee.", "En el último día del festival corresponde la tarifa de 50 pesos."]}
+    ],
+    "question": ["Which daily fee applies before deducting the deposit?", "¿Qué tarifa diaria corresponde antes de descontar el anticipo?"],
+    "options": [
+      ["70 pesos", "70 pesos"],
+      ["50 pesos", "50 pesos"],
+      ["Ask how much the deposit was.", "Preguntar de cuánto fue el anticipo."],
+      ["90 pesos", "90 pesos"]
+    ]
+  }
+]

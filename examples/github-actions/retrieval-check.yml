@@ -32,22 +32,36 @@ jobs:
             python -m venv "$RUNNER_TEMP/venv-$1"
             # Install from inside each copy, so that "-e ." means that copy.
             (cd "$2" &&
-              "$RUNNER_TEMP/venv-$1/bin/pip" install --quiet memora-checks==0.1.10 -r requirements.txt &&
-              "$RUNNER_TEMP/venv-$1/bin/python" retrieval_check.py "$RUNNER_TEMP/$1.jsonl")
+              "$RUNNER_TEMP/venv-$1/bin/pip" install --quiet memora-checks==0.1.13 -r requirements.txt &&
+              "$RUNNER_TEMP/venv-$1/bin/python" retrieval_check.py --aliases "$RUNNER_TEMP/$1.jsonl")
           }
           run before "$RUNNER_TEMP/before"
           run after "$PWD"
 
-      - name: Name the questions that lost their source
+      - name: Show which questions lost a source
         shell: bash
         run: |
           status=0
           "$RUNNER_TEMP/venv-after/bin/memora-checks" "$RUNNER_TEMP/before.jsonl" "$RUNNER_TEMP/after.jsonl" --k 5 > "$RUNNER_TEMP/report.txt" || status=$?
           cat "$RUNNER_TEMP/report.txt"
-          { echo '```text'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          case "$status" in
+            0) verdict="Pass" ;;
+            1) verdict="Review regressions" ;;
+            *) verdict="Comparison failed" ;;
+          esac
+          {
+            echo "## Memora Checks · $verdict"
+            echo
+            echo '```text'
+            cat "$RUNNER_TEMP/report.txt"
+            echo '```'
+            echo
+            echo 'Match Q1 to the first question in `retrieval_questions.json` at this PR revision.'
+            echo 'S1 is the first expected source for that question. Both numbers start at 1.'
+          } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
 
-      # Keeps both runs next to the pull request, so the decision can be reviewed later.
+      # Keep the two aliased runs and report for review.
       - uses: actions/upload-artifact@v7
         if: always()
         with:

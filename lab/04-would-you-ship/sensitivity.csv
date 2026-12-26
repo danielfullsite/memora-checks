@@ -1,0 +1,13 @@
+domain,before,after,min_losses,max_losses,net_t0,net_t1,net_t2,net_t3,declines_both_halves
+airline,claude,gpt-mini,28,34,-2,1,0,2,6
+airline,claude,gpt,20,29,2,2,5,3,4
+airline,claude,o4,21,30,1,6,8,3,5
+airline,gpt-mini,gpt,23,31,4,1,5,1,5
+airline,gpt-mini,o4,19,31,3,5,8,1,2
+airline,gpt,o4,23,31,-1,4,3,0,6
+retail,gpt-mini,o4,45,76,1,6,15,3,8
+retail,gpt-mini,gpt,25,53,6,4,17,10,6
+retail,gpt-mini,claude,30,54,13,12,20,13,6
+retail,o4,gpt,53,77,5,-2,2,7,12
+retail,o4,claude,42,63,12,6,5,10,13
+retail,gpt,claude,39,61,7,8,3,3,10

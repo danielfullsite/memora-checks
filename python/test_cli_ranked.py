@@ -40,7 +40,10 @@ class RankedCommand(unittest.TestCase):
             self.assertEqual((code, json.loads(out)["passed"]), (0, True))
             record(b, {"q": ["x"], "r": ["x"]}, lambda q: ["x"])
             self.assertIn("add --k", self.run_cli(b, b)[2])
-        self.assertIn("1 worse, 1 better", self.run_cli("--demo")[1])
+        code, out, err = self.run_cli("--demo")
+        self.assertIn("1 worse, 1 better", out)
+        self.assertIn("github.com/danielfullsite/memora-checks", err)  # the pointer goes to stderr, never into the report
+        self.assertEqual(self.run_cli("--demo", "--format", "csv")[2], "")
 
     def test_csv_preserves_question_order_and_exact_ranked_cells(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -78,7 +81,38 @@ class RankedCommand(unittest.TestCase):
             self.assertEqual(self.run_cli(a, b, "--k=2", "--format=html")[0], 2)          # needs --output
             self.assertEqual(self.run_cli(a, b, "--k=2", "--format=html", "--output", out, "--json")[0], 2)
             self.assertEqual(self.run_cli("--demo", "--format", "html", "--output", out)[0], 0)
+            demo = out.read_text(encoding="utf-8")  # A source past k has a rank. "Not returned" is for one that is gone.
+            self.assertIn("lost returns-v2 (rank 1 → rank 3)", demo)
+            self.assertIn("found billing (rank 3 → rank 1)", demo)
             self.assertIn("refund window?", out.read_text(encoding="utf-8"))
+
+    def test_against_puts_several_candidates_side_by_side(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base, l12, bge, out = (Path(tmp) / name for name in ("base.jsonl", "l12.jsonl", "bge.jsonl", "r.html"))
+            q = {"refund?": ["returns"], "invoice?": ["billing"], "hours?": ["about"]}
+            record(base, q, lambda s: {"refund?": ["returns", "faq"], "invoice?": ["faq", "home"], "hours?": ["about", "x"]}[s])
+            record(l12, q, lambda s: {"refund?": ["old", "faq"], "invoice?": ["billing", "faq"], "hours?": ["about", "x"]}[s])
+            record(bge, q, lambda s: {"refund?": ["old", "faq"], "invoice?": ["faq", "home"], "hours?": ["x", "about"]}[s])
+            code, text, _ = self.run_cli(base, "--against", l12, bge, "--k", "2")
+            self.assertEqual(code, 1)
+            lines = text.splitlines()
+            self.assertIn("2 candidates, 3 scored questions", lines[0])
+            self.assertTrue(lines[2].startswith("l12") and "0.6667 to 0.6667" in lines[2])
+            self.assertTrue(lines[3].startswith("bge") and "0.6667 to 0.3333" in lines[3])
+            self.assertIn("worse in every candidate: 1: refund?", text)
+            self.assertIn("bge:\n  WORSE refund?: lost returns (rank 1 -> not returned)", text)
+            code, text, _ = self.run_cli(base, "--against", l12, bge, "--k=2", "--format=csv", "--labels", "L12,BGE", "--max-lost", "1")
+            self.assertEqual(code, 0)
+            self.assertEqual(text.splitlines()[1], '"L12","0.6667","0.6667","1","1","0","0"')
+            code, text, _ = self.run_cli(base, "--against", l12, "--k=2", "--json", "--report-only")
+            self.assertEqual((code, json.loads(text)["candidates"][0]["label"]), (0, "l12"))
+            code, _, _ = self.run_cli(base, "--against", l12, bge, "--k=2", "--format=html", "--output", out, "--report-only")
+            html = out.read_text(encoding="utf-8")
+            self.assertEqual((code, html.count("<hr>"), html.count("base.jsonl vs")), (0, 2, 2))
+            self.assertIn("against 2 candidates", html)
+            self.assertEqual(self.run_cli(base, l12, "--against", bge, "--k=2")[0], 2)          # baseline and after both given
+            code, _, err = self.run_cli(base, "--against", l12, bge, "--k=2", "--labels", "one")
+            self.assertEqual((code, "one distinct name" in err), (2, True))
 
     def test_csv_does_not_label_variable_or_unscored_questions_as_same(self):
         with tempfile.TemporaryDirectory() as tmp:

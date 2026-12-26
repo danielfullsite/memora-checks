@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+type: dataset
+message: "Cite the dataset version and commit. Attribute the separate archive study to its original source as well."
+title: "The Agent Handoff Challenge"
+authors:
+  - name: "Memora contributors"
+version: "1.0.0"
+date-released: 2026-12-26
+license: Apache-2.0
+repository-code: "https://github.com/danielfullsite/memora-checks"
+url: "https://github.com/danielfullsite/memora-checks/tree/main/lab/06-agent-handoff"
+keywords:
+  - agent handoff
+  - task continuity
+  - bilingual evaluation
+  - regression testing
+abstract: >-
+  Six two-stage tasks in English and Spanish pair a full-case control with
+  a handoff note from a different agent. The sender checkpoint and the
+  recipient's final decision are scored separately. The release supplies
+  prompts, a local runner and a scorer for self-reported replies.

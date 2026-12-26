@@ -2,9 +2,9 @@
 
 # Memora Checks
 
-Compara una ejecución candidata de recuperación contra una línea base aprobada. Falla la compilación cuando una respuesta previamente correcta se rompe, incluso si la puntuación general mejora.
+Compara dos versiones de tu buscador y encuentra las preguntas que perdieron su fuente, incluso cuando el promedio mejora.
 
-El módulo ES de Node.js 20+ incluye declaraciones de TypeScript y el comando `memora-check`. No tiene dependencias en tiempo de ejecución. Las verificaciones sobre archivos existentes se ejecutan localmente sin servidor, modelo ni cuenta.
+El módulo ES de Node.js 20+ incluye declaraciones de TypeScript y los comandos `memora-checks` y `memora-check`. No tiene dependencias en tiempo de ejecución. Las verificaciones sobre archivos existentes se ejecutan localmente sin servidor, modelo ni cuenta.
 
 [Inicio rápido desde el código fuente y comentarios](https://github.com/danielfullsite/memora-checks#readme) · [GitHub Action independiente](https://github.com/danielfullsite/memora-action)
 
@@ -17,17 +17,17 @@ La política actual aparece en primer lugar, pero una revisión obsoleta llega a
 ## Instalar desde npm
 
 ```sh
-npm install --save-dev --ignore-scripts memora-checks@0.1.9
+npm install --save-dev --ignore-scripts memora-checks@0.1.13
 ```
 
-Consulta [el paquete npm](https://www.npmjs.com/package/memora-checks). Para revisión del código fuente, este repositorio sigue disponible.
+[npm 0.1.13](https://www.npmjs.com/package/memora-checks/v/0.1.13) incluye `init`, `run`, `seed`, comparaciones con salida en texto, JSON, CSV o HTML, `--against` para varias versiones y adaptadores para resultados de Qdrant y Chroma.
 
 ## Ve qué preguntas perdieron su fuente
 
 `memora-checks` compara resultados ordenados, pregunta por pregunta. Funciona como el [comando de Python](https://github.com/danielfullsite/memora-checks/tree/main/python) e imprime el mismo informe.
 
 ```sh
-npx memora-checks --demo
+npx memora-checks@0.1.13 --demo
 ```
 
 ```
@@ -36,7 +36,21 @@ recall@2: 0.5 before, 0.5 after (2 questions)
   WORSE refund window?: lost returns-v2 (rank 1 -> rank 3)
 ```
 
-Registra cada versión con tu propio recuperador y luego compara ambos archivos:
+La demo termina con **código 0**. Una pregunta gana su fuente y otra la pierde. El promedio sigue igual.
+
+**Prueba el [ejemplo de LanceDB con 300 preguntas](https://github.com/danielfullsite/memora-checks/tree/main/examples/lancedb-upgrade).** Ejecuta este comando en la carpeta que contiene los dos archivos JSONL del ejemplo.
+
+```sh
+npx memora-checks@0.1.13 before.jsonl after.jsonl --k 5
+```
+
+El **código 1** es el resultado esperado. Doce preguntas ganaron su fuente entre los cinco primeros resultados, ocho la perdieron y trece la conservaron en una posición inferior. Añade `--report-only` si solo quieres revisar los cambios.
+
+## Configura tu proyecto
+
+Desde la carpeta de tu aplicación, ejecuta `npx memora-checks@0.1.13 init` con un índice local o de prueba. Cuando eliges una función de búsqueda, el comando la ejecuta varias veces. Si usa servicios externos, las consultas pueden salir de tu equipo y generar cargos. Revisa las preguntas y fuentes propuestas antes de incluirlas en Git. Usa `npx memora-checks@0.1.13 run` para repetir la comprobación.
+
+También puedes registrar dos ejecuciones manualmente. Guarda la primera en `before.jsonl` y la segunda en `after.jsonl` con los mismos identificadores de fuente.
 
 ```js
 import { record } from "memora-checks/ranked";
@@ -46,7 +60,7 @@ await record("after.jsonl", questions, async (question) => (await search(questio
 ```
 
 ```sh
-npx memora-checks before.jsonl after.jsonl --k 5
+npx memora-checks@0.1.13 before.jsonl after.jsonl --k 5
 ```
 
 `--k` es cuántos resultados llegan a tu modelo. El comando sale con 0 cuando ninguna pregunta empeoró, 1 cuando más de `--max-lost` lo hicieron (por defecto 0) y 2 cuando no puede comparar. `--json` imprime la comparación completa. Cada línea de un archivo es `{"id", "relevant", "retrieved"}`, con un `group` opcional, o `abstain: true` para una pregunta que no debería devolver nada. Escribe los IDs mayores que 2^53 como texto.
@@ -58,7 +72,7 @@ npx memora-checks before.jsonl after.jsonl --k 5
 ¿Ya guardas resultados por pregunta? Indica tus campos y omite la conversión. Funcionan tanto archivos JSON Lines como JSON, y los puntos acceden a campos anidados.
 
 ```sh
-memora-checks before.json after.json --k 5 \
+npx memora-checks@0.1.13 before.json after.json --k 5 \
   --fields rows=results,id=query_id,relevant=gold,retrieved=hits.ids \
   --same dataset,index
 ```
@@ -72,14 +86,28 @@ Si solo guardas si cada pregunta fue un acierto, usa `hit` y omite `--k`: `--fie
 Coloca varias ejecuciones de cada versión en dos carpetas:
 
 ```sh
-memora-checks runs/before runs/after --k 5
+npx memora-checks@0.1.13 runs/before runs/after --k 5
 ```
 
 Una pregunta cuenta como peor solo cuando todas las ejecuciones anteriores tenían su fuente y ninguna ejecución posterior la tiene. Lo que cambia entre ejecuciones de la misma versión se lista aparte.
 
 ### Informar sin bloquear
 
-`--report-only` siempre sale con 0 a menos que los archivos no puedan compararse. `--github-summary` también escribe la lista en la página de resumen de un trabajo de GitHub Actions.
+`--report-only` siempre sale con 0 a menos que los archivos no puedan compararse. `--github-summary` también escribe el informe en el resumen de GitHub Actions. Usa etiquetas de preguntas e identificadores de fuentes que puedas compartir si otras personas ven los registros.
+
+## Un informe que puedes abrir
+
+`--format html` escribe una sola página. Pruébalo en la carpeta con los dos [archivos del ejemplo de LanceDB](https://github.com/danielfullsite/memora-checks/tree/main/examples/lancedb-upgrade).
+
+```sh
+npx memora-checks@0.1.13 before.jsonl after.jsonl --k 5 --format html --output report.html --report-only
+```
+
+Abre `report.html` en tu equipo. Los informes incluyen preguntas e identificadores de fuentes. Revísalos antes de compartirlos.
+
+Para comparar varias versiones contra una referencia, ejecuta `npx memora-checks@0.1.13 base.jsonl --against a.jsonl b.jsonl --k 5 --labels A,B`. El informe muestra las pérdidas comunes y las preguntas que perdió cada versión.
+
+Para seleccionar preguntas de un registro local, ejecuta `npx memora-checks@0.1.13 seed queries.jsonl --out questions.txt`. Por defecto selecciona hasta diez preguntas frecuentes y descarta las que solo aparecen una vez. Filtra algunos datos personales y claves, pero puede incluir nombres. Revisa el archivo antes de usar `init --questions questions.txt` en tu aplicación.
 
 ## Prueba una regresión conocida
 
@@ -170,6 +198,10 @@ El resultado contiene `passed`, `baseline`, `candidate`, `comparison` y ambos um
 
 Devuelve los mismos campos agregados que `--json` del CLI. Los conteos incluyen casos respondibles, primeras notas correctas (`hits`) y abstenciones correctas (`rejected`). La precisión y su cambio firmado (`delta`) son fracciones. El valor p bilateral exacto de McNemar es descriptivo y no afecta la compuerta. Su interpretación estadística asume pares independientes y puede no ser fiable cuando muchas preguntas comparten un perfil.
 
+### Exportar primeros resultados de Qdrant o Chroma
+
+[Consulta el ejemplo, en inglés](README.md#export-first-results-from-qdrant-or-chroma). Cada consulta necesita un identificador de fuente esperado y una etiqueta estable. Usa las mismas etiquetas en el mismo orden al comparar versiones.
+
 ## GitHub Actions
 
 Confirma tu línea base aprobada y usa el comando de pruebas de tu proyecto para generar el candidato en cada pull request. En un trabajo con checkout, el SDK instalado desde fuente revisada y Node.js 20+ configurado, añade estos pasos. Reemplaza `npm run collect` con tu propio comando de generación de candidato.
@@ -198,6 +230,6 @@ Esta distribución independiente está bajo licencia Apache-2.0; consulta LICENS
 
 ## Privacidad del CLI / CLI privacy
 
-Checks 0.1.9 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.13 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
 
-Checks 0.1.9 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.13 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.

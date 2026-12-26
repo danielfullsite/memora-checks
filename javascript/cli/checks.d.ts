@@ -108,5 +108,17 @@ export function chromaToCases<T extends { readonly ids: readonly (readonly NoteI
   options: { questions: readonly string[] },
 ): Prediction[];
 
+type LlamaIndexHit = {
+  readonly node:
+    | { readonly id_: NonNullable<NoteId> }
+    | { readonly node_id: NonNullable<NoteId> };
+};
+/** Export the first hit per LlamaIndex query, using null for an empty hit list. */
+export function llamaindexToCases<T extends readonly (readonly LlamaIndexHit[])[]>(
+  results: T,
+  expected: readonly NoteId[],
+  options: { questions: readonly string[] },
+): Prediction[];
+
 export type IntegrityDecision = "PASS"|"HOLD"|"BLOCK";
 export declare function integrity(input:unknown): {version:1, decision:IntegrityDecision, reasons:string[], rows:Array<{number:number,decision:IntegrityDecision,reasons:string[],oldRank:number|null,newRank:number|null}>};

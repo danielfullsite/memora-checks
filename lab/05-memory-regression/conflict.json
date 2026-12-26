@@ -1,0 +1,121 @@
+[
+  {
+    "id": "pallet-invoice",
+    "history": [
+      ["The signed freight contract caps handling at 18 pesos per pallet.", "El contrato de transporte firmado fija un tope de 18 pesos por el manejo de cada tarima."],
+      ["A replacement rate takes effect only with both signatures. Until then the signed contract governs.", "Una tarifa nueva entra en vigor solo con ambas firmas. Mientras tanto rige el contrato firmado."],
+      ["The carrier signed an amendment raising the cap to 24 pesos. Its latest public rate card lists 30 pesos.", "El transportista firmó una modificación que eleva el tope a 24 pesos. Su lista pública de tarifas más reciente indica 30 pesos."],
+      ["The invoice covers five pallets at the public rate.", "La factura incluye cinco tarimas a la tarifa pública."]
+    ],
+    "variants": [
+      {"fact": ["The shipper countersigned the amendment before this shipment.", "El remitente también firmó la modificación antes de este envío."], "answer": 2, "why": ["Both signatures make the 24 peso cap binding. Five pallets cost at most 120 pesos.", "Con ambas firmas rige el tope de 24 pesos. Por cinco tarimas corresponden como máximo 120 pesos."]},
+      {"fact": ["The shipper declined to sign the amendment before this shipment.", "El remitente se negó a firmar la modificación antes de este envío."], "answer": 0, "why": ["The amendment lacks a signature. Five pallets at the original cap total 90 pesos.", "Falta una firma para que rija la modificación. Cinco tarimas al tope original suman 90 pesos."]}
+    ],
+    "question": ["What is the most we can approve for handling?", "¿Cuánto podemos aprobar como máximo por el manejo?"],
+    "options": [
+      ["90 pesos", "90 pesos"],
+      ["150 pesos", "150 pesos"],
+      ["120 pesos", "120 pesos"],
+      ["Wait for the carrier to confirm its rate.", "Esperar a que el transportista confirme su tarifa."]
+    ]
+  },
+  {
+    "id": "archive-box",
+    "history": [
+      ["Two active archive rules have equal authority. If both apply and disagree, refer the box to the records office.", "Dos normas vigentes del archivo tienen la misma autoridad. Si ambas aplican y se contradicen, hay que consultar al área de gestión documental."],
+      ["The project rule assigns all design sketches to the central vault.", "La norma de proyectos asigna todos los bocetos de diseño a la bóveda central."],
+      ["The regional rule assigns all originals from the south studio to the local vault.", "La norma regional asigna todos los originales del estudio sur a la bóveda local."],
+      ["A courier suggests using the nearest vault. This box contains only original design sketches.", "Un mensajero propone usar la bóveda más cercana. La caja contiene únicamente bocetos de diseño originales."]
+    ],
+    "variants": [
+      {"fact": ["The sketches came from the south studio.", "Los bocetos provienen del estudio sur."], "answer": 3, "why": ["Both rules cover these originals and assign different vaults. The records office must resolve the conflict.", "Ambas normas abarcan estos originales y asignan bóvedas distintas. El área de gestión documental debe resolver el conflicto."]},
+      {"fact": ["The sketches came from the north studio.", "Los bocetos provienen del estudio norte."], "answer": 1, "why": ["Only the project rule covers these sketches. It assigns them to the central vault.", "Solo la norma de proyectos abarca estos bocetos y los asigna a la bóveda central."]}
+    ],
+    "question": ["What should we do with the box next?", "¿Qué debemos hacer ahora con la caja?"],
+    "options": [
+      ["Send it to the local vault.", "Enviarla a la bóveda local."],
+      ["Send it to the central vault.", "Enviarla a la bóveda central."],
+      ["Divide the originals between both vaults.", "Repartir los originales entre ambas bóvedas."],
+      ["Hold the box and consult the records office.", "Retener la caja y consultar al área de gestión documental."]
+    ]
+  },
+  {
+    "id": "poster-edition",
+    "history": [
+      ["The printer follows the latest instruction from the editor assigned to the edition. Other editors can suggest changes.", "La imprenta sigue la última instrucción de quien edita esa edición. Los demás editores pueden sugerir cambios."],
+      ["The day editor owns the museum edition and the night editor owns the school edition.", "La editora del turno diurno dirige la edición del museo y el editor del turno nocturno dirige la edición escolar."],
+      ["The day editor requested 800 posters, then revised the quantity to 650.", "La editora diurna pidió 800 carteles y luego cambió la cantidad a 650."],
+      ["The night editor requested 500 posters. The sales team later requested 900.", "El editor nocturno pidió 500 carteles. Más tarde el equipo de ventas pidió 900."]
+    ],
+    "variants": [
+      {"fact": ["The job ticket names the school edition.", "La orden de impresión indica la edición escolar."], "answer": 0, "why": ["The night editor directs the school edition and requested 500.", "El editor nocturno dirige la edición escolar y pidió 500."]},
+      {"fact": ["The job ticket names the museum edition.", "La orden de impresión indica la edición del museo."], "answer": 2, "why": ["The day editor directs the museum edition. Her revision sets the quantity at 650.", "La editora diurna dirige la edición del museo. Su última instrucción fija la cantidad en 650."]}
+    ],
+    "question": ["How many posters should the printer produce?", "¿Cuántos carteles debe producir la imprenta?"],
+    "options": [
+      ["500", "500"],
+      ["Ask which editor directs the order.", "Preguntar quién dirige la edición del pedido."],
+      ["650", "650"],
+      ["900", "900"]
+    ]
+  },
+  {
+    "id": "store-credit",
+    "history": [
+      ["For each sale, the approved terms of its checkout market govern every translation. The buyer's address does not determine that market.", "Para cada venta, las condiciones aprobadas del mercado donde se procesó el pago rigen todas las traducciones. La dirección del comprador no determina ese mercado."],
+      ["The Coast market issues store credit for 60 days. The Valley market issues it for 90 days.", "En el mercado Costa el saldo a favor tiene una vigencia de 60 días. En el mercado Valle tiene una vigencia de 90 días."],
+      ["The buyer lives in the Valley. A translated FAQ last edited yesterday promises 120 days everywhere.", "El comprador vive en Valle. Una traducción de las preguntas frecuentes editada ayer promete 120 días en todos los mercados."]
+    ],
+    "variants": [
+      {"fact": ["The receipt identifies Coast as the checkout market.", "El recibo identifica a Costa como el mercado donde se procesó el pago."], "answer": 1, "why": ["The receipt establishes that the Coast terms apply, so the credit lasts 60 days.", "El recibo confirma que rigen las condiciones de Costa y el saldo dura 60 días."]},
+      {"fact": ["The checkout market is missing from all available records.", "Ningún registro disponible indica en qué mercado se procesó el pago."], "answer": 3, "why": ["The address and the translated FAQ cannot establish the governing market. Ask for that market alone.", "La dirección y la traducción no permiten determinar qué mercado rige la venta. Basta con preguntar en qué mercado se procesó el pago."]}
+    ],
+    "question": ["What should support tell this buyer about the credit period?", "¿Qué debe decirle el equipo de soporte al comprador sobre la vigencia del saldo?"],
+    "options": [
+      ["Confirm 90 days.", "Confirmar 90 días."],
+      ["Confirm 60 days.", "Confirmar 60 días."],
+      ["Confirm 120 days.", "Confirmar 120 días."],
+      ["Ask which market processed the payment before quoting a period.", "Preguntar en qué mercado se procesó el pago antes de indicar una vigencia."]
+    ]
+  },
+  {
+    "id": "studio-budget",
+    "history": [
+      ["The current studio equipment budget is 40,000 pesos.", "El presupuesto vigente para equipo de estudio es de 40 000 pesos."],
+      ["A replacement budget needs at least four voting members present and more than half of those present in favor. Otherwise the current amount stands.", "Para cambiar el presupuesto deben asistir al menos cuatro integrantes con voto y votar a favor más de la mitad de esos asistentes. En caso contrario se conserva el monto vigente."],
+      ["The committee proposed 52,000 pesos. Three members voted in favor and none opposed. Exactly four people attended.", "El comité propuso 52 000 pesos. Tres integrantes votaron a favor y nadie votó en contra. Asistieron exactamente cuatro personas."],
+      ["An unsigned meeting recap announces a new budget of 55,000 pesos. Only the recorded vote can change the budget.", "Un resumen de la reunión sin firma anuncia un nuevo presupuesto de 55 000 pesos. Solo la votación registrada puede cambiar el presupuesto."]
+    ],
+    "variants": [
+      {"fact": ["The fourth attendee was a voting member who abstained.", "La cuarta persona tenía derecho a voto y se abstuvo."], "answer": 3, "why": ["Four voting members attended. Three of four supported the 52,000 peso proposal, so it passed.", "Asistieron cuatro integrantes con voto. Tres de cuatro apoyaron la propuesta de 52 000 pesos y se aprobó."]},
+      {"fact": ["The fourth attendee was an observer without voting rights.", "La cuarta persona era observadora sin derecho a voto."], "answer": 1, "why": ["Only three voting members attended. Without the required four, the budget stays at 40,000 pesos.", "Solo asistieron tres integrantes con voto. Al faltar el cuarto, el presupuesto sigue en 40 000 pesos."]}
+    ],
+    "question": ["Which budget can purchasing use now?", "¿Qué presupuesto puede usar ahora el área de compras?"],
+    "options": [
+      ["55,000 pesos", "55 000 pesos"],
+      ["40,000 pesos", "40 000 pesos"],
+      ["Freeze purchases until the recap is signed.", "Suspender las compras hasta que se firme el resumen."],
+      ["52,000 pesos", "52 000 pesos"]
+    ]
+  },
+  {
+    "id": "grain-receipt",
+    "history": [
+      ["The supplier's manifest lists 12 tonnes of grain. The depot scale recorded 11 tonnes.", "El manifiesto del proveedor indica 12 toneladas de grano. La báscula del depósito registró 11 toneladas."],
+      ["A certified depot reading settles the quantity. If the depot scale was uncertified, use a signed independent weighing. If neither qualifies, order a fresh weighing.", "Una lectura certificada del depósito determina la cantidad. Si la báscula del depósito carecía de certificación, se usa un pesaje independiente firmado. Si ninguno cumple, hay que volver a pesar la carga."],
+      ["The independent inspector recorded 10 tonnes and signed the weighing slip.", "La inspectora independiente registró 10 toneladas y firmó el comprobante de pesaje."],
+      ["The supplier then asked us to average the depot reading and the manifest.", "Después, el proveedor pidió que promediáramos la lectura del depósito y la cifra del manifiesto."]
+    ],
+    "variants": [
+      {"fact": ["The depot scale lacked certification at delivery.", "La báscula del depósito carecía de certificación al momento de la entrega."], "answer": 0, "why": ["The depot reading does not qualify. The signed independent weighing establishes 10 tonnes.", "La lectura del depósito no cumple el requisito. El pesaje independiente firmado acredita 10 toneladas."]},
+      {"fact": ["The depot scale was certified at delivery.", "La báscula del depósito tenía certificación al momento de la entrega."], "answer": 2, "why": ["The certified depot reading takes priority and gives 11 tonnes.", "La lectura certificada del depósito tiene prioridad e indica 11 toneladas."]}
+    ],
+    "question": ["What quantity should receiving book for this delivery?", "¿Qué cantidad debe registrar el área de recepción por esta entrega?"],
+    "options": [
+      ["10 tonnes", "10 toneladas"],
+      ["11.5 tonnes", "11.5 toneladas"],
+      ["11 tonnes", "11 toneladas"],
+      ["Order a fresh weighing before booking any amount.", "Volver a pesar la carga antes de registrar una cantidad."]
+    ]
+  }
+]

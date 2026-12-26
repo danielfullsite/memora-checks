@@ -19,6 +19,8 @@ pip install memora-checks && memora-checks --demo      # Python 3.10+
 npx memora-checks --demo                                # 或 Node.js 20+
 ```
 
+无需安装：[在浏览器中打开演示](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html)（英文），对比 LanceDB 升级前后的 300 个公开问题。
+
 两条命令都会用两个虚构的问题打印出上面那三行。然后把它指向你自己的导出文件：见下面的「第一次检查自己的项目」。
 
 如果它点名了一个你本来会带着 bug 上线的问题，给这个仓库一颗星，就是下一个人找到它的方式。

@@ -1,0 +1,5 @@
+{"id":"A","relevant":["red"],"retrieved":["red","u","v","w","x","y"]}
+{"id":"B","relevant":["blue","sky"],"retrieved":["u","blue","v","w","x","y"]}
+{"id":"C","relevant":["green"],"retrieved":["u","v","green","w","x","y"]}
+{"id":"D","relevant":["gold"],"retrieved":["u","v","w","gold","x","y"]}
+{"id":"E","relevant":["pink"],"retrieved":["u","v","w","x","y","z"]}

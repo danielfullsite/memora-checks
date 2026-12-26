@@ -1,0 +1,7 @@
+task,trial,before,after,critical
+refund,one,1,0,1
+refund,two,1,0,1
+lookup,one,0,1,0
+lookup,two,0,1,0
+tracking,one,0,1,0
+tracking,two,1,1,0

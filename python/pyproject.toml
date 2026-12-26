@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "memora-checks"
-version = "0.1.10"
+version = "0.1.13"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-description = "RAG regression testing: compare two retrieval runs question by question and see which ones lost their source"
+description = "RAG regression testing: find the questions that lost their source after a new embedding model, reindex or reranker"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["rag", "rag-evaluation", "regression-testing", "retrieval", "recall", "langchain", "vector-search", "embeddings", "reranking", "ci", "ai-agents", "agent-memory"]
+keywords = ["rag", "rag-evaluation", "regression-testing", "retrieval", "recall", "langchain", "llamaindex", "retriever", "pytest", "vector-search", "embeddings", "reranking", "ci", "ai-agents", "agent-memory"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",

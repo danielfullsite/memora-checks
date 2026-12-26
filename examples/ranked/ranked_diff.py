@@ -268,6 +268,8 @@ def compare_runs(before: list[dict], after: list[dict], k: int) -> dict:
 
 
 # Two made-up questions: one source falls out of the first two results, another one comes in.
+NEXT = ("Two made-up questions. Your own: memora-checks before.jsonl after.jsonl --k 5\n"
+        "Docs, examples and source: https://github.com/danielfullsite/memora-checks")
 DEMO = (
     {"refund window?": (["returns-v2"], ["returns-v2", "faq"], False, None),
      "download an invoice?": (["billing"], ["faq", "terms", "billing"], False, None)},
@@ -388,9 +390,9 @@ def _html_why(kind: str, case: dict) -> str:
     if case.get("abstain"):
         bits.append("should abstain, now returns a source")
     for item in case.get("lost", []):
-        bits.append("a hit before, a miss now" if item["source"] == "(hit)" else f"lost {item['source']} (rank {item['before']} → not returned)")
+        bits.append("a hit before, a miss now" if item["source"] == "(hit)" else f"lost {item['source']} ({_where(item['before'])} → {_where(item['after'])})")
     for item in case.get("found", []):
-        bits.append(f"found {item['source']} (not returned → rank {item['after']})")
+        bits.append(f"found {item['source']} ({_where(item['before'])} → {_where(item['after'])})")
     for item in case.get("lower", []):
         bits.append(f"{item['source']} moved rank {item['before']} → {item['after']}")
     return escape("; ".join(bits)) or escape(kind)
@@ -471,6 +473,73 @@ def html_report(result: dict, before: list[dict], after: list[dict], *, title: s
     return "".join(parts)
 
 
+def _against(args, fields: dict, k: int) -> int:
+    """One baseline, several candidates: a table, then what got worse in each."""
+    labels = args.labels.split(",") if args.labels else [Path(name).stem for name in args.against]
+    if len(labels) != len(args.against) or len(set(labels)) != len(labels):
+        raise ValueError("--labels needs one distinct name per --against file")
+    base_files = _files(args.before)
+    base = [load(file, fields) for file in base_files]
+    rows, lines, everywhere, pages = [], [], None, []
+    for label, name in zip(labels, args.against):
+        files = _files(name)
+        if args.same:
+            _same([*base_files, *files], fields, args.same.split(","))
+        runs = base, [load(file, fields) for file in files]
+        extra = {}
+        if args.common:
+            *runs, extra = shared(*runs)
+        result = {**compare_runs(*runs, k), **extra}
+        rows.append((label, result))
+        ids = {case["id"] for kind in ("worse", "mixed") for case in result[kind]}
+        everywhere = ids if everywhere is None else everywhere & ids
+        pages.append((label, result, runs))
+    width = max(len("candidate"), *(len(label) for label in labels))
+    lines.append(f"baseline {args.before}, {len(rows)} candidates, {rows[0][1]['scored']} scored questions")
+    lines.append(f"{'candidate':<{width}}  {'recall@' + str(k):<18}  worse  better  mixed  lower")
+    for label, r in rows:
+        recall = f"{r['recall_before']} to {r['recall_after']}" if r["scored"] else "-"
+        lines.append(f"{label:<{width}}  {recall:<18}  {len(r['worse']):>5}  {len(r['better']):>6}  {len(r['mixed']):>5}  {len(r['lower']):>5}")
+    if everywhere:
+        names = sorted(everywhere)
+        lines.append(f"worse in every candidate: {len(names)}: " + ", ".join(names[:10]) + (", ..." if len(names) > 10 else ""))
+    for label, r in rows:
+        bad = [line for line in text(r).splitlines() if line.startswith(("  WORSE", "  MIXED"))]
+        if bad:
+            lines.append(f"{label}:")
+            lines.extend(bad)
+    plain = "\n".join(lines)
+    if args.json:
+        report = json.dumps({"k": k, "baseline": args.before, "candidates": [{"label": label, **r} for label, r in rows]}, ensure_ascii=False)
+    elif args.format == "csv":
+        out = io.StringIO(newline="")
+        writer = csv.writer(out, quoting=csv.QUOTE_ALL, lineterminator="\n")
+        writer.writerow(["candidate", "recall_before", "recall_after", "worse", "better", "mixed", "lower"])
+        for label, r in rows:
+            writer.writerow([label, r["recall_before"], r["recall_after"], len(r["worse"]), len(r["better"]), len(r["mixed"]), len(r["lower"])])
+        report = out.getvalue().removesuffix("\n")
+    elif args.format == "html":
+        bodies = [html_report(r, *runs, title=f"{args.before} vs {label}").partition("<body>")[2].rpartition("</body>")[0]
+                  for label, r, runs in pages]
+        table = "".join(f"<tr><td>{escape(label)}</td><td class=n>{r['recall_before']}</td><td class=n>{r['recall_after']}</td>"
+                        f"<td class=n>{len(r['worse'])}</td><td class=n>{len(r['better'])}</td><td class=n>{len(r['mixed'])}</td>"
+                        f"<td class=n>{len(r['lower'])}</td></tr>" for label, r in rows)
+        report = (f"<!doctype html><html lang=en><meta charset=utf-8><title>{escape(args.before)}: {len(rows)} candidates</title>"
+                  f"<style>{_HTML_STYLE}</style><body><h1>{escape(args.before)} against {len(rows)} candidates</h1>"
+                  f"<table><tr><th>candidate</th><th>recall@{k} before</th><th>after</th><th>worse</th><th>better</th><th>mixed</th>"
+                  f"<th>lower</th></tr>{table}</table>" + "".join(f"<hr>{body}" for body in bodies) + "</body></html>")
+    else:
+        report = plain
+    if args.github_summary:
+        if not os.environ.get("GITHUB_STEP_SUMMARY"):
+            raise ValueError("--github-summary needs GITHUB_STEP_SUMMARY")
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
+            summary.write(f"## Candidates against {args.before}\n\n````text\n{plain}\n````\n")
+    _emit(report, args.output)
+    worst = max(len(r["worse"]) + len(r["mixed"]) for _, r in rows)
+    return int(not args.report_only and worst > args.max_lost)
+
+
 def _render(fmt: str, result: dict, before: list[dict], after: list[dict], plain: str) -> str:
     if fmt == "csv":
         return _csv_report(result, before, after)
@@ -531,6 +600,8 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--format", choices=("text", "csv", "html"), default="text", help="ranked report output format")
     parser.add_argument("--output", help="write the report to this file instead of stdout (needed for html)")
+    parser.add_argument("--against", nargs="+", metavar="FILE", help="compare the first file with each of these, side by side")
+    parser.add_argument("--labels", help="names for the --against files, comma separated (default: file names)")
     args = parser.parse_args(argv)
     if args.baseline_from_git:
         if not args.before or args.after:
@@ -541,10 +612,8 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         except ValueError as error:
             print(str(error), file=sys.stderr)
             return 2
-    elif not args.demo and (not args.before or not args.after):
-        parser.error("before and after are required unless --baseline-from-git is used")
-   
-      
+    if args.against and args.after:
+        parser.error("with --against, name one baseline and put every candidate after --against")
     if args.json and args.format != "text":
         parser.error(f"choose --json or --format {args.format}, not both")
     if args.format == "html" and not args.output:
@@ -553,14 +622,18 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         result = compare(*DEMO, 2)
         report = _render(args.format, result, [DEMO[0]], [DEMO[1]], text(result))
         _emit(report, args.output)
+        if args.format == "text" and not args.json:
+            print(NEXT, file=sys.stderr)
         return 0
     try:
         fields = _pairs(args.fields) if args.fields else {}
         k = 1 if args.k is None and "hit" in fields else args.k
-        if args.after is None or k is None:
+        if (args.after is None and not args.against) or k is None:
             parser.error("name the two files and --k, or use --demo")
         if k < 1 or args.max_lost < 0:
             raise ValueError("--k must be at least 1 and --max-lost at least 0")
+        if args.against:
+            return _against(args, fields, k)
         before, after = _files(args.before), _files(args.after)
         if args.same:
             _same([*before, *after], fields, args.same.split(","))

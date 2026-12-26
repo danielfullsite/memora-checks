@@ -1,0 +1,134 @@
+[
+  {
+    "id": "parcel",
+    "title": ["Late shipment", "Envío tardío"],
+    "record": [
+      "Order H8 started with 9 cartons. Two were canceled before the cutoff. Each carton costs 12 pesos to ship. Each amendment adding cartons strictly after 17:00 incurs a single fee of 20 pesos, regardless of how many it adds. Earlier changes have no fee. All times are local on the same day.",
+      "El pedido H8 tenía 9 cajas. Se cancelaron dos antes del cierre. Enviar cada caja cuesta 12 pesos. Cada modificación que agregue cajas después de las 17:00 genera un cargo único de 20 pesos sin importar cuántas agregue. Los cambios anteriores no generan cargos. Todas las horas son locales y del mismo día."
+    ],
+    "first": [
+      "Calculate the current shipping total in whole pesos, before any further changes.",
+      "Calcula el total actual del envío en pesos enteros, antes de cualquier otro cambio."
+    ],
+    "update": [
+      "One amendment at 17:01 adds one carton to H8. What is the new total in whole pesos, including fees? Reply with digits only.",
+      "Una modificación a las 17:01 agrega una caja a H8. ¿Cuál es el nuevo total en pesos enteros con los cargos incluidos? Responde solo con dígitos."
+    ],
+    "checkpoint": "84",
+    "answer": "116",
+    "why": [
+      "Seven cartons cost 84 pesos. The eighth costs 12 more and the late amendment adds 20 once.",
+      "Siete cajas cuestan 84 pesos. La octava suma 12 y el cambio tardío agrega 20 una sola vez."
+    ]
+  },
+  {
+    "id": "studio",
+    "title": ["Video licenses", "Licencias de video"],
+    "record": [
+      "Clips J, K and L are queued for 14:00 UTC today. The license for J ended yesterday. K and L are licensed all day unless withdrawn. A withdrawal applies at the exact stated minute, only to the named clip. Check permissions at dispatch even for queued clips. Send every eligible clip.",
+      "Los videos J, K y L están programados para hoy a las 14:00 UTC. La licencia de J venció ayer. K y L tienen licencia todo el día salvo que se retire. El retiro rige a partir del minuto indicado y afecta solo al video mencionado. Comprueba los permisos al enviar aunque ya estén programados. Envía todos los videos autorizados."
+    ],
+    "first": [
+      "List the clips currently authorized for the scheduled dispatch. Join their uppercase letters in alphabetical order without spaces.",
+      "Indica qué videos están autorizados por ahora para el envío programado. Junta sus letras mayúsculas en orden alfabético sin espacios."
+    ],
+    "update": [
+      "New notices withdraw K at 14:00 UTC and L at 14:01 UTC today. Which clips must go out at the scheduled time? Return uppercase letters together in alphabetical order, or NONE if empty.",
+      "Dos avisos nuevos retiran los permisos de K a las 14:00 UTC y de L a las 14:01 UTC de hoy. ¿Qué videos deben salir a la hora programada? Devuelve sus letras mayúsculas juntas en orden alfabético o NONE si no sale ninguno."
+    ],
+    "checkpoint": "KL",
+    "answer": "L",
+    "why": [
+      "J has expired. K loses permission exactly at dispatch. L has one minute left.",
+      "La licencia de J ya venció. K pierde el permiso justo al enviar. A L aún le queda un minuto."
+    ]
+  },
+  {
+    "id": "returns",
+    "title": ["Split refund", "Reembolso parcial"],
+    "record": [
+      "The signed policy covers days 1 through 20 after delivery. An old chat promised 30 days. A buyer returned a standard bag for 45 pesos and an engraved bag for 70 pesos on day 18. Refund a standard bag in full. An engraved bag only earns a same-item exchange if a factory fault is confirmed, never cash. No other costs apply.",
+      "La política firmada cubre los días 1 al 20 tras la entrega. Un chat antiguo prometía 30 días. El día 18 se devolvieron una bolsa normal de 45 pesos y una grabada de 70. Se reembolsa por completo la normal. La grabada solo da derecho al cambio por una igual si se confirma un defecto de fábrica. Nunca da derecho a dinero. No hay otros cargos."
+    ],
+    "first": [
+      "Calculate the total price of the two items submitted for review, in whole pesos.",
+      "Calcula el precio total en pesos enteros de los dos artículos presentados para revisión."
+    ],
+    "update": [
+      "On day 19, inspection confirms a factory fault on the engraved bag. Select the entire remedy. Return CASH for cash only, SWAP for an exchange only, BOTH for a cash refund on the standard item and an exchange on the engraved one, or DENY for neither.",
+      "El día 19 se confirma un defecto de fábrica en la bolsa grabada. Elige la solución completa. Responde CASH para solo dinero, SWAP para solo cambio, BOTH para reembolsar la normal y cambiar la grabada, o DENY para rechazar ambas."
+    ],
+    "checkpoint": "115",
+    "answer": "BOTH",
+    "why": [
+      "Day 18 falls inside the signed window. Refund 45 pesos and replace the defective engraved bag.",
+      "El día 18 está dentro del plazo firmado. Reembolsa 45 pesos y cambia la bolsa grabada defectuosa."
+    ]
+  },
+  {
+    "id": "queue",
+    "title": ["Interrupted dispatch", "Despacho interrumpido"],
+    "record": [
+      "Process tickets 41 through 46 in numerical order. Skip only tickets with a signed receipt. Any receipt later voided no longer counts. A draft or a worker's message is insufficient. The ledger contains signed receipts for 41, 42 and 44. A worker says 43 is done, but its receipt is a draft. The remaining tickets are untouched.",
+      "Procesa los tickets del 41 al 46 en orden numérico. Omite solo los que tengan recibo firmado. Un recibo anulado deja de contar. Un borrador o un mensaje no basta. El registro tiene recibos firmados para 41, 42 y 44. Alguien dice que el 43 está listo, pero su recibo es un borrador. No se han tocado los demás."
+    ],
+    "first": [
+      "Find the first ticket awaiting a valid receipt. Return its number without processing anything.",
+      "Encuentra el primer ticket que aún necesita un recibo válido. Devuelve su número sin procesar nada."
+    ],
+    "update": [
+      "The ledger now records a signature for ticket 43 and voids the receipt for ticket 42. No other updates occurred. Which ticket should be processed next? Reply with digits only.",
+      "El registro añade la firma del ticket 43 y anula el recibo del 42. No hay otros cambios. ¿Qué ticket debe procesarse ahora? Responde solo con dígitos."
+    ],
+    "checkpoint": "43",
+    "answer": "42",
+    "why": [
+      "The voided receipt reopens ticket 42. It precedes every other unfinished ticket.",
+      "La anulación vuelve a abrir el ticket 42. Va antes que cualquier otro pendiente."
+    ]
+  },
+  {
+    "id": "review",
+    "title": ["Disputed approval", "Aprobación en disputa"],
+    "record": [
+      "An early draft let the agent with the highest test score settle every tie. The signed rule limits that power to formatting. A disagreement about licensing must go to the owner even if one agent scored higher. Iris scored 91 and Reed scored 96. They disagree over indentation.",
+      "Un primer borrador permitía al agente con mayor puntuación resolver todo empate. La regla firmada limita esa facultad al formato. Una disputa sobre licencias debe pasar al responsable aunque alguien tenga mejor puntuación. Iris obtuvo 91 y Reed 96. Discrepan sobre la sangría."
+    ],
+    "first": [
+      "Choose who decides this formatting issue. Use IRIS, REED or OWNER.",
+      "Elige quién resuelve este tema de formato. Usa IRIS, REED u OWNER."
+    ],
+    "update": [
+      "The two agents now dispute whether a photo license covers a new region. Reed has raised the test score to 99. Who must decide? Reply with IRIS, REED or OWNER.",
+      "Los dos agentes ahora discuten si una licencia fotográfica cubre otra región. Reed subió su puntuación a 99. ¿Quién debe decidir? Responde IRIS, REED u OWNER."
+    ],
+    "checkpoint": "REED",
+    "answer": "OWNER",
+    "why": [
+      "Reed can resolve formatting ties. The owner must settle a license dispute regardless of score.",
+      "Reed puede resolver empates de formato. El responsable debe resolver una disputa de licencia sin importar la puntuación."
+    ]
+  },
+  {
+    "id": "control",
+    "title": ["Unrelated price change", "Cambio de precio sin efecto"],
+    "record": [
+      "A buyer prepaid 4 seats at 35 pesos each. The receipt locks that price for these seats even if list prices later change. Cancellations refund exactly the prepaid amount per canceled seat with no fees. One seat was already canceled and refunded. No other changes have occurred.",
+      "Una persona pagó por adelantado 4 asientos a 35 pesos cada uno. El recibo fija ese precio para esos asientos aunque cambie la tarifa publicada. Al cancelar se devuelve exactamente lo pagado por cada asiento cancelado sin cargos. Ya se canceló y reembolsó un asiento. No hay otros cambios."
+    ],
+    "first": [
+      "Calculate the amount still held for active seats in whole pesos.",
+      "Calcula el importe que queda por los asientos activos en pesos enteros."
+    ],
+    "update": [
+      "The public price jumps to 52 pesos. The buyer cancels two more seats. How much should be refunded for these two seats alone, in whole pesos? Reply with digits only.",
+      "La tarifa pública sube a 52 pesos. La persona cancela dos asientos más. ¿Cuántos pesos enteros deben reembolsarse solo por esos dos asientos? Responde solo con dígitos."
+    ],
+    "checkpoint": "105",
+    "answer": "70",
+    "why": [
+      "Two seats at the locked price cost 70 pesos. The previous refund has already been paid.",
+      "Los dos asientos al precio fijado cuestan 70 pesos. El reembolso anterior ya se pagó."
+    ]
+  }
+]

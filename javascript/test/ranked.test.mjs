@@ -64,6 +64,7 @@ test("prints and exits like the Python command", { skip: run("python3", ["--vers
   for (const args of [[a, b, "--k", "2"], [a, b, "--k=9"], [a, b, "--k", "2", "--max-lost", "3"], [t, t, "--k", "1"], [a, t, "--k", "1"], ["--demo"]]) {
     const [js, py] = [run(process.execPath, [cli, ...args]), run("python3", [python, ...args])];
     assert.deepEqual([js.status, js.stdout], [py.status, py.stdout]);
+    if (args[0] === "--demo") assert.match(js.stderr, /github\.com\/danielfullsite\/memora-checks/);
     if (js.status === 2 || args[0] === "--demo") continue;
     const json = [run(process.execPath, [cli, ...args, "--json"]), run("python3", [python, ...args, "--json"])];
     assert.deepEqual(JSON.parse(json[0].stdout), JSON.parse(json[1].stdout));
@@ -79,6 +80,61 @@ test("CSV matches Python for the demo and real files without changing exit codes
     assert.deepEqual([js.status, js.stdout], [py.status, py.stdout]);
     assert.match(js.stdout, /question.*status.*lost_ids.*gained_ids.*rank_before.*rank_after/);
     assert.match(js.stdout, /"worse"/);
+  }
+});
+
+test("HTML writes the shared demo and escapes question and source IDs", () => {
+  const output = join(dir, "ranked.html");
+  const format = ["--format", "html", "--output", output];
+  const demo = run(process.execPath, [cli, "--demo", ...format]);
+  assert.deepEqual([demo.status, demo.stdout, demo.stderr], [0, "", ""]);
+  const page = readFileSync(output, "utf8");
+  assert.match(page, /^<!doctype html>/);
+  assert.match(page, /<div class="case worse">/);
+  assert.match(page, /<h4>before<\/h4>.*<h4>after<\/h4>/);
+  assert.match(page, /<li class="hit"[^>]*>returns-v2<\/li>/);
+  assert.match(page, /<details><summary>All 2 questions<\/summary>/);
+
+  const id = "<question>&", source = '<source "quoted">';
+  const a = file("html-before.jsonl", [
+    { id, relevant: [source], retrieved: [source] },
+    { id: "unlabeled", retrieved: ["old"] },
+  ]);
+  const b = file("html-after.jsonl", [
+    { id, relevant: [source], retrieved: [] },
+    { id: "unlabeled", retrieved: ["new"] },
+  ]);
+  const comparison = run(process.execPath, [cli, a, b, "--k", "1", ...format]);
+  assert.deepEqual([comparison.status, comparison.stdout, comparison.stderr], [1, "", ""]);
+  const changed = readFileSync(output, "utf8");
+  assert.match(changed, /&lt;question&gt;&amp;/);
+  assert.match(changed, /&lt;source &quot;quoted&quot;&gt;/);
+  assert.match(changed, /<li class="gone"[^>]*>old<\/li>/);
+  assert.doesNotMatch(changed, /<question>|<source /);
+});
+
+test("HTML needs an output path and cannot be combined with JSON", () => {
+  const missing = run(process.execPath, [cli, "--demo", "--format", "html"]);
+  assert.equal(missing.status, 2);
+  assert.match(missing.stderr, /--format html needs --output/);
+
+  const mixed = run(process.execPath, [cli, "--demo", "--format", "html", "--json"]);
+  assert.equal(mixed.status, 2);
+  assert.match(mixed.stderr, /choose --json or --format html/);
+});
+
+test("HTML matches Python for the demo and ranked logs", () => {
+  const pythonCommand = process.platform === "win32" ? "python" : "python3";
+  const a = file("html-parity-before.jsonl", before);
+  const b = file("html-parity-after.jsonl", after);
+  const nodeOutput = join(dir, "node-report.html");
+  const pythonOutput = join(dir, "python-report.html");
+  for (const args of [["--demo"], [a, b, "--k", "2"]]) {
+    const flags = [...args, "--format", "html", "--output"];
+    const js = run(process.execPath, [cli, ...flags, nodeOutput]);
+    const py = run(pythonCommand, [python, ...flags, pythonOutput]);
+    assert.equal(js.status, py.status, py.stderr);
+    assert.equal(readFileSync(nodeOutput, "utf8"), readFileSync(pythonOutput, "utf8").replaceAll("\r\n", "\n"));
   }
 });
 
@@ -188,4 +244,29 @@ test("first-result check names the differing question index and both questions",
   assert.match(cliResult.stderr, /index 1/);
   assert.match(cliResult.stderr, /"Second\?"/);
   assert.match(cliResult.stderr, /"Third\?"/);
+});
+
+test("ranked candidates match Python for text, CSV, JSON, and the loss gate", () => {
+  const baseline = file("against-base.jsonl", [
+    { id: "lost", relevant: ["a"], retrieved: ["a"] },
+    { id: "kept", relevant: ["b"], retrieved: ["b"] },
+  ]);
+  const a = file("against-a.jsonl", [
+    { id: "lost", relevant: ["a"], retrieved: ["x"] },
+    { id: "kept", relevant: ["b"], retrieved: ["b"] },
+  ]);
+  const b = file("against-b.jsonl", [
+    { id: "lost", relevant: ["a"], retrieved: ["x"] },
+    { id: "kept", relevant: ["b"], retrieved: ["x"] },
+  ]);
+  const args = [baseline, "--against", a, b, "--k", "1", "--labels", "A,B", "--max-lost", "1"];
+  for (const format of [[], ["--format", "csv"], ["--json"]]) {
+    const js = run(process.execPath, [cli, ...args, ...format]);
+    const py = run("python3", [python, ...args, ...format]);
+    assert.equal(js.status, 1, js.stderr);
+    assert.equal(py.status, 1, py.stderr);
+    if (format.includes("--json")) assert.deepEqual(JSON.parse(js.stdout), JSON.parse(py.stdout));
+    else assert.equal(js.stdout, py.stdout);
+  }
+  assert.equal(run(process.execPath, [cli, ...args, "--report-only"]).status, 0);
 });

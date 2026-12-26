@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Smoke test calculator · Memora Benchmark Lab 02</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f7f7fc;--panel:#fff;--ink:#191829;--mute:#54546a;--line:#dedeea;--a:#5936c7;--weak:#eeebfe;--miss:#b72149;--track:#ffc0cf}
+@media(prefers-color-scheme:dark){
+:root{--bg:#11111a;--panel:#191924;--ink:#f6f5ff;--mute:#c3bfd6;--line:#39394b;--a:#c5adff;--weak:#30294b;--miss:#ff9db7;--track:#963f60}}
+body{margin:auto;max-width:1040px;padding:0 24px 36px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.brand,.tabs,.row,.target{display:flex;align-items:center;gap:12px}
+header,footer,.row,.target{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:22px;letter-spacing:-.045em;gap:8px}
+.brand svg{width:34px;height:34px}
+button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:7px 12px}
+button{font-weight:650;cursor:pointer;color:var(--a)}
+button:hover,select:hover,input:hover{border-color:var(--a)}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.tabs{gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px}
+.tabs button{font-size:13px;min-height:36px;color:var(--mute);border-color:transparent;background:none}
+.tabs button[aria-pressed=true],#download{background:var(--a);color:var(--panel);border-color:var(--a)}
+button:disabled{opacity:.6;cursor:default}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,4.8vw,51px);line-height:1.08;letter-spacing:-.05em;text-wrap:balance}
+.eyebrow{color:var(--a);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:12px;margin:29px 0 10px}
+p,details,footer,label,.labels{color:var(--mute)}
+#lead{font-size:17px;margin:14px 0 24px;max-width:840px}
+.grid,.pair{display:grid;gap:16px;grid-template-columns:1fr 1.22fr}
+section{min-width:0;padding:25px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+label,.labels,footer,#use{font-weight:600;font-size:14px}
+label span{display:block;margin-bottom:6px}
+select,input{width:100%;font-size:16px;color:var(--ink)}
+select{cursor:pointer;font-weight:500}
+.pair{grid-template-columns:1fr 1fr;margin:18px 0;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.pair>*{min-width:0}
+#s{width:112px;text-align:right}
+#slider{min-height:32px;accent-color:var(--a);cursor:pointer;margin:5px 0 0;padding:0}
+input[aria-invalid=true]{border-color:var(--miss)}
+#error{font-size:14px;margin-top:8px;color:var(--miss)}
+h2{font-size:21px;line-height:1.24;letter-spacing:-.035em}
+.rates{margin-top:20px;align-items:flex-end}
+.rates div:last-child{text-align:right}
+.rates span{font-size:15px;font-weight:600}
+.rates b{display:block;letter-spacing:-.055em;font-size:clamp(24px,4vw,40px)}
+#catch{color:var(--a)}
+#miss{color:var(--miss)}
+.bar{margin:7px 0 21px;background:var(--track);border-radius:12px;overflow:hidden}
+#fill{height:18px;background:var(--a)}
+@media(prefers-reduced-motion:no-preference){#fill{transition:width .18s ease}}
+.target{padding:16px;background:var(--weak);border-radius:12px;flex-wrap:wrap}
+#minimum{font-size:29px;color:var(--a);letter-spacing:-.04em}
+#targetLabel{font-size:14px;font-weight:600}
+#use{border:1px solid var(--a)}
+#note{font-size:14px;margin-top:14px}
+details{margin:19px 0;font-size:14px}
+summary{font-size:15px;color:var(--a);font-weight:600;cursor:pointer}
+details p{margin:8px 0;max-width:900px}
+footer{border-top:1px solid var(--line);padding-top:18px}
+footer p{max-width:690px;font-weight:400}
+a{color:var(--a);text-underline-offset:3px}
+[hidden]{display:none}
+@media(max-width:850px){.grid{grid-template-columns:100%}footer{align-items:start;flex-direction:column}.rates b{font-size:36px}}
+@media(max-width:510px){
+body{padding:0 14px 24px}header{padding:12px 0}.eyebrow{margin-top:20px}
+#lead{font-size:16px;margin:12px 0 17px}
+section{padding:15px}
+.pair{gap:9px;margin:12px 0;padding-bottom:14px}
+.pair label{display:flex;flex-direction:column;justify-content:end}
+.rates b{font-size:clamp(20px,7.25vw,32px)}
+.rates span{font-size:13px}
+.target{padding:12px}
+#download{width:100%}}
+</style>
+<header>
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Memora">
+  <defs>
+    <linearGradient id="memora-violet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop stop-color="#a88aff"/>
+      <stop offset="1" stop-color="#552fe8"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#memora-violet)" stroke-width="76" fill="none"
+    d="M512 112a184 400 0 1 1 0 800a184 400 0 1 1 0-800Z
+       M858.41016 312a184 400 60 1 1-692.82032 400a184 400 60 1 1 692.82032-400Z
+       M165.58984 312a184 400-60 1 1 692.82032 400a184 400-60 1 1-692.82032-400Z"/>
+</svg><strong>Memora</strong></div>
+  <div class="tabs" role="group" aria-label="Language / Idioma">
+    <button lang="en" data-lang="en" aria-label="English">EN</button>
+    <button lang="es" data-lang="es" aria-label="Español">ES</button>
+  </div>
+</header>
+<main>
+  <p class="eyebrow">Benchmark Lab &nbsp; / &nbsp; 02</p>
+  <h1 id="title"></h1>
+  <p id="lead"></p>
+  <div class="grid">
+    <section>
+      <label><span id="scenarioLabel"></span>
+        <select id="scenario">
+          <option value="lancedb">LanceDB · SQuAD · @5</option>
+          <option value="mpnet">MPNet · BEIR · @3</option>
+          <option value="fp32">MiniLM fp32 · BEIR · @3</option>
+          <option value="hits" id="hits"></option>
+          <option value="custom" id="custom"></option>
+        </select>
+      </label>
+      <div class="pair">
+        <label><span id="qLabel"></span><input id="q" type="number" min="1" max="100000" step="1" inputmode="numeric" value="300" required></label>
+        <label><span id="nLabel"></span><input id="n" type="number" min="0" step="1" inputmode="numeric" value="8" required></label>
+      </div>
+      <div class="row"><label for="s" id="sLabel"></label><input id="s" type="number" min="1" step="1" inputmode="numeric" value="20" required></div>
+      <input type="range" id="slider" min="1" max="300" value="20" aria-labelledby="sLabel">
+      <div class="row labels" aria-hidden="true"><span>1</span><span id="max"></span></div>
+      <p role="alert" id="error"></p>
+    </section>
+    <section aria-live="polite" aria-atomic="true">
+      <h2 id="outcome"></h2>
+      <div class="row rates">
+        <div><span id="catchLabel"></span><b id="catch"></b></div>
+        <div><span id="missLabel"></span><b id="miss"></b></div>
+      </div>
+      <div class="bar" aria-hidden="true"><div id="fill"></div></div>
+      <div class="target">
+        <div><b id="minimum"></b><p id="targetLabel"></p></div>
+        <button id="use"></button>
+      </div>
+      <p id="note"></p>
+    </section>
+  </div>
+  <details>
+    <summary id="method"></summary>
+    <p id="definitions"></p>
+    <p id="formula"></p>
+    <p id="scope"></p>
+  </details>
+</main>
+<footer>
+  <button id="download"></button>
+  <p><span id="privacy"></span> <a href="https://github.com/danielfullsite/memora-checks/tree/main/lab/02-smoke-tests/" id="study"></a></p>
+</footer>
+<noscript>Enable JavaScript to calculate offline. Activa JavaScript para calcular sin conexión.</noscript>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const presets = {lancedb:[300,8],mpnet:[3672,318],fp32:[3672,102],hits:[278,8]};
+let lang = 'en';
+const tr = (en, es) => lang === 'en' ? en : es;
+const num = x => x.toLocaleString(tr('en-US','es-MX'));
+function percent(x, endpoint) {
+  if (!endpoint && x < .0001) return '<0.01%';
+  if (!endpoint && x > .9999) return '>99.99%';
+  return (x*100).toFixed(2)+'%';
+}
+
+// Compare C(Q-N,s)/C(Q,s) to 1/20 exactly near the threshold.
+// Symmetry keeps the product short even when s is close to Q.
+function reaches95(q,n,s,miss) {
+  if (Math.abs(miss - .05) > 1e-10) return miss < .05;
+  let a = 20n, b = 1n;
+  for (let i = 0; i < Math.min(n,s); i++) {
+    a *= BigInt(q-Math.max(n,s)-i);
+    b *= BigInt(q-i);
+  }
+  return a <= b;
+}
+function calculate(q,n,s) {
+  if (!n) return {miss:1, minimum:null};
+  let p = 1, miss = 0, minimum = null;
+  for (let i = 0; i <= q-n; i++) {
+    p *= (q-i-n)/(q-i);
+    if (i+1 === s) miss = p;
+    if (!minimum && reaches95(q,n,i+1,p)) minimum = i+1;
+    if (minimum && (i+1 >= s || p === 0)) break;
+  }
+  return {miss, minimum};
+}
+function render() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  const q = $('q').valueAsNumber, n = $('n').valueAsNumber, s = $('s').valueAsNumber;
+  const validQ = Number.isInteger(q) && q >= 1 && q <= 100000;
+  const validN = Number.isInteger(n) && n >= 0 && n <= q;
+  const validS = Number.isInteger(s) && s >= 1 && s <= q;
+  const valid = validQ && validN && validS;
+  $('q').setAttribute('aria-invalid', !validQ);
+  $('n').setAttribute('aria-invalid', validQ && !validN);
+  $('s').setAttribute('aria-invalid', validQ && !validS);
+  $('slider').disabled = !validQ;
+  $('slider').max = $('n').max = $('s').max = validQ ? q : 100000;
+  if (validQ && validS) $('slider').value = s;
+  $('max').textContent = validQ ? num(q) : '—';
+  $('download').disabled = !valid;
+  const error = !validQ ? tr('Enter 1 to 100,000 total questions.','Ingresa entre 1 y 100,000 preguntas.') :
+    !validN ? tr('Losses must be a whole number from 0 to ','Las pérdidas deben ser un entero de 0 a ')+num(q)+'.' :
+    !validS ? tr('Sample size must be a whole number from 1 to ','La muestra debe ser un entero de 1 a ')+num(q)+'.' : '';
+  const copy = {
+    title:tr('Will your smoke test catch a loss?', '¿Tu prueba rápida detectará una pérdida?'),
+    lead:tr('Some questions had a relevant result in the first few matches before an update and none afterward. How often would a random sample catch at least one of those losses?',
+      'Tras un cambio, algunas consultas ya no tienen aciertos entre los primeros resultados. ¿Qué probabilidad tiene una muestra aleatoria de detectar al menos una pérdida?'),
+    scenarioLabel:tr('Choose an example or edit the counts','Elige un ejemplo o cambia las cifras'),
+    custom:tr('Custom counts','Cifras propias'),
+    hits:tr('LanceDB @5 · Prior hits','LanceDB @5 · Aciertos'),
+    qLabel:tr('Total questions','Total de preguntas'), nLabel:tr('Known losses','Pérdidas conocidas'),
+    sLabel:tr('Questions to test','Preguntas por probar'),
+    outcome:tr('One random sample','Una muestra aleatoria'),
+    catchLabel:tr('Catch at least one','Detectar al menos una'), missLabel:tr('Detect none','No detectar ninguna'),
+    targetLabel:tr('Minimum sample for a 95% chance','Muestra mínima para un 95% de probabilidad'),
+    use:tr('Use this size','Usar esta muestra'),
+    note:tr('Each question has the same chance of selection and can appear only once. Targeted tests follow different odds.',
+      'Cada pregunta tiene la misma probabilidad de salir y solo puede aparecer una vez. Las pruebas dirigidas tienen otras probabilidades.'),
+    method:tr('How the calculation works','Cómo funciona el cálculo'),
+    definitions:tr('Q is the total pool, N counts questions with a judged hit before the change and none afterward, and s is the number drawn uniformly without replacement. @5 checks the first five results, @3 the first three.',
+      'Q es el total de preguntas, N cuenta las que tenían un acierto evaluado antes del cambio y ninguno después, y s es el tamaño de la muestra aleatoria uniforme sin reemplazo. @5 revisa los primeros cinco resultados y @3 los primeros tres.'),
+    formula:tr('The chance of missing all losses is C(Q − N, s) / C(Q, s). It is zero if s > Q − N. Detection is one minus that probability. The 95% minimum uses unrounded probabilities.',
+      'La probabilidad de omitir todas las pérdidas es C(Q − N, s) / C(Q, s). Vale cero si s > Q − N. La detección es uno menos esa probabilidad. El mínimo para el 95% se calcula sin redondear.'),
+    scope:tr('For the LanceDB subset, the pool includes only questions with a hit before the update. Results assume every sampled loss is recognized. They measure neither answer quality nor how well this pool represents future traffic.',
+      'En el subconjunto de LanceDB solo se incluyen preguntas con acierto previo. Se supone que la prueba reconoce cada pérdida incluida. El cálculo no mide la calidad de las respuestas ni qué tan bien representa el conjunto a las consultas futuras.'),
+    download:tr('Save summary (.md)','Guardar resumen (.md)'),
+    privacy:tr('Runs offline. The summary includes the selected counts. Review it before sharing.','Funciona sin conexión. El resumen incluye las cifras elegidas. Revísalo antes de compartirlo.'),
+    study:tr('Reproduce on GitHub','Reproducir en GitHub'),
+    error
+  };
+  for (const [id,label] of Object.entries(copy)) $(id).textContent = label;
+  document.title = copy.title+' · Memora Benchmark Lab 02';
+  const {miss,minimum} = valid ? calculate(q,n,s) : {};
+  const certain = n === 0 || s > q-n;
+  $('miss').textContent = valid ? percent(miss,certain) : '—';
+  const catchRate = valid ? percent(1-miss,certain) : '—';
+  $('catch').textContent = catchRate === '95.00%' && s < minimum ? '<95.00%' : catchRate;
+  $('fill').style.width = valid ? 100*(1-miss)+'%' : '0';
+  $('fill').parentElement.hidden = !valid;
+  $('minimum').textContent = !valid ? '—' : minimum ? num(minimum) : tr('Impossible','Imposible');
+  $('use').hidden = !minimum;
+  $('use').onclick = () => { $('s').value = minimum; render(); };
+  $('download').onclick = () => {
+    if (!valid) return;
+    const lines = ['# Memora Benchmark Lab 02',copy.title,'**'+$('scenario').selectedOptions[0].text+'**',
+      [[copy.qLabel,num(q)],[copy.nLabel,num(n)],[copy.sLabel,num(s)],
+       [copy.catchLabel,$('catch').textContent],[copy.missLabel,$('miss').textContent],[copy.targetLabel,$('minimum').textContent]]
+       .map(([label,value]) => '- '+label+' · '+value).join('\n'),copy.note,copy.definitions,copy.formula,copy.scope,
+       '['+copy.study+']('+$('study').href+')'];
+    const link = document.createElement('a');
+    link.download = 'memora-lab-02-'+lang+'.md';
+    link.href = 'data:text/markdown;charset=utf-8,'+encodeURIComponent(lines.join('\n\n')+'\n');
+    link.click();
+  };
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; render(); });
+$('scenario').onchange = () => {
+  const preset = presets[$('scenario').value];
+  if (preset) {
+    [$('q').value, $('n').value] = preset;
+    if (!$('s').value || $('s').valueAsNumber > preset[0]) $('s').value = 20;
+  }
+  render();
+};
+$('q').oninput = $('n').oninput = () => { $('scenario').value = 'custom'; render(); };
+$('slider').oninput = () => { $('s').value = $('slider').value; render(); };
+$('s').oninput = render;
+render();
+</script>
+</html>

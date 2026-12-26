@@ -10,7 +10,7 @@ Everything that does not fit on the [front page](../README.md): examples by stac
 | See which of your questions broke, with one Python file | [Compare two runs of your own retriever](../examples/ranked/) |
 | Check every pull request in your own GitHub Actions, with no saved baseline | [GitHub Actions example](../examples/github-actions/) |
 | Show a `retrieval regressions` badge in your README | [Badge snippet](../examples/github-actions/README.md#put-the-result-in-your-readme) |
-| Run it as a pytest test | [`retrieval_check` and `retrieval_compare` fixtures](../python/README.md#inside-pytest) (in this repository, not on PyPI yet) |
+| Run it as a pytest test | [`retrieval_check` and `retrieval_compare` fixtures](../python/README.md#inside-pytest) (0.1.12 or later) |
 | Record what a LangChain chain retrieves, without changing it | [LangChain recorder](../python/README.md#langchain) |
 | Compare two captured Dify retrieval runs | [Dify capture guide and local demo](../examples/dify-capture/) (Marketplace review pending) |
 | Compare Knolo receipt integrity with paired retrieval checks | [Local Knolo receipt demo](../examples/knolo-receipts/) |
@@ -19,13 +19,13 @@ Everything that does not fit on the [front page](../README.md): examples by stac
 | Catch an old document that comes back after reindexing | [LangChain and LlamaIndex notebooks](#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) |
 | See the same two runs side by side, or check one query, in the browser | [RAG Regression Checker](https://memora.services/rag-regression-checker#first-run) |
 
-Python, in this repository and not on PyPI yet: add `--format html --output report.html` for one self-contained page you can open from disk or attach to a PR: the counts, every question that changed with its top k before and after side by side and the relevant sources highlighted, and a table of all questions. No scripts, no network.
+Python 0.1.12 or npm 0.1.13, or later: add `--format html --output report.html` for one self-contained page you can open from disk or attach to a PR: the counts, every question that changed with its top k before and after side by side and the relevant sources highlighted, and a table of all questions. No scripts, no network.
 
 Add `--format csv` to a ranked comparison for one row per question: status (blank if unscored or unstable), lost and gained IDs as JSON lists, and the first relevant rank on each side (blank if missing or inconsistent across runs). Import question IDs as text in your spreadsheet.
 
 Want to see it before you connect anything? [Run the demo](../examples/ranked/#see-it-work-first), two commands and no install.
 
-About to change something specific? Guides by symptom: [embedding model swap](guides/embedding-model-change.md) · [reindex](guides/reindex.md) · [chunking](guides/chunking-change.md) · [adding a reranker](guides/reranker-change.md).
+About to change something specific? Guides by symptom: [embedding model swap](guides/embedding-model-change.md) · [reindex](guides/reindex.md) · [chunking](guides/chunking-change.md) · [adding a reranker](guides/reranker-change.md) · [runtime or quantization change](guides/runtime-change.md).
 
 Stuck, or it worked? [Tell us in four lines](https://github.com/danielfullsite/memora-checks/issues/new?title=I%20tried%20ranked_diff.py&body=Framework%20or%20vector%20store%3A%0ANumber%20of%20questions%3A%0ADid%20it%20name%20a%20question%20that%20broke%3F%20%28yes%20/%20no%20/%20could%20not%20run%20it%29%3A%0AWhat%20got%20in%20the%20way%2C%20or%20what%20was%20missing%3A%0A%0APlease%20leave%20out%20private%20questions%2C%20documents%20and%20source%20IDs.). Please leave out private questions and documents.
 
@@ -166,7 +166,7 @@ Keep both files local. If a previously correct case fails, investigate the candi
 
 ### Make the check part of your next release
 
-**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.10):
+**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.13):
 
 ```yaml
 repos:
@@ -175,7 +175,7 @@ repos:
       - id: memora-checks
         name: memora-checks (paired retrieval regression check)
         language: python
-        additional_dependencies: ["memora-checks==0.1.10"]
+        additional_dependencies: ["memora-checks==0.1.13"]
         entry: memora-checks
         args: ["baseline.json", "candidate.json", "--max-regressions", "0"]
         pass_filenames: false
@@ -192,7 +192,7 @@ Do not commit actual customer data or evaluation records to this public reposito
 - [Python SDK and CLI](../python/README.md)
 - [Framework examples: LangChain, LlamaIndex, Promptfoo, DeepEval](../examples/README.md) — Native synthetic examples verified for all four frameworks; see pinned versions and scope in examples.
 - [Vector store adapters: Qdrant, Chroma, Haystack](../examples/adapters/) — one function each, offline demos.
-- [`langchain-memora-checks`](../integrations/langchain/) — `compare_retrievers(before, after, questions, k=5)` for any retriever or chain; `pip install langchain-memora-checks`.
+- [`langchain-memora-checks`](../integrations/langchain/) — `compare_retrievers(before, after, questions, k=5)` for any retriever or chain; [how to install it](../integrations/langchain/).
 - [Standalone GitHub Action](https://github.com/danielfullsite/memora-action) · [GitHub Marketplace listing](https://github.com/marketplace/actions/memora-release-gate)
 
 **Releases:** The standalone SDKs are available on npm and PyPI. The Action is listed on GitHub Marketplace as a prerelease; the separate [Action v0.2.0 prerelease](https://github.com/danielfullsite/memora-action/releases/tag/v0.2.0) adds ranked baseline/candidate comparison. Check the Action repository for its current instructions and pin a reviewed commit. Local paired retrieval checks do not certify agent performance in production.

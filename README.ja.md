@@ -19,6 +19,8 @@ pip install memora-checks && memora-checks --demo      # Python 3.10+
 npx memora-checks --demo                                # または Node.js 20+
 ```
 
+インストール不要：[ブラウザでデモを開く](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html)（英語）。LanceDB の更新前後で、公開データの 300 問を比較しています。
+
 どちらも架空の 2 問から上の 3 行を出力します。次に自分のエクスポートを渡してください：下の「自分のプロジェクトでの最初のチェック」。
 
 本番に出す前に壊れた質問を 1 つでも名指しできたら、このリポジトリへのスターが次の人の見つけ方になります。

@@ -34,5 +34,23 @@ console.log(JSON.stringify(JSON.parse(readFileSync(0,'utf8')).map(integrity)))""
     assert [integrity(v)["decision"] for v in cases[-11:]]==["HOLD","BLOCK","PASS","BLOCK","HOLD","HOLD","HOLD","BLOCK","HOLD","HOLD","HOLD"]
     print(len(cases),"identical reports")
 
+def test_memory_benchmark():
+    lab = root / "lab" / "05-memory-regression"
+    for command in ([sys.executable, "study.py", "--check"],
+                    [sys.executable, "-m", "unittest", "-q"],
+                    ["node", "audit.mjs"]):
+        subprocess.run(command, cwd=lab, check=True)
+
+
+def test_handoff():
+    lab = root / "lab" / "06-agent-handoff"
+    for command in ([sys.executable, "study.py", "--check"],
+                    [sys.executable, "-m", "unittest", "-q"],
+                    ["node", "--test", "test_trial.mjs"]):
+        subprocess.run(command, cwd=lab, check=True)
+
+
 if __name__=="__main__":
     test_parity()
+    test_memory_benchmark()
+    test_handoff()

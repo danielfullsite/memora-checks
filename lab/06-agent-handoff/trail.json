@@ -1,0 +1,142 @@
+{
+  "repository": "babeaver88/multi-agent",
+  "commit": "448c09ba6e2a3c09250cf382822dacf0c1e3cc11",
+  "status": "Self-reported secondary evidence from one human-mediated case",
+  "annotation": "Classifications are interpretations of the proposals in this case.",
+  "anchor_fields": [
+    "first_line",
+    "last_line",
+    "sha256"
+  ],
+  "sources": [
+    {
+      "attribution": "Claude",
+      "classification": "Draft human escalation",
+      "path": "archive/raw-transcripts/chat_Claude.txt",
+      "sha256": "f7aad68b194754f2cb9be9b8e8c209b4e1f7ad0d158e6cd4c157eff815927563",
+      "anchors": {
+        "route": [
+          1,
+          3,
+          "21405aaed321b3fbaa396ae41cff68257a46f31362e327d05844cc0017576aeb"
+        ],
+        "draft": [
+          62,
+          63,
+          "4a3e5bec4282bec2814981ee2cce99e03a9f4b1c77c4b10e7fe7412ac0b4b2a4"
+        ],
+        "questions": [
+          73,
+          83,
+          "91f74a7aba139d2f26265c74147c59e7f091ffcb3c6d882ce9fc28bef3fae2ef"
+        ]
+      }
+    },
+    {
+      "attribution": "Gemini",
+      "classification": "Conditional tie-break with unresolved priority",
+      "path": "archive/raw-transcripts/Gemini_Chat_p1.txt",
+      "sha256": "9d4434c5d0247309823675a1e10d03f5a71d12a8d0d97c2e031b16e3a096e3be",
+      "anchors": {
+        "answers": [
+          1,
+          46,
+          "b019d4aebbe57a65c03bf00597057a8b91a7b24c4ee8146f018524c6f0b4f800"
+        ],
+        "repeat": [
+          31,
+          34,
+          "e64c62e36ea5e977be57a3636ae91893e4efc220fc5ab15354f96ec8529be774"
+        ],
+        "conditional": [
+          41,
+          41,
+          "a4ae4d362d816c9998b17c91e415f6d17168d9f365a735cbb13231029c2063a8"
+        ],
+        "prompt": [
+          66,
+          66,
+          "192fca7b25256a940d560c5a6aacda75f12b5c9ba55d550ff8ca069e95b97ca2"
+        ],
+        "ratification": [
+          81,
+          84,
+          "1467fb8ba00f04f762d0e83c7a196eab79f40d509c44e9546fbba7dfafde2a55"
+        ]
+      }
+    },
+    {
+      "attribution": "DeepSeek",
+      "classification": "Separate criteria with a human fallback",
+      "path": "archive/raw-transcripts/deepseek_p1.txt",
+      "sha256": "bcb9e235c68a4967c054f1ba91da484013c9f41b0e8f0fa937769dc02e7e95e2",
+      "anchors": {
+        "copied": [
+          3,
+          3,
+          "c5eaaaebaaed9b38e9f0ef2da261e0ae3cd3981dc8f6fa809c56751f4973fc22"
+        ],
+        "dimensions": [
+          228,
+          230,
+          "c46dbf50bf52a00dcc4042d5e3c11fcb34a92f688558066a14950a818c299a53"
+        ],
+        "split": [
+          248,
+          248,
+          "ac60d19416d7973741457331ed32f1da5ba33f44c180df220bbbe51518ffa126"
+        ],
+        "inventory": [
+          253,
+          257,
+          "c019b5a29e6fddc04c057cd1dc9e38d17b59042914d672cfbae9476761c8e2c4"
+        ],
+        "forward": [
+          271,
+          273,
+          "39056c3ef999a8824cda0fecbdb644e42e8371a8153a8de8918e5cc7eaff309b"
+        ]
+      }
+    },
+    {
+      "attribution": "ChatGPT",
+      "classification": "Provisional authority by type of decision",
+      "path": "archive/raw-transcripts/chatgpt_p1.txt",
+      "sha256": "69d5da6125bc7baa2bf566e5db8ab3a3d25a6f7f7c2f096763bd75812b873c73",
+      "anchors": {
+        "inputs": [
+          3,
+          9,
+          "6010a429bd8d80fe8699fa7a5221695acd6137e67101e1021d3136afbbe7ae3d"
+        ],
+        "excerpt": [
+          23,
+          23,
+          "2fd849954faee3f125c45d0f775bdd03485d483f33fa752263de72bb019cd242"
+        ],
+        "alternative": [
+          43,
+          53,
+          "43f705a371f5d23dc8cc6f9573ed53c5c2520f559db3a8f534b022f21417e1ea"
+        ],
+        "status": [
+          313,
+          328,
+          "e0e06baa5f9827de65b03c13224955f33ef65f0ed2bce0f730a0d4ac94ac4afb"
+        ]
+      }
+    }
+  ],
+  "measurements": {
+    "question_labels": 7,
+    "reply_labels": 7,
+    "claude_triggers": 5,
+    "gemini_repeated": 5,
+    "gemini_additions": 2,
+    "deepseek_originals": 4,
+    "deepseek_v12_additions": 2,
+    "deepseek_new": 1,
+    "identical_prompt_characters": 519,
+    "chatgpt_reported_exports": 2
+  }
+}

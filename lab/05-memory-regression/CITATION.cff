@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+type: dataset
+message: "Please cite this dataset and include the revision and prompt hashes of your comparison."
+title: "The Memory Regression Benchmark"
+authors:
+  - name: "Memora contributors"
+version: "1.0.0"
+date-released: 2026-12-26
+license: Apache-2.0
+repository-code: "https://github.com/danielfullsite/memora-checks"
+url: "https://github.com/danielfullsite/memora-checks/tree/main/lab/05-memory-regression"
+keywords:
+  - agent handoff
+  - memory
+  - regression testing
+  - bilingual evaluation
+abstract: >-
+  A synthetic English and Spanish dataset of 36 business scenarios with two variants
+  each. It measures paired changes in decision correctness across saved runs with
+  complete records or short handoff notes.

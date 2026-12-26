@@ -47,3 +47,18 @@ export function chromaToCases(result, expected, { questions } = {}) {
     return hits.length ? hits[0] : null;
   });
 }
+
+/** Export the first hit from each LlamaIndex query's NodeWithScore list. */
+export function llamaindexToCases(results, expected, { questions } = {}) {
+  if (!Array.isArray(results))
+    throw new TypeError("Expected a list of LlamaIndex results, one per query.");
+  return toCases(results, expected, questions, (hits) => {
+    if (!Array.isArray(hits))
+      throw new TypeError("Expected a list of LlamaIndex hits for each query.");
+    if (!hits.length) return null;
+    const node = hits[0]?.node;
+    const id = node?.id_ ?? node?.node_id;
+    if (id == null) throw new TypeError("The first LlamaIndex hit needs a node ID.");
+    return id;
+  });
+}
