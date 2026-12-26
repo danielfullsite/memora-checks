@@ -11,6 +11,7 @@ import os
 import subprocess
 import tempfile
 import sys
+from html import escape
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 
@@ -345,6 +346,146 @@ def _csv_report(result: dict, before: list[dict], after: list[dict]) -> str:
     return output.getvalue().removesuffix("\n")
 
 
+_HTML_STYLE = """
+:root{--ink:#1c1c1c;--muted:#6b6b6b;--line:#e3e3e3;--worse:#b3261e;--better:#1b6e3a;--mark:#fff3b0;--bg:#fafaf8}
+body{font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:32px 24px;max-width:1100px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.counts div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;min-width:96px}
+.counts b{display:block;font-size:20px}.counts span{color:var(--muted);font-size:13px}
+.worse b{color:var(--worse)}.better b{color:var(--better)}
+.case{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;background:#fff;padding:12px 14px;margin:10px 0}
+.case.worse,.case.mixed{border-left-color:var(--worse)}.case.better{border-left-color:var(--better)}.case.lower{border-left-color:#c77d00}
+.case h3{margin:0 0 2px;font-size:15px;font-weight:600}.case .why{color:var(--muted);font-size:13px;margin:0 0 10px}
+.tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#eee;margin-right:8px;vertical-align:middle}
+.worse .tag,.mixed .tag{background:#fbe4e2;color:var(--worse)}.better .tag{background:#dff1e4;color:var(--better)}.lower .tag{background:#fdebd0;color:#8a5600}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.side h4{margin:0 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+ol{margin:0;padding-left:26px}li{padding:2px 4px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+li.hit{background:var(--mark)}li.gone{color:var(--muted);text-decoration:line-through}.none{color:var(--muted);font-style:italic}
+.exp{font-size:13px;color:var(--muted);margin:8px 0 0}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f1f1ef;font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:12px}summary{cursor:pointer;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;margin-top:40px}
+"""
+
+
+def _html_list(items: list, targets: set, other: set, k: int) -> str:
+    if not items:
+        return '<p class="none">nothing returned</p>'
+    out = []
+    for i, source in enumerate(items[:k], 1):
+        cls = "hit" if source in targets else "gone" if source not in other and not targets else ""
+        out.append(f'<li class="{cls}" title="rank {i}">{escape(str(source))}</li>')
+    more = f'<p class="none">+ {len(items) - k} beyond k</p>' if len(items) > k else ""
+    return f"<ol>{''.join(out)}</ol>{more}"
+
+
+def _html_why(kind: str, case: dict) -> str:
+    bits = []
+    if case.get("abstain"):
+        bits.append("should abstain, now returns a source")
+    for item in case.get("lost", []):
+        bits.append("a hit before, a miss now" if item["source"] == "(hit)" else f"lost {item['source']} (rank {item['before']} → not returned)")
+    for item in case.get("found", []):
+        bits.append(f"found {item['source']} (not returned → rank {item['after']})")
+    for item in case.get("lower", []):
+        bits.append(f"{item['source']} moved rank {item['before']} → {item['after']}")
+    return escape("; ".join(bits)) or escape(kind)
+
+
+def html_report(result: dict, before: list[dict], after: list[dict], *, title: str = "Retrieval comparison") -> str:
+    """Render a comparison as one HTML document. before and after are the runs given to compare_runs."""
+    k = result["k"]
+    runs = [*before, *after]
+    first_before, first_after = before[0], after[0]
+    parts = [f"<!doctype html><html lang=en><meta charset=utf-8><title>{escape(title)}</title><style>{_HTML_STYLE}</style><body>"]
+    parts.append(f"<h1>{escape(title)}</h1>")
+    sub = []
+    if result["scored"]:
+        sub.append(f"recall@{k}: {result['recall_before']} before, {result['recall_after']} after ({result['scored']} questions)")
+    if "runs" in result:
+        sub.append(f"{result['runs'][0]} runs before, {result['runs'][1]} after")
+    parts.append(f'<p class="sub">{escape(" · ".join(sub)) or "no scored questions"}</p>')
+    parts.append('<div class="counts">')
+    for kind in ("worse", "better", "mixed", "lower"):
+        parts.append(f'<div class="{kind}"><b>{len(result[kind])}</b><span>{kind}</span></div>')
+    if result["unlabeled"]:
+        parts.append(f'<div><b>{len(result["changed"])}</b><span>of {result["unlabeled"]} unlabeled changed</span></div>')
+    for key in ("unstable", "new", "gone"):
+        if result.get(key):
+            parts.append(f'<div><b>{len(result[key])}</b><span>{key}</span></div>')
+    parts.append("</div>")
+
+    shown = 0
+    for kind in ("worse", "mixed", "lower", "better"):
+        for case in result[kind]:
+            key = case["id"]
+            exp = next((run[key][0] for run in runs if key in run and run[key][0] is not None), []) or []
+            targets = set(exp)
+            b = first_before.get(key, (None, [], False, None))[1]
+            a = first_after.get(key, (None, [], False, None))[1]
+            if shown == 0:
+                parts.append("<h2>Questions that changed</h2>")
+            shown += 1
+            parts.append(f'<div class="case {kind}"><h3><span class="tag">{kind}</span>{escape(key)}</h3>')
+            parts.append(f'<p class="why">{_html_why(kind, case)}</p><div class="side">')
+            parts.append(f"<div><h4>before</h4>{_html_list(b, targets, set(a[:k]), k)}</div>")
+            parts.append(f"<div><h4>after</h4>{_html_list(a, targets, set(b[:k]), k)}</div></div>")
+            if exp:
+                parts.append(f'<p class="exp">expected: {escape(", ".join(map(str, exp)))}</p>')
+            parts.append("</div>")
+    if result["unlabeled"] and result["changed"]:
+        parts.append(f"<h2>Unlabeled questions whose first {k} results changed</h2>")
+        for case in result["changed"]:
+            key = case["id"]
+            b = first_before.get(key, (None, [], False, None))[1]
+            a = first_after.get(key, (None, [], False, None))[1]
+            parts.append(f'<div class="case"><h3><span class="tag">changed</span>{escape(key)}</h3><div class="side">')
+            parts.append(f"<div><h4>before</h4>{_html_list(b, set(), set(a[:k]), k)}</div>")
+            parts.append(f"<div><h4>after</h4>{_html_list(a, set(), set(b[:k]), k)}</div></div></div>")
+    if shown == 0 and not result["changed"]:
+        parts.append("<h2>No question changed</h2>")
+
+    status = {case["id"]: kind for kind in ("worse", "better", "mixed", "lower") for case in result[kind]}
+    status.update({case["id"]: "changed" for case in result["changed"]})
+    unstable = set(result.get("unstable", []))
+    rows = []
+    for key in first_before:
+        if key not in first_after:
+            continue
+        exp = next((run[key][0] for run in runs if run[key][0] is not None), []) or []
+        targets, abstain = set(exp), first_before[key][2]
+        state = status.get(key, "unstable" if key in unstable else "same" if (targets or abstain) else "")
+        ranks = []
+        for side in (before, after):
+            first = {next((i for i, s in enumerate(run[key][1], 1) if s in targets), None) for run in side}
+            ranks.append(first.pop() if len(first) == 1 else None)
+        ranks = ["" if r is None else r for r in ranks]
+        rows.append(f"<tr><td>{escape(key)}</td><td>{escape(state)}</td><td class=n>{ranks[0]}</td><td class=n>{ranks[1]}</td></tr>")
+    parts.append(f"<details><summary>All {len(rows)} questions</summary><table><tr><th>question</th><th>status</th>"
+                 f"<th>first relevant rank before</th><th>after</th></tr>{''.join(rows)}</table></details>")
+    parts.append("<footer>memora-checks · highlighted = a relevant source · struck = left the top k</footer></body></html>")
+    return "".join(parts)
+
+
+def _render(fmt: str, result: dict, before: list[dict], after: list[dict], plain: str) -> str:
+    if fmt == "csv":
+        return _csv_report(result, before, after)
+    if fmt == "html":
+        return html_report(result, before, after)
+    return plain
+
+
+def _emit(report: str, output: str | None) -> None:
+    if output:
+        Path(output).write_text(report + "\n", encoding="utf-8")
+        return
+    print(report)
+
+
 def _files(name: str) -> list[Path]:
     """One file, or every run in a folder."""
     path = Path(name)
@@ -388,7 +529,8 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser.add_argument("--report-only", action="store_true", help="exit 0 whatever got worse")
     parser.add_argument("--github-summary", action="store_true", help="also write the report to the job summary")
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--format", choices=("text", "csv"), default="text", help="ranked report output format")
+    parser.add_argument("--format", choices=("text", "csv", "html"), default="text", help="ranked report output format")
+    parser.add_argument("--output", help="write the report to this file instead of stdout (needed for html)")
     args = parser.parse_args(argv)
     if args.baseline_from_git:
         if not args.before or args.after:
@@ -401,11 +543,16 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
             return 2
     elif not args.demo and (not args.before or not args.after):
         parser.error("before and after are required unless --baseline-from-git is used")
-    if args.json and args.format == "csv":
-        parser.error("choose --json or --format csv, not both")
+   
+      
+    if args.json and args.format != "text":
+        parser.error(f"choose --json or --format {args.format}, not both")
+    if args.format == "html" and not args.output:
+        parser.error("--format html needs --output report.html")
     if args.demo:
         result = compare(*DEMO, 2)
-        print(_csv_report(result, [DEMO[0]], [DEMO[1]]) if args.format == "csv" else text(result))
+        report = _render(args.format, result, [DEMO[0]], [DEMO[1]], text(result))
+        _emit(report, args.output)
         return 0
     try:
         fields = _pairs(args.fields) if args.fields else {}
@@ -433,11 +580,11 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     except (ValueError, OSError) as error:
         print(f"Cannot compare: {error}", file=sys.stderr)
         return 2
-    if args.format == "csv":
-        report = _csv_report(result, *runs)
-    elif args.json:
+    if args.json:
         report = json.dumps(result, ensure_ascii=False)
-    print(report)
+    else:
+        report = _render(args.format, result, *runs, report)
+    _emit(report, args.output)
     return int(not args.report_only and len(result["worse"]) + len(result["mixed"]) > args.max_lost)
 
 

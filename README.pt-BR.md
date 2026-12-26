@@ -27,7 +27,7 @@ Se ela nomear uma pergunta que você teria colocado em produção quebrada, uma 
 
 ![As mesmas 3.672 consultas do BEIR, quatro mudanças de recuperação: quantos primeiros acertos desceram e quantos saíram do top 3](research/rank-v4/chart.svg)
 
-Em 3.672 consultas de cinco corpora do BEIR (SciFact, NFCorpus, ArguAna, SCIDOCS, FiQA), reordenar o mesmo top 10 do BM25 com um cross-encoder (ms-marco-MiniLM-L6-v2) mantém o Recall@10 inalterado por construção. Pergunta por pergunta, a história é outra: o primeiro acerto julgado relevante desceu em **495** consultas (subiu em 818), e **214 consultas perderam o último acerto relevante do top 3** (405 ganharam um). Um pipeline que passa só três documentos ao modelo perde a evidência nessas 214 enquanto toda média diz «sem mudança». Um reranker bi-encoder faz o mesmo (485 abaixo, 220 fora do top 3).
+Em 3.672 consultas de cinco corpora do BEIR (SciFact, NFCorpus, ArguAna, SCIDOCS, FiQA), reordenar o mesmo top 10 do BM25 com um cross-encoder (ms-marco-MiniLM-L6-v2) mantém o Recall@10 inalterado por construção. Pergunta por pergunta, a história é outra: o primeiro acerto julgado relevante desceu em **495** consultas (subiu em 818), e **214 consultas perderam o último acerto relevante do top 3** (405 ganharam um). Um pipeline que passa só três documentos ao modelo perde a evidência nessas 214 enquanto o Recall@10 diz «sem mudança». Um reranker bi-encoder faz o mesmo (485 abaixo, 220 fora do top 3).
 
 Reproduza offline com as classificações congeladas, só biblioteca padrão:
 

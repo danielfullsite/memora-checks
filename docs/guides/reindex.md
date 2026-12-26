@@ -18,7 +18,7 @@
 
    A question whose `actual` moved from `returns-v2` to `returns-v1` is a stale chunk. A `null` question that now returns a document is a deletion that did not propagate.
 
-**Frameworks.** The [LangChain and LlamaIndex notebooks](../../README.md#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) and the [Haystack example](../../examples/haystack/) record the retriever without changing it. The [Qdrant and Chroma adapters](../../examples/adapters/) work on the store directly.
+**Frameworks.** The [LangChain and LlamaIndex notebooks](../guide.md#test-stale-retrieval-after-reindexing-in-langchain-or-llamaindex) and the [Haystack example](../../examples/haystack/) record the retriever without changing it. The [Qdrant and Chroma adapters](../../examples/adapters/) work on the store directly.
 
 **Make it permanent.** Run step 5 as the last step of the reindex job. If it exits 1, keep serving from the previous index.
 

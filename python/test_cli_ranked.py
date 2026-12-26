@@ -59,6 +59,27 @@ class RankedCommand(unittest.TestCase):
             self.assertEqual(self.run_cli(a, b, "--k=1", "--format=csv", "--report-only")[0], 0)
             self.assertEqual(self.run_cli(a, b, "--k=1", "--format=csv", "--json")[0], 2)
 
+    def test_html_report_is_one_file_with_both_sides_and_marks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b, out = (Path(tmp) / name for name in ("a.jsonl", "b.jsonl", "report.html"))
+            record(a, {"refund <1>?": ["returns"], "invoice?": ["billing"], "free?": []}, lambda q: {"refund <1>?": ["returns", "faq"], "invoice?": ["faq", "home"], "free?": ["x"]}[q])
+            record(b, {"refund <1>?": ["returns"], "invoice?": ["billing"], "free?": []}, lambda q: {"refund <1>?": ["old", "faq"], "invoice?": ["billing", "faq"], "free?": ["y"]}[q])
+            code, printed, _ = self.run_cli(a, b, "--k", "2", "--format", "html", "--output", out)
+            self.assertEqual((code, printed), (1, ""))
+            html = out.read_text(encoding="utf-8")
+            self.assertTrue(html.startswith("<!doctype html>"))
+            self.assertNotIn("<script", html)
+            self.assertIn("refund &lt;1&gt;?", html)                      # escaped question
+            self.assertIn('class="tag">worse</span>refund &lt;1&gt;?', html)
+            self.assertIn('class="tag">better</span>invoice?', html)
+            self.assertIn('<li class="hit" title="rank 1">returns</li>', html)   # relevant source marked, before side
+            self.assertIn("lost returns (rank 1 → not returned)", html)
+            self.assertIn("All 3 questions", html)
+            self.assertEqual(self.run_cli(a, b, "--k=2", "--format=html")[0], 2)          # needs --output
+            self.assertEqual(self.run_cli(a, b, "--k=2", "--format=html", "--output", out, "--json")[0], 2)
+            self.assertEqual(self.run_cli("--demo", "--format", "html", "--output", out)[0], 0)
+            self.assertIn("refund window?", out.read_text(encoding="utf-8"))
+
     def test_csv_does_not_label_variable_or_unscored_questions_as_same(self):
         with tempfile.TemporaryDirectory() as tmp:
             a, b = Path(tmp) / "before", Path(tmp) / "after.jsonl"
