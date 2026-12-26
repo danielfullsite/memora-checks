@@ -270,3 +270,77 @@ test("ranked candidates match Python for text, CSV, JSON, and the loss gate", ()
   }
   assert.equal(run(process.execPath, [cli, ...args, "--report-only"]).status, 0);
 });
+
+test("Markdown demo prints a pasteable table with no next-step message", () => {
+  const result = run(process.execPath, [cli, "--demo", "--format", "markdown"]);
+  assert.deepEqual([result.status, result.stderr], [0, ""]);
+  assert.equal(result.stdout, [
+    "recall@2: 0.5 before, 0.5 after (2 questions); 1 worse, 1 better, 0 mixed, 0 lower",
+    "",
+    "| question | status | lost | gained | rank before | rank after |",
+    "| --- | --- | --- | --- | --- | --- |",
+    '| refund window? | worse | ["returns-v2"] | [] | 1 | 3 |',
+    '| download an invoice? | better | [] | ["billing"] | 3 | 1 |',
+    "",
+  ].join("\n"));
+});
+
+test("Markdown keeps CSV row order, empty ranks, and escapes pipe cells", () => {
+  const a = file("md-before.jsonl", [
+    { id: "why | now?", relevant: ["a|b"], retrieved: ["a|b"] },
+    { id: "stays", relevant: ["c"], retrieved: ["c"] },
+    { id: "unlabeled", retrieved: ["old"] },
+  ]);
+  const b = file("md-after.jsonl", [
+    { id: "stays", relevant: ["c"], retrieved: ["c"] },
+    { id: "unlabeled", retrieved: ["new"] },
+    { id: "why | now?", relevant: ["a|b"], retrieved: [] },
+  ]);
+  const flags = [a, b, "--k", "1", "--format", "markdown"];
+  const expected = [
+    "recall@1: 1.0 before, 0.5 after (2 questions); 1 worse, 0 better, 0 mixed, 0 lower",
+    "",
+    "| question | status | lost | gained | rank before | rank after |",
+    "| --- | --- | --- | --- | --- | --- |",
+    '| why \\| now? | worse | ["a\\|b"] | [] | 1 |  |',
+    '| stays | same | [] | [] | 1 | 1 |',
+    '| unlabeled |  | ["old"] | ["new"] |  |  |',
+    "",
+  ].join("\n");
+  const stdout = run(process.execPath, [cli, ...flags]);
+  assert.deepEqual([stdout.status, stdout.stdout, stdout.stderr], [1, expected, ""]);
+  const output = join(dir, "ranked.md");
+  const saved = run(process.execPath, [cli, ...flags, "--output", output]);
+  assert.deepEqual([saved.status, saved.stdout, saved.stderr], [1, "", ""]);
+  assert.equal(readFileSync(output, "utf8"), expected);
+  assert.equal(run(process.execPath, [cli, ...flags, "--report-only"]).status, 0);
+});
+
+test("Markdown candidate table preserves labels and honors output and loss gate", () => {
+  const base = file("md-base.jsonl", [{ id: "q", relevant: ["a"], retrieved: ["a"] }]);
+  const a = file("md-a.jsonl", [{ id: "q", relevant: ["a"], retrieved: [] }]);
+  const b = file("md-b.jsonl", [{ id: "q", relevant: ["a"], retrieved: ["a"] }]);
+  const flags = [base, "--against", a, b, "--k", "1", "--labels", "A|B,C", "--format", "markdown"];
+  const expected = [
+    `baseline ${base}, 2 candidates, 1 scored questions`,
+    "",
+    "| candidate | recall before | recall after | worse | better | mixed | lower |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    "| A\\|B | 1.0 | 0.0 | 1 | 0 | 0 | 0 |",
+    "| C | 1.0 | 1.0 | 0 | 0 | 0 | 0 |",
+    "",
+  ].join("\n");
+  const result = run(process.execPath, [cli, ...flags]);
+  assert.deepEqual([result.status, result.stdout, result.stderr], [1, expected, ""]);
+  const output = join(dir, "against.md");
+  const saved = run(process.execPath, [cli, ...flags, "--output", output, "--report-only"]);
+  assert.deepEqual([saved.status, saved.stdout, saved.stderr], [0, "", ""]);
+  assert.equal(readFileSync(output, "utf8"), expected);
+});
+
+test("Markdown and JSON flags conflict", () => {
+  const result = run(process.execPath, [cli, "--demo", "--format", "markdown", "--json"]);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /choose --json or --format markdown, not both/);
+  assert.equal(result.stdout, "");
+});
