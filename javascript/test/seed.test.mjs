@@ -65,6 +65,17 @@ test("seed reads JSON Lines, JSON lists, CSV, TSV and plain lines", async () => 
   assert.deepEqual(await read(e), ["seventh one", "", "eighth one"]);
 });
 
+test("seed detects semicolon CSV from the header and keeps other delimiters", async () => {
+  const log = file("log.csv", 'question;user\nHow do I get a refund;1\n"Refund; how long?";2\n');
+  assert.deepEqual(await read(log), ["How do I get a refund", "Refund; how long?"]);
+  const custom = file("custom.csv", '"user";"msg"\n1;"A, B; or C?"\n');
+  assert.deepEqual(await read(custom, "msg"), ["A, B; or C?"]);
+  const csv = file("comma.csv", 'question,"user;id"\nRefund; how long?,1\n');
+  assert.deepEqual(await read(csv), ["Refund; how long?"]);
+  const tab = file("tab.tsv", "question\tuser\nRefund; how long?\t1\n");
+  assert.deepEqual(await read(tab), ["Refund; how long?"]);
+});
+
 test("seed CLI matches Python and keeps malformed query text out of errors", () => {
   const log = file("seed.jsonl", [...common, ...personal, "is shipping free?"].map((query) => JSON.stringify({ query })).join("\n"));
   const args = ["seed", log, "--count", "4"];
