@@ -294,8 +294,9 @@ order mismatch can be detected rather than silently comparing the wrong rows.
 ### Export first results from Elasticsearch or OpenSearch
 
 Pass one `client.search(...)` response per query, as the client returned it. The adapter
-uses the first hit's `_id` and records an empty `hits` list as `None`. It does not import
-either client.
+uses the first hit's `_id` and records an empty `hits` list as `None`. A search that timed
+out or failed on some shards raises `ValueError`, because its hits may be incomplete. The
+adapter does not import either client.
 
 ```python
 import json

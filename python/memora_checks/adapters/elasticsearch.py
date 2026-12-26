@@ -4,23 +4,39 @@
 from .. import _rows
 
 
-def _first_id(response: object) -> object:
+def _get(value: object, key: str) -> object:
     # Only [...]: the Elasticsearch client returns an ObjectApiResponse, which is not a Mapping.
     try:
-        hits = response["hits"]["hits"]
+        return value[key]
     except (KeyError, IndexError, TypeError):
-        hits = None
+        return None
+
+
+def _refuse_partial(response: object) -> None:
+    # Both searches still answer with HTTP 200, and the best hit can be among the missing ones.
+    if _get(response, "timed_out") is True:
+        raise ValueError(
+            "An Elasticsearch or OpenSearch search timed out, so its hits may be incomplete. Run it again."
+        )
+    failed = _get(_get(response, "_shards"), "failed")
+    if isinstance(failed, int) and failed > 0:
+        raise ValueError(
+            f"An Elasticsearch or OpenSearch search failed on {failed} shard(s), so its hits may be "
+            "incomplete. Run it again."
+        )
+
+
+def _first_id(response: object) -> object:
+    hits = _get(_get(response, "hits"), "hits")
     if not isinstance(hits, list):
         raise ValueError(
             "Expected Elasticsearch or OpenSearch responses with a list in hits.hits per query."
         )
+    _refuse_partial(response)
     if not hits:
         return None
 
-    try:
-        value = hits[0]["_id"]
-    except (KeyError, IndexError, TypeError):
-        value = None
+    value = _get(hits[0], "_id")
     if value is None:
         raise ValueError("The first Elasticsearch or OpenSearch hit needs an _id.")
     return value
@@ -37,6 +53,7 @@ def to_cases(
     Pass one search response per query, as the client returned it. The first
     hit's ``_id`` is used and an empty ``hits`` list records ``None``. Use the
     original questions or stable labels in both runs so reordering is detected.
+    A search that timed out or failed on some shards raises ``ValueError``.
     """
     if not isinstance(responses, list):
         raise ValueError("Expected a list of Elasticsearch or OpenSearch responses, one per query.")

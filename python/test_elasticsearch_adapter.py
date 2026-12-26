@@ -65,6 +65,30 @@ class ElasticsearchAdapterTest(unittest.TestCase):
             with self.subTest(hit=hit), self.assertRaisesRegex(ValueError, f"{NAMES} hit needs an _id"):
                 to_cases([{"hits": {"hits": [hit]}}], ["returns"], questions=["First"])
 
+    def test_rejects_a_search_that_timed_out(self):
+        for hits in ((), ("returns",)):
+            partial = {**response(*hits), "timed_out": True}
+            for bad in (partial, OnlyBrackets(partial)):
+                with self.subTest(hits=hits, response=bad), self.assertRaisesRegex(ValueError, f"{NAMES} search timed out"):
+                    to_cases([bad], ["returns"], questions=["First"])
+
+    def test_rejects_a_search_with_failed_shards(self):
+        for hits in ((), ("returns",)):
+            partial = {**response(*hits), "_shards": {"total": 5, "successful": 3, "skipped": 0, "failed": 2}}
+            with self.subTest(hits=hits), self.assertRaisesRegex(ValueError, f"{NAMES} search failed on 2 shard"):
+                to_cases([partial], ["returns"], questions=["First"])
+
+    def test_accepts_a_complete_search_with_skipped_shards(self):
+        complete = {
+            **response("returns"),
+            "timed_out": False,
+            "_shards": {"total": 5, "successful": 5, "skipped": 4, "failed": 0},
+        }
+        self.assertEqual(
+            to_cases([complete], ["returns"], questions=["First"]),
+            [{"question": "First", "expected": "returns", "actual": "returns"}],
+        )
+
     def test_rejects_mismatched_lengths_and_a_single_response(self):
         with self.assertRaisesRegex(ValueError, f"one expected ID or None per {NAMES}"):
             to_cases([response()], [], questions=["First"])
