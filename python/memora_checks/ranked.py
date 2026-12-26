@@ -703,11 +703,12 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
 def _baseline_from_git(ref: str, candidate: str) -> str:
     """Copy the candidate file as it was at a git ref into a temporary folder that is removed at exit."""
     path = Path(candidate)
-    listed = subprocess.run(["git", "ls-files", "--full-name", "--", path.name], cwd=path.parent, capture_output=True)
-    repo_path = listed.stdout.decode("utf8", "replace").strip() or path.name
-    shown = subprocess.run(["git", "show", f"{ref}:{repo_path}"], cwd=path.parent, capture_output=True)
+    # "./" makes git resolve the name from the file's own folder, whatever characters it has. A git hook can set
+    # GIT_DIR, and git would then take that folder for the top of the repository.
+    env = {key: value for key, value in os.environ.items() if key not in ("GIT_DIR", "GIT_WORK_TREE")}
+    shown = subprocess.run(["git", "show", f"{ref}:./{path.name}"], cwd=path.parent, env=env, capture_output=True)
     if shown.returncode:
-        raise ValueError(shown.stderr.decode("utf8", "replace").strip() or f"could not read {repo_path} at {ref}")
+        raise ValueError(shown.stderr.decode("utf8", "replace").strip() or f"could not read {candidate} at {ref}")
     folder = tempfile.TemporaryDirectory(prefix="memora-checks-")
     atexit.register(folder.cleanup)
     baseline = Path(folder.name, path.name)

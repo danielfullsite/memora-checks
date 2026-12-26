@@ -3,10 +3,12 @@ import contextlib
 import csv
 import io
 import json
+import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from memora_checks import record
 from memora_checks.__main__ import main
@@ -171,6 +173,36 @@ class RankedCommand(unittest.TestCase):
             record(results, {"q": ["x"]}, lambda q: ["y", "z", "x"])
             code, out, _ = self.run_cli("--baseline-from-git", "HEAD", results, "--k=2")
             self.assertEqual(code, 1)
+            self.assertIn("WORSE q: lost x (rank 1 -> rank 3)", out)
+
+    def test_baseline_from_git_reads_names_that_git_quotes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "evaluación" / "résultats [1].jsonl"
+            results.parent.mkdir()
+            record(results, {"q": ["x"]}, lambda q: ["x", "y"])
+            git = ["git", "-C", tmp, "-c", "user.email=t@example.com", "-c", "user.name=T"]
+            subprocess.run([*git, "init", "-q"], check=True)
+            subprocess.run([*git, "add", "."], check=True)
+            subprocess.run([*git, "commit", "-qm", "baseline"], check=True)
+            record(results, {"q": ["x"]}, lambda q: ["y", "z", "x"])
+            code, out, err = self.run_cli("--baseline-from-git", "HEAD", results, "--k=2")
+            self.assertEqual((code, err), (1, ""))
+            self.assertIn("WORSE q: lost x (rank 1 -> rank 3)", out)
+
+    def test_baseline_from_git_reads_the_right_file_inside_a_git_hook(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            top, results = Path(tmp) / "results.jsonl", Path(tmp) / "data" / "results.jsonl"
+            results.parent.mkdir()
+            record(top, {"q": ["x"]}, lambda q: ["y", "z", "x"])
+            record(results, {"q": ["x"]}, lambda q: ["x", "y"])
+            git = ["git", "-C", tmp, "-c", "user.email=t@example.com", "-c", "user.name=T"]
+            subprocess.run([*git, "init", "-q"], check=True)
+            subprocess.run([*git, "add", "."], check=True)
+            subprocess.run([*git, "commit", "-qm", "baseline"], check=True)
+            record(results, {"q": ["x"]}, lambda q: ["y", "z", "x"])
+            with mock.patch.dict(os.environ, {"GIT_DIR": str(Path(tmp) / ".git")}):
+                code, out, err = self.run_cli("--baseline-from-git", "HEAD", results, "--k=2")
+            self.assertEqual((code, err), (1, ""))
             self.assertIn("WORSE q: lost x (rank 1 -> rank 3)", out)
 
     def test_reads_bom_unicode_line_separators_and_crlf(self):
