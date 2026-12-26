@@ -190,6 +190,8 @@ Tres cambios que subieron el total de aciertos, y lo que pasó con cada pregunta
 
 La primera fila usa preguntas de SQuAD y las otras dos, cinco conjuntos de datos de BEIR. Cada estudio incluye sus datos, su código y sus límites. [Todos los estudios](docs/README.es.md#estudios)
 
+**Corrección, 26 de diciembre de 2026:** en uno de los cinco conjuntos, ArguAna, casi todas las consultas encuentran su propio texto, que ocupa uno de los tres lugares. Sin él, el reranker pierde **182** de 1,500 aciertos y gana 386, y el cambio de embeddings pierde **323** de 1,799 y gana 376. Gracias a John6666, que [lo encontró](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Detalles, en inglés](research/rank-v4/README.md#correction-december-26-2026)
+
 ## Límites
 
 - Revisa qué fuentes se recuperaron, no si la respuesta generada es correcta.
