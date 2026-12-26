@@ -43,7 +43,7 @@ Make your change, save the run again as `after.jsonl`, and compare. Set `--k` to
 python ranked_diff.py before.jsonl after.jsonl --k 5
 ```
 
-Exit code 0 means no question got worse, 1 means at least one did, 2 means the files cannot be compared. `lower` lists sources that are still inside `--k` but fell in the ranking. They are shown, and they do not fail the check. Allow a few losses with `--max-lost`, or add `--json` for CI.
+Exit code 0 means no question got worse, 1 means at least one did, 2 means the files cannot be compared. `lower` lists sources that are still inside `--k` but fell in the ranking. They are shown, and they do not fail the check. Allow a few losses with `--max-lost`, add `--json` for CI, or `--format markdown` for a table you can paste into a pull request comment (`--format csv` and `--format html --output report.html` work too).
 
 ## Keep it for your next change
 
