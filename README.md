@@ -5,7 +5,11 @@
 
 <p align="center">
   <strong>Find the questions your RAG upgrade broke.</strong><br>
-  The average went up. Eight questions still lost their source. This names them.
+  Your app looks up documents before an AI answers. Change the model, the chunking or the index, and some questions can stop finding the right one while the average looks fine. This names them.
+</p>
+
+<p align="center">
+  <a href="https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html"><strong>Open the live demo: works on your phone, nothing to install</strong></a>
 </p>
 
 <p align="center">
@@ -16,7 +20,6 @@
 </p>
 
 <p align="center">
-  <a href="https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html"><strong>Live demo</strong></a> ·
   <a href="#ten-seconds">Ten seconds</a> ·
   <a href="#use-it-on-your-app">Your data</a> ·
   <a href="#benchmark-lab">Benchmark Lab</a> ·
@@ -29,6 +32,8 @@
 uvx memora-checks --demo    # Python 3.10+
 npx memora-checks --demo    # Node.js 20+
 ```
+
+No `uv`? Run `pip install memora-checks`, then `memora-checks --demo`.
 
 <p align="center">
   <img src="docs/img/demo.gif" width="480" alt="Made-up example. The average stays at 0.5, but the source for the question refund window falls from first to third, outside the two results the AI reads. The demo command names that question.">

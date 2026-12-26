@@ -2,6 +2,17 @@
 
 **¿Qué preguntas dejaron de encontrar su fuente después de actualizar tu buscador?**
 
+Tu aplicación busca en documentos antes de que una IA responda. Cambias el modelo, la forma de partir los textos o el índice, y algunas preguntas pueden dejar de encontrar el documento correcto aunque el promedio se vea bien. Memora Checks te dice cuáles.
+
+**[Abre la demo: funciona en el teléfono, sin instalar nada](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html)** (en inglés). En tu computadora:
+
+```sh
+uvx memora-checks --demo    # Python 3.10 o superior
+npx memora-checks --demo    # Node.js 20 o superior
+```
+
+¿No usas `uv`? Instala con `pip install memora-checks` y ejecuta `memora-checks --demo`.
+
 [English](README.md) · [Python](python/README.es.md) · [Node.js](javascript/README.es.md) · [Skills](skills/README.es.md)
 
 En una [prueba con LanceDB](reports/2026-12-two-year-upgrade/), el número de preguntas que recuperaron la fuente esperada entre los cinco primeros resultados subió de **278 a 282 sobre 300**. La mejora neta de cuatro oculta dos grupos.
@@ -14,7 +25,7 @@ En una [prueba con LanceDB](reports/2026-12-two-year-upgrade/), el número de pr
 
 Por ejemplo, para una pregunta sobre presidentes de EE. UU., el párrafo de Harvard pasó del puesto 2 al 8. Si solo envías cinco pasajes al modelo, ese párrafo ya no llega al contexto. La prueba mide la recuperación de evidencia. Para saber si cambió la respuesta final hay que evaluarla por separado.
 
-**[Abrir la demo en el navegador](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html)** (en inglés) · Pasa de 5 a 10 resultados y mira qué fuentes vuelven.
+En la [demo](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html), pasa de 5 a 10 resultados y mira qué fuentes vuelven.
 
 **[Probar en Google Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/compare.ipynb)** · Elige seis pasajes. Ambas versiones logran 284 aciertos de 300, pero siete preguntas pierden su fuente y otras siete la ganan. Cambia el límite para ver cuáles son. No necesitas instalar nada ni usar claves.
 
