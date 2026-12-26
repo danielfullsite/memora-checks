@@ -3,6 +3,8 @@
 # pre-commit runs this file from its own clone of this repository, so the Python
 # package in python/ sits next to it and nothing has to be installed. Every
 # argument comes from `args:` in the user's .pre-commit-config.yaml.
+# -I keeps the user's working directory, PYTHONPATH and user site-packages out of
+# sys.path, so a folder named memora_checks in their repository cannot shadow this one.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
-PYTHONPATH="$root/python${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m memora_checks "$@"
+exec python3 -I -c 'import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module("memora_checks", run_name="__main__", alter_sys=True)' "$root/python" "$@"
