@@ -13,7 +13,6 @@
   <a href="https://pypi.org/project/memora-checks/"><img alt="PyPI" src="https://img.shields.io/pypi/v/memora-checks?label=PyPI"></a>
   <a href="https://www.npmjs.com/package/memora-checks"><img alt="npm" src="https://img.shields.io/npm/v/memora-checks?label=npm"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-lightgrey"></a>
-  <a href="https://github.com/danielfullsite/memora-checks/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/danielfullsite/memora-checks?style=flat&label=stars"></a>
 </p>
 
 <p align="center">
@@ -50,7 +49,7 @@ No dependencies, no account, no API key. Your questions and documents stay on yo
   </picture>
 </a>
 
-A [LanceDB upgrade](reports/2026-12-two-year-upgrade/) on 300 questions. Recall@5 rose from 278 to 282. Twelve questions gained a source and [eight lost one](examples/lancedb-upgrade/eight-losses.md). One question about US presidents saw its source fall from **rank 2 to rank 8**. An app that passes five passages to the model would lose that evidence and never know.
+A [LanceDB upgrade](reports/2026-12-two-year-upgrade/) on 300 questions. Questions with their source in the first five results rose from 278 to 282. Twelve questions gained a source and [eight lost one](examples/lancedb-upgrade/eight-losses.md). One question about US presidents saw its source fall from **rank 2 to rank 8**. An app that passes five passages to the model would lose that evidence and never know.
 
 **Would you ship it?** [Open the demo in your browser](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html), switch from 5 to 10 results and watch which sources come back. Nothing to install. Prefer a notebook? [Run it in Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/compare.ipynb), no key needed.
 
