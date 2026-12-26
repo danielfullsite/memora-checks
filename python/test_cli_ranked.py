@@ -62,6 +62,73 @@ class RankedCommand(unittest.TestCase):
             self.assertEqual(self.run_cli(a, b, "--k=1", "--format=csv", "--report-only")[0], 0)
             self.assertEqual(self.run_cli(a, b, "--k=1", "--format=csv", "--json")[0], 2)
 
+    def test_markdown_demo_prints_a_pasteable_table_with_no_next_step_message(self):
+        code, out, err = self.run_cli("--demo", "--format", "markdown")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(out, "\n".join([
+            "recall@2: 0.5 before, 0.5 after (2 questions); 1 worse, 1 better, 0 mixed, 0 lower",
+            "",
+            "| question | status | lost | gained | rank before | rank after |",
+            "| --- | --- | --- | --- | --- | --- |",
+            '| refund window? | worse | ["returns-v2"] | [] | 1 | 3 |',
+            '| download an invoice? | better | [] | ["billing"] | 3 | 1 |',
+            "",
+        ]))
+        code, _, err = self.run_cli("--demo", "--format", "markdown", "--json")
+        self.assertEqual(code, 2)
+        self.assertIn("choose --json or --format markdown, not both", err)
+
+    def test_markdown_keeps_csv_row_order_empty_ranks_and_escapes_pipes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b, out = (Path(tmp) / name for name in ("a.jsonl", "b.jsonl", "ranked.md"))
+            a.write_text("\n".join(map(json.dumps, [
+                {"id": "why | now?", "relevant": ["a|b"], "retrieved": ["a|b"]},
+                {"id": "stays", "relevant": ["c"], "retrieved": ["c"]},
+                {"id": "unlabeled", "retrieved": ["old"]},
+            ])))
+            b.write_text("\n".join(map(json.dumps, [
+                {"id": "stays", "relevant": ["c"], "retrieved": ["c"]},
+                {"id": "unlabeled", "retrieved": ["new"]},
+                {"id": "why | now?", "relevant": ["a|b"], "retrieved": []},
+            ])))
+            expected = "\n".join([
+                "recall@1: 1.0 before, 0.5 after (2 questions); 1 worse, 0 better, 0 mixed, 0 lower",
+                "",
+                "| question | status | lost | gained | rank before | rank after |",
+                "| --- | --- | --- | --- | --- | --- |",
+                '| why \\| now? | worse | ["a\\|b"] | [] | 1 |  |',
+                "| stays | same | [] | [] | 1 | 1 |",
+                '| unlabeled |  | ["old"] | ["new"] |  |  |',
+                "",
+            ])
+            code, printed, err = self.run_cli(a, b, "--k", "1", "--format", "markdown")
+            self.assertEqual((code, printed, err), (1, expected, ""))
+            code, printed, err = self.run_cli(a, b, "--k", "1", "--format", "markdown", "--output", out)
+            self.assertEqual((code, printed, err), (1, "", ""))
+            self.assertEqual(out.read_text(encoding="utf-8"), expected)
+            self.assertEqual(self.run_cli(a, b, "--k=1", "--format=markdown", "--report-only")[0], 0)
+
+    def test_markdown_candidate_table_preserves_labels_and_honors_output_and_loss_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base, a, b, out = (Path(tmp) / name for name in ("base.jsonl", "a.jsonl", "b.jsonl", "against.md"))
+            for path, retrieved in ((base, ["a"]), (a, []), (b, ["a"])):
+                path.write_text(json.dumps({"id": "q", "relevant": ["a"], "retrieved": retrieved}))
+            flags = (base, "--against", a, b, "--k", "1", "--labels", "A|B,C", "--format", "markdown")
+            expected = "\n".join([
+                f"baseline {base}, 2 candidates, 1 scored questions",
+                "",
+                "| candidate | recall before | recall after | worse | better | mixed | lower |",
+                "| --- | --- | --- | --- | --- | --- | --- |",
+                "| A\\|B | 1.0 | 0.0 | 1 | 0 | 0 | 0 |",
+                "| C | 1.0 | 1.0 | 0 | 0 | 0 | 0 |",
+                "",
+            ])
+            code, printed, err = self.run_cli(*flags)
+            self.assertEqual((code, printed, err), (1, expected, ""))
+            code, printed, err = self.run_cli(*flags, "--output", out, "--report-only")
+            self.assertEqual((code, printed, err), (0, "", ""))
+            self.assertEqual(out.read_text(encoding="utf-8"), expected)
+
     def test_html_report_is_one_file_with_both_sides_and_marks(self):
         with tempfile.TemporaryDirectory() as tmp:
             a, b, out = (Path(tmp) / name for name in ("a.jsonl", "b.jsonl", "report.html"))

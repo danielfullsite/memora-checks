@@ -131,7 +131,7 @@ Reads a query log (JSON Lines, a JSON list, CSV with a header, or one question p
 memora-checks base.jsonl --against l12.jsonl bge.jsonl mpnet.jsonl --k 5 --labels L12,bge-small,mpnet
 ```
 
-One table, one row per candidate (recall before and after, worse, better, mixed, lower), then the questions that got worse in every candidate, then each candidate's own list. Exit code 1 if any candidate exceeds `--max-lost`. `--format csv` gives the table; `--format html --output report.html` gives the table followed by a full side-by-side page per candidate; `--json` gives every result under `candidates`.
+One table, one row per candidate (recall before and after, worse, better, mixed, lower), then the questions that got worse in every candidate, then each candidate's own list. Exit code 1 if any candidate exceeds `--max-lost`. `--format csv` gives the table, `--format markdown` gives a pasteable version of it; `--format html --output report.html` gives the table followed by a full side-by-side page per candidate; `--json` gives every result under `candidates`.
 
 ## A report you can open
 
@@ -139,7 +139,7 @@ One table, one row per candidate (recall before and after, worse, better, mixed,
 memora-checks before.jsonl after.jsonl --k 5 --format html --output report.html
 ```
 
-One file, no scripts, no network: counts, every question that changed with both top-k lists side by side (relevant sources highlighted, sources that left the top k struck through), and a table of every question with the rank of its first relevant source before and after. `--output` also works with `text` and `csv`.
+One file, no scripts, no network: counts, every question that changed with both top-k lists side by side (relevant sources highlighted, sources that left the top k struck through), and a table of every question with the rank of its first relevant source before and after. `--output` also works with `text`, `csv` and `markdown` (which prints a pasteable table to stdout by default).
 
 ## Inside pytest
 
