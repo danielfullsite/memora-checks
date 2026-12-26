@@ -344,3 +344,42 @@ test("Markdown and JSON flags conflict", () => {
   assert.match(result.stderr, /choose --json or --format markdown, not both/);
   assert.equal(result.stdout, "");
 });
+
+test("mismatched questions name missing counts, JSON examples, and --common like Python", () => {
+  const pythonCommand = process.platform === "win32" ? "python" : "python3";
+  const qFirst = 'only in "first"\nline 2';
+  const qSecond = "only in 'second'";
+  const a = file("mismatch-a.jsonl", [
+    { id: "shared", relevant: ["x"], retrieved: ["x"] },
+    { id: qFirst, relevant: ["x"], retrieved: ["x"] },
+    { id: "later first", relevant: ["x"], retrieved: ["x"] },
+  ]);
+  const b = file("mismatch-b.jsonl", [
+    { id: "shared", relevant: ["x"], retrieved: ["x"] },
+    { id: qSecond, relevant: ["x"], retrieved: ["x"] },
+  ]);
+  const subset = file("mismatch-subset.jsonl", [
+    { id: "shared", relevant: ["x"], retrieved: ["x"] },
+  ]);
+
+  const bothExpected =
+    "Cannot compare: the two runs do not hold the same questions: " +
+    `2 only in the first (such as ${JSON.stringify(qFirst)}), ` +
+    `1 only in the second (such as ${JSON.stringify(qSecond)}). ` +
+    "Use --common to compare the ones they share\n";
+  const oneSideExpected =
+    "Cannot compare: the two runs do not hold the same questions: " +
+    `2 only in the first (such as ${JSON.stringify(qFirst)}), ` +
+    "0 only in the second. " +
+    "Use --common to compare the ones they share\n";
+
+  for (const [args, expected] of [
+    [[a, b, "--k", "1"], bothExpected],
+    [[a, subset, "--k", "1"], oneSideExpected],
+  ]) {
+    const js = run(process.execPath, [cli, ...args]);
+    const py = run(pythonCommand, [python, ...args]);
+    assert.deepEqual([js.status, js.stdout, js.stderr.replaceAll("\r\n", "\n")], [2, "", expected]);
+    assert.deepEqual([py.status, py.stdout, py.stderr.replaceAll("\r\n", "\n")], [2, "", expected]);
+  }
+});

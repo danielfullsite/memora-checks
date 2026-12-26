@@ -158,6 +158,35 @@ class RankedCommand(unittest.TestCase):
             self.assertIn('"Second?"', err)
             self.assertIn('"Third?"', err)
 
+    def test_mismatched_questions_report_missing_counts_examples_and_common_hint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b, subset = (Path(tmp) / name for name in ("a.jsonl", "b.jsonl", "subset.jsonl"))
+            q_first = 'only in "first"\nline 2'
+            q_second = "only in 'second'"
+            record(a, {"shared": ["x"], q_first: ["x"], "later first": ["x"]}, lambda q: ["x"])
+            record(b, {"shared": ["x"], q_second: ["x"]}, lambda q: ["x"])
+            record(subset, {"shared": ["x"]}, lambda q: ["x"])
+
+            code, out, err = self.run_cli(a, b, "--k", "1")
+            self.assertEqual((code, out), (2, ""))
+            self.assertEqual(
+                err.strip(),
+                "Cannot compare: the two runs do not hold the same questions: "
+                f"2 only in the first (such as {json.dumps(q_first)}), "
+                f"1 only in the second (such as {json.dumps(q_second)}). "
+                "Use --common to compare the ones they share",
+            )
+
+            code, out, err = self.run_cli(a, subset, "--k", "1")
+            self.assertEqual((code, out), (2, ""))
+            self.assertEqual(
+                err.strip(),
+                "Cannot compare: the two runs do not hold the same questions: "
+                f"2 only in the first (such as {json.dumps(q_first)}), "
+                "0 only in the second. "
+                "Use --common to compare the ones they share",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
