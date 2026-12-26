@@ -4,6 +4,7 @@
 import importlib.util
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -123,8 +124,10 @@ class Start(unittest.TestCase):
         subprocess.run([sys.executable, "build.py"], cwd=self.root, check=True)
         self.assertIn("--build", self.init("--ask", "refund window", code=1))
         self.assertFalse((self.root / ".github").exists())
-        self.init("--build", "python build.py")
-        self.assertIn("run: |\n          python build.py", (self.root / ".github/workflows/retrieval-check.yml").read_text(encoding="utf8"))
+        command = [sys.executable, "build.py"]
+        build = subprocess.list2cmdline(command) if os.name == "nt" else shlex.join(command)
+        self.init("--build", build)
+        self.assertIn(f"run: |\n          {build}", (self.root / ".github/workflows/retrieval-check.yml").read_text(encoding="utf8"))
 
     def test_key_becomes_a_secret_and_never_its_value(self):
         code = "import os\nKEY = os.environ['SHOP_API_KEY']\nHOME = os.environ.get('SHOP_UNSET')\n" + SEARCH
