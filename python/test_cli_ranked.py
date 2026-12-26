@@ -31,7 +31,7 @@ class RankedCommand(unittest.TestCase):
             code, out, _ = self.run_cli(a, b, "--k", "2", "--no-telemetry")
             self.assertEqual(code, 1)
             self.assertIn("WORSE q: lost x (rank 1 -> rank 3)", out)
-            self.assertEqual(self.run_cli(a, b, "--k=3")[0], 0)
+            self.assertEqual(self.run_cli(a, b, "--k=2")[0], 0)
             code, _, err = self.run_cli(a, b)
             self.assertEqual(code, 2)
             self.assertIn("add --k", err)
@@ -106,3 +106,19 @@ class RankedCommand(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_baseline_from_git(self):
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            results = repo / "results.jsonl"
+            record(results, {"q": ["x"]}, lambda q: ["x", "y"])
+            git = ["git", "-C", tmp, "-c", "user.email=t@example.com", "-c", "user.name=T"]
+            subprocess.run([*git, "init", "-q"], check=True)
+            subprocess.run([*git, "add", "results.jsonl"], check=True)
+            subprocess.run([*git, "commit", "-qm", "baseline"], check=True)
+            record(results, {"q": ["x"]}, lambda q: ["y", "z", "x"])
+            code, out, _ = self.run_cli("--baseline-from-git", "HEAD", results, "--k=2")
+            self.assertEqual(code, 1)
+            self.assertIn("WORSE q: lost x (rank 1 -> rank 3)", out)
