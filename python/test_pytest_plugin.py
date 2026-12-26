@@ -68,9 +68,9 @@ def write(folder: Path) -> None:
         target.mkdir()
         for index, rows in enumerate(runs, 1):
             suffix = ".jsonl" if index == 1 else ".json"
-            (target / f"run-{index}{suffix}").write_text(
-                "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8"
-            )
+            content = ("".join(json.dumps(r) + "\n" for r in rows)
+                       if suffix == ".jsonl" else json.dumps(rows))
+            (target / f"run-{index}{suffix}").write_text(content, encoding="utf-8")
     (folder / "empty").mkdir()
     (folder / "test_retrieval.py").write_text(TESTS, encoding="utf-8")
 
