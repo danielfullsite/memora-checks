@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="424" viewBox="0 0 880 424" role="img" aria-labelledby="t d" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15">
+<title id="t">memora-checks comparing two saved runs</title>
+<desc id="d">Output for the LanceDB example: recall at five rises from 0.9267 to 0.94, 8 questions are worse and 12 better. The first three lost questions are listed and the exit code is 1.</desc>
+<rect x=".5" y=".5" width="879" height="423" rx="10" fill="#0d1117" stroke="#3d444d"/>
+<path d="M1 36V10.5A9.5 9.5 0 0 1 10.5 1H869.5A9.5 9.5 0 0 1 879 10.5V36Z" fill="#151b23"/><path d="M1 36H879" stroke="#3d444d"/>
+<circle cx="25" cy="18.0" r="5" fill="#3d444d"/>
+<circle cx="41" cy="18.0" r="5" fill="#3d444d"/>
+<circle cx="57" cy="18.0" r="5" fill="#3d444d"/>
+<text x="26.0" y="72.3" fill="#a88aff" textLength="9.0" lengthAdjust="spacingAndGlyphs">$</text>
+<text x="44.0" y="72.3" fill="#f0f6fc" font-weight="600" textLength="396.0" lengthAdjust="spacingAndGlyphs">memora-checks before.jsonl after.jsonl --k 5</text>
+<text x="26.0" y="109.5" fill="#f0f6fc" textLength="459.0" lengthAdjust="spacingAndGlyphs">recall@5: 0.9267 before, 0.94 after (300 questions)</text>
+<text x="26.0" y="133.5" fill="#f0f6fc" textLength="333.0" lengthAdjust="spacingAndGlyphs">8 worse, 12 better, 0 mixed, 13 lower</text>
+<text x="44.0" y="170.7" fill="#ff7b72" font-weight="600" textLength="45.0" lengthAdjust="spacingAndGlyphs">WORSE</text>
+<text x="98.0" y="170.7" fill="#f0f6fc" textLength="441.0" lengthAdjust="spacingAndGlyphs">How many US presidents are alumni of the school?:</text>
+<text x="98.0" y="194.7" fill="#9198a1" textLength="423.0" lengthAdjust="spacingAndGlyphs">lost Harvard_University#1350 (rank 2 -&gt; rank 8)</text>
+<text x="44.0" y="225.9" fill="#ff7b72" font-weight="600" textLength="45.0" lengthAdjust="spacingAndGlyphs">WORSE</text>
+<text x="98.0" y="225.9" fill="#f0f6fc" textLength="684.0" lengthAdjust="spacingAndGlyphs">Which Panthers RB scored 6 TDs in the 13 games leading up to Super Bowl 50?:</text>
+<text x="98.0" y="249.9" fill="#9198a1" textLength="369.0" lengthAdjust="spacingAndGlyphs">lost Super_Bowl_50#10 (rank 3 -&gt; rank 10)</text>
+<text x="44.0" y="281.1" fill="#ff7b72" font-weight="600" textLength="45.0" lengthAdjust="spacingAndGlyphs">WORSE</text>
+<text x="98.0" y="281.1" fill="#f0f6fc" textLength="639.0" lengthAdjust="spacingAndGlyphs">What has presented problems to the US economy more than other nations?:</text>
+<text x="98.0" y="305.1" fill="#9198a1" textLength="486.0" lengthAdjust="spacingAndGlyphs">lost Economic_inequality#1412 (rank 4 -&gt; not returned)</text>
+<text x="44.0" y="336.3" fill="#9198a1" textLength="306.0" lengthAdjust="spacingAndGlyphs">… 5 more lost, 12 gained, 13 lower</text>
+<text x="26.0" y="373.5" fill="#a88aff" textLength="9.0" lengthAdjust="spacingAndGlyphs">$</text>
+<text x="44.0" y="373.5" fill="#f0f6fc" font-weight="600" textLength="63.0" lengthAdjust="spacingAndGlyphs">echo $?</text>
+<text x="26.0" y="397.5" fill="#f0f6fc" textLength="9.0" lengthAdjust="spacingAndGlyphs">1</text>
+</svg>

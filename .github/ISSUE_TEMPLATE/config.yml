@@ -6,3 +6,6 @@ contact_links:
   - name: Documentation
     url: https://memora.services/developers
     about: SDK and CLI documentation.
+  - name: Try a retrieval check before opening an issue
+    url: https://github.com/danielfullsite/memora-checks/blob/main/docs/README.md#get-started
+    about: Compare one result in Claude or Dify, or map ranked files for a local check.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import test from "node:test";
-import { check, chromaToCases, qdrantToCases } from "memora-checks";
+import { check, chromaToCases, llamaindexToCases, qdrantToCases } from "memora-checks";
 
 test("Qdrant accepts point lists and response objects in query order", () => {
   const results = [
@@ -43,9 +43,36 @@ test("Chroma rejects missing or flat ID lists", () => {
   }
 });
 
+test("LlamaIndex reads the first node ID and uses null for empty results", () => {
+  const results = [
+    [{ node: { id_: "shipping", node_id: "legacy" }, score: 0.9 }, { node: { id_: "returns" } }],
+    [],
+    [{ node: { node_id: "returns" }, score: 0.8 }],
+  ];
+  assert.deepEqual(
+    llamaindexToCases(results, ["returns", null, "returns"], { questions: [" First ", "Second", "Third"] }),
+    [
+      { question: "First", expected: "returns", actual: "shipping" },
+      { question: "Second", expected: null, actual: null },
+      { question: "Third", expected: "returns", actual: "returns" },
+    ],
+  );
+});
+
+test("LlamaIndex rejects malformed result lists and missing node IDs", () => {
+  const options = { questions: ["First"] };
+  assert.throws(() => llamaindexToCases(null, ["a"], options), /list of LlamaIndex results/);
+  assert.throws(() => llamaindexToCases([{}], ["a"], options), /list of LlamaIndex hits/);
+  for (const hit of [null, {}, { node: {} }, { node: { node_id: null } }]) {
+    assert.throws(() => llamaindexToCases([[hit]], ["a"], options), /first LlamaIndex hit needs a node ID/);
+  }
+  assert.throws(() => llamaindexToCases([[{ node: { id_: "" } }]], ["a"], options), /nonempty text ID/);
+});
+
 for (const [name, toCases, input] of [
   ["Qdrant", qdrantToCases, [[{ id: "a" }], []]],
   ["Chroma", chromaToCases, { ids: [["a"], []] }],
+  ["LlamaIndex", llamaindexToCases, [[{ node: { id_: "a" } }], []]],
 ]) {
   test(`${name} requires one expected ID and question per query`, () => {
     assert.throws(() => toCases(input, ["a", null]), /Provide one question/);

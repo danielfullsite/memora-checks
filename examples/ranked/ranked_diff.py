@@ -54,7 +54,7 @@ def _at(value: object, path: str) -> object:
 
 def _document(path: str | Path, fields: Mapping[str, str]) -> tuple[list[tuple[int, object]], object]:
     """The questions of a file, numbered, and what the file says about the run itself."""
-    content = Path(path).read_text(encoding="utf8")
+    content = Path(path).read_text(encoding="utf-8-sig")
     try:
         whole = json.loads(content)
     except ValueError:
@@ -65,7 +65,7 @@ def _document(path: str | Path, fields: Mapping[str, str]) -> tuple[list[tuple[i
             raise ValueError(f"no list of questions in {fields['rows']}")
         return list(enumerate(rows, 1)), whole if isinstance(whole, dict) else {}
     rows = []
-    for number, line in enumerate(content.splitlines(), 1):
+    for number, line in enumerate(content.split("\n"), 1):
         if line.strip():
             try:
                 rows.append((number, json.loads(line)))
@@ -140,10 +140,21 @@ def _rank(ranked: list, source: str) -> int | None:
     return ranked.index(source) + 1 if source in ranked else None
 
 
+def _side_missing(only: list[str], label: str) -> str:
+    example = f" (such as {json.dumps(only[0], ensure_ascii=False)})" if only else ""
+    return f"{len(only)} only in the {label}{example}"
+
+
 def compare(before: dict, after: dict, k: int) -> dict:
     """Compare what each run found in its first k results, question by question."""
     if before.keys() != after.keys():
-        raise ValueError("the two runs do not hold the same questions")
+        only_first = [key for key in before if key not in after]
+        only_second = [key for key in after if key not in before]
+        raise ValueError(
+            "the two runs do not hold the same questions: "
+            f"{_side_missing(only_first, 'first')}, {_side_missing(only_second, 'second')}. "
+            "Use --common to compare the ones they share"
+        )
     scored, totals = 0, [0.0, 0.0]
     changed = {"worse": [], "better": [], "mixed": [], "lower": []}
     unlabeled, moves = 0, []
