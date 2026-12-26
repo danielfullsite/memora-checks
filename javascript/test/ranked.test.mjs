@@ -420,3 +420,21 @@ test("mismatched questions name missing counts, JSON examples, and --common like
     assert.deepEqual([py.status, py.stdout, py.stderr.replaceAll("\r\n", "\n")], [2, "", expected]);
   }
 });
+
+test("HTML candidate reports match Python and escape names", () => {
+  const base = file("base<name>.jsonl", [{ id: "q", relevant: ["a"], retrieved: ["a"] }]);
+  const a = file("html-a.jsonl", [{ id: "q", relevant: ["a"], retrieved: [] }]);
+  const b = file("html-b.jsonl", [{ id: "q", relevant: ["a"], retrieved: ["a"] }]);
+  for (const candidates of [[a], [a, b]]) {
+    const flags = [base, "--against", ...candidates, "--k", "1", "--labels", candidates.length === 1 ? "<first>" : "<first>,second", "--format", "html", "--report-only"];
+    const jsPath = join(dir, "node.html");
+    const pyPath = join(dir, "python.html");
+    const js = run(process.execPath, [cli, ...flags, "--output", jsPath]);
+    const py = run(process.platform === "win32" ? "python" : "python3", [python, ...flags, "--output", pyPath]);
+    assert.deepEqual([js.status, js.stderr, py.status, py.stderr], [0, "", 0, ""]);
+    const html = readFileSync(jsPath, "utf8").replaceAll("\r\n", "\n");
+    assert.equal(html, readFileSync(pyPath, "utf8").replaceAll("\r\n", "\n"));
+    assert.match(html, /&lt;first&gt;/);
+    assert.match(html, /base&lt;name&gt;/);
+  }
+});
