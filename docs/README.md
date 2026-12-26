@@ -80,6 +80,8 @@ The HTML report is a single file with question text and source IDs. Review it be
 | [Lab 05: memory regression](../lab/05-memory-regression/README.md) | 36 scenarios in English and Spanish. A license that ends at 11:00 or 11:01 changes the right answer. [Compare two agents](../lab/05-memory-regression/CHECK.md). |
 | [Lab 06: agent handoff](../lab/06-agent-handoff/README.md) | Seven reasons to involve a human went in, seven came out and one rule changed. The test asks a second agent to decide from a 160-character note. |
 
+**Correction, December 26, 2026:** in one of the five datasets, ArguAna, most queries retrieve their own text, which takes one of the three places. Without it, the reranker loses **182** of 1,500 hits and gains 386, and the embedding change loses **323** of 1,799 and gains 376. Thanks to John6666, who [found it](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Details](../research/rank-v4/README.md#correction-december-26-2026)
+
 To run the LanceDB comparison in a notebook, [open it in Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/compare.ipynb). It needs no key.
 
 ## Community
