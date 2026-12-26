@@ -8,6 +8,8 @@ import csv
 import io
 import json
 import os
+import subprocess
+import tempfile
 import sys
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
@@ -387,6 +389,17 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--format", choices=("text", "csv"), default="text", help="ranked report output format")
     args = parser.parse_args(argv)
+    if args.baseline_from_git:
+        if not args.before or args.after:
+            parser.error("--baseline-from-git takes exactly one file")
+        args.after = args.before
+        try:
+            args.before = _baseline_from_git(args.baseline_from_git, args.after)
+        except ValueError as error:
+            print(str(error), file=sys.stderr)
+            return 2
+    elif not args.before or not args.after:
+        parser.error("before and after are required unless --baseline-from-git is used")
     if args.json and args.format == "csv":
         parser.error("choose --json or --format csv, not both")
     if args.demo:
@@ -425,6 +438,36 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         report = json.dumps(result, ensure_ascii=False)
     print(report)
     return int(not args.report_only and len(result["worse"]) + len(result["mixed"]) > args.max_lost)
+
+
+def _baseline_from_git(ref: str, candidate: str) -> str:
+    """Write the candidate file as it was at a git ref to a temporary file."""
+    path = Path(candidate)
+    cwd = path.parent if str(path.parent) else Path(".")
+    listed = subprocess.run(
+        ["git", "ls-files", "--full-name", "--", path.name],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+    )
+    repo_path = listed.stdout.strip() or path.name
+    shown = subprocess.run(
+        ["git", "show", f"{ref}:{repo_path}"],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+    )
+    if shown.returncode:
+        raise ValueError(
+            shown.stderr.strip() or f"could not read {repo_path} at {ref}"
+        )
+    handle = tempfile.NamedTemporaryFile(
+        "w", suffix=path.suffix, delete=False, encoding="utf8"
+    )
+    with handle:
+        handle.write(shown.stdout)
+    return handle.name
+
 
 
 if __name__ == "__main__":
