@@ -54,7 +54,7 @@ def _at(value: object, path: str) -> object:
 
 def _document(path: str | Path, fields: Mapping[str, str]) -> tuple[list[tuple[int, object]], object]:
     """The questions of a file, numbered, and what the file says about the run itself."""
-    content = Path(path).read_text(encoding="utf8")
+    content = Path(path).read_text(encoding="utf-8-sig")
     try:
         whole = json.loads(content)
     except ValueError:
@@ -65,7 +65,7 @@ def _document(path: str | Path, fields: Mapping[str, str]) -> tuple[list[tuple[i
             raise ValueError(f"no list of questions in {fields['rows']}")
         return list(enumerate(rows, 1)), whole if isinstance(whole, dict) else {}
     rows = []
-    for number, line in enumerate(content.splitlines(), 1):
+    for number, line in enumerate(content.split("\n"), 1):
         if line.strip():
             try:
                 rows.append((number, json.loads(line)))
