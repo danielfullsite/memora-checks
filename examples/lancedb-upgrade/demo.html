@@ -125,7 +125,7 @@ function draw(){
  el('score').replaceChildren(before+' → '+after,make('span','',' / 300'))
  el('metric').textContent='Expected source in top '+topK
  el('story').replaceChildren(make('strong','lost',count.lost+' lost their source. '),make('strong','gained',count.gained+' gained one. '),make('span','',count.lower ? count.lower+' kept it at a lower rank.' : ''))
- el('cmd').textContent='uvx memora-checks@0.1.15 before.jsonl after.jsonl --k '+topK
+ el('cmd').textContent='uvx memora-checks@0.1.16 before.jsonl after.jsonl --k '+topK
  const summary=[
   '## Memora Checks · LanceDB example',
   '',

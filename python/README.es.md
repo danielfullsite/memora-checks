@@ -9,7 +9,7 @@ Python 3.10 o superior, sin dependencias en tiempo de ejecución, sin cuenta ni 
 ## Pruébalo en funcionamiento
 
 ```sh
-python -m pip install memora-checks==0.1.15
+python -m pip install memora-checks==0.1.16
 memora-checks --demo
 ```
 
@@ -24,11 +24,11 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 Ejecuta esto una vez, desde la carpeta donde se ejecuta tu aplicación y en el mismo entorno, para que pueda importar tu código:
 
 ```sh
-python -m pip install memora-checks==0.1.15
+python -m pip install memora-checks==0.1.16
 memora-checks init
 ```
 
-Con uv: `uv run --with memora-checks==0.1.15 memora-checks init`
+Con uv: `uv run --with memora-checks==0.1.16 memora-checks init`
 
 Lee tu código sin ejecutarlo, lista las funciones que parecen ser tu búsqueda y pregunta cuál responde a tus usuarios. Sin terminal se detiene ahí: nómbrala con `--search module:function`. Luego llama a esa función, hasta 70 veces para las 12 preguntas por defecto, y escribe cuatro archivos. Nunca reemplaza uno que ya exista:
 
@@ -62,6 +62,12 @@ Haz tu cambio, guarda `after.jsonl` de la misma manera y compara. Establece `--k
 
 ```sh
 memora-checks before.jsonl after.jsonl --k 5
+```
+
+¿Tu archivo de resultados ya está en git? Compáralo consigo mismo en otro commit, sin guardar un segundo archivo:
+
+```sh
+memora-checks --baseline-from-git HEAD~1 results.jsonl --k 5
 ```
 
 ¿Aún no tienes fuentes esperadas? Pasa una lista de preguntas en lugar del diccionario. Verás qué preguntas cambiaron sus resultados, sin un veredicto.
@@ -195,6 +201,6 @@ Esta distribución independiente está bajo licencia Apache-2.0; consulta LICENS
 
 ## Privacidad del CLI / CLI privacy
 
-Checks 0.1.15 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.16 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
 
-Checks 0.1.15 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.16 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.

@@ -166,7 +166,7 @@ Keep both files local. If a previously correct case fails, investigate the candi
 
 ### Make the check part of your next release
 
-**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.15):
+**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.16):
 
 ```yaml
 repos:
@@ -177,7 +177,11 @@ repos:
         args: ["baseline.json", "candidate.json", "--max-regressions", "0"]
 ```
 
-pre-commit clones this repository at `rev` and runs the CLI from that clone with your `python3`; nothing is installed. The hook definition first ships with the v0.1.16 tag; until that tag exists, and on Windows (the hook needs a POSIX shell), or to use the published package instead, take the local form:
+pre-commit clones this repository at `rev` and runs the CLI from that clone with your `python3` (3.10 or later); nothing is installed.
+
+If the file with your saved results is already committed, compare it with the last commit and keep no second file: `args: ["--baseline-from-git", "HEAD", "results.jsonl", "--k", "5"]`.
+
+On Windows (the hook needs a POSIX shell), or to use the published package instead, take the local form:
 
 ```yaml
 repos:
@@ -186,7 +190,7 @@ repos:
       - id: memora-checks
         name: memora-checks (paired retrieval regression check)
         language: python
-        additional_dependencies: ["memora-checks==0.1.15"]
+        additional_dependencies: ["memora-checks==0.1.16"]
         entry: memora-checks
         args: ["baseline.json", "candidate.json", "--max-regressions", "0"]
         pass_filenames: false

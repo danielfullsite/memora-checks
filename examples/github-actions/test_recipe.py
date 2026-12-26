@@ -56,7 +56,7 @@ class Recipe(unittest.TestCase):
         summary = root / "summary.md"
         env = {**os.environ, "RUNNER_TEMP": str(temp), "GITHUB_STEP_SUMMARY": str(summary)}
         env["PATH"] = f"{Path(sys.executable).parent}{os.pathsep}{env['PATH']}"
-        first, second = (s.replace("memora-checks==0.1.15", str(PACKAGE)) for s in steps())
+        first, second = (s.replace("memora-checks==0.1.16", str(PACKAGE)) for s in steps())
         bash = ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c"]
         subprocess.run([*bash, first], cwd=repo, env=env, check=True, capture_output=True)
         result = subprocess.run([*bash, second], cwd=repo, env=env, capture_output=True, text=True)

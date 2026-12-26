@@ -112,7 +112,7 @@ function post(url, event) {
     req.end(body);
   });
 }
-// Release lock. No environment variable enables transmission in 0.1.15.
+// Release lock. No environment variable enables transmission in 0.1.16.
 const RELEASE_ENABLED = false;
 export async function measure({
   source,

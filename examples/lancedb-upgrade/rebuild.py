@@ -94,7 +94,7 @@ Choose the cutoff your app uses to see which questions lost their source. A lost
 From [this directory](./), run the command below. Exit code 1 is expected when a question regresses. Change `--k` to check another cutoff.
 
 ```sh
-uvx memora-checks@0.1.15 before.jsonl after.jsonl --k 5
+uvx memora-checks@0.1.16 before.jsonl after.jsonl --k 5
 ```
 
 To verify the table, charts and [interactive demo](README.md#explore-the-300-questions) against the saved ranks, run `python3 rebuild.py --check`. Omit `--check` to regenerate them.
