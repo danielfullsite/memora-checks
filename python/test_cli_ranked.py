@@ -3,6 +3,7 @@ import contextlib
 import csv
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -157,6 +158,20 @@ class RankedCommand(unittest.TestCase):
             self.assertIn("index 1", err)
             self.assertIn('"Second?"', err)
             self.assertIn('"Third?"', err)
+
+    def test_baseline_from_git(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            results = repo / "results.jsonl"
+            record(results, {"q": ["x"]}, lambda q: ["x", "y"])
+            git = ["git", "-C", tmp, "-c", "user.email=t@example.com", "-c", "user.name=T"]
+            subprocess.run([*git, "init", "-q"], check=True)
+            subprocess.run([*git, "add", "results.jsonl"], check=True)
+            subprocess.run([*git, "commit", "-qm", "baseline"], check=True)
+            record(results, {"q": ["x"]}, lambda q: ["y", "z", "x"])
+            code, out, _ = self.run_cli("--baseline-from-git", "HEAD", results, "--k=2")
+            self.assertEqual(code, 1)
+            self.assertIn("WORSE q: lost x (rank 1 -> rank 3)", out)
 
     def test_reads_bom_unicode_line_separators_and_crlf(self):
         with tempfile.TemporaryDirectory() as tmp:

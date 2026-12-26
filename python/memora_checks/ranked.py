@@ -4,11 +4,14 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import csv
 import io
 import json
 import os
+import subprocess
 import sys
+import tempfile
 from html import escape
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
@@ -624,6 +627,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     parser.add_argument("before", nargs="?", help="a file, or a folder with several runs of the same version")
     parser.add_argument("after", nargs="?")
+    parser.add_argument("--baseline-from-git", metavar="REF", help="compare the one positional file against itself as it was at this git ref")
     parser.add_argument("--k", type=int, help="how many results reach your model")
     parser.add_argument("--fields", help="names in your own file: rows=results,id=query_id,relevant=gold,retrieved=ids")
     parser.add_argument("--same", help="refuse to compare if these differ between runs: index,model")
@@ -638,6 +642,15 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser.add_argument("--against", nargs="+", metavar="FILE", help="compare the first file with each of these, side by side")
     parser.add_argument("--labels", help="names for the --against files, comma separated (default: file names)")
     args = parser.parse_args(argv)
+    if args.baseline_from_git:
+        if not args.before or args.after or args.against:
+            parser.error("--baseline-from-git takes exactly one file and no --against")
+        args.after = args.before
+        try:
+            args.before = _baseline_from_git(args.baseline_from_git, args.after)
+        except (ValueError, OSError) as error:
+            print(f"Cannot compare: {error}", file=sys.stderr)
+            return 2
     if args.against and args.after:
         parser.error("with --against, name one baseline and put every candidate after --against")
     if args.json and args.format != "text":
@@ -685,6 +698,21 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         report = _render(args.format, result, *runs, report)
     _emit(report, args.output)
     return int(not args.report_only and len(result["worse"]) + len(result["mixed"]) > args.max_lost)
+
+
+def _baseline_from_git(ref: str, candidate: str) -> str:
+    """Copy the candidate file as it was at a git ref into a temporary folder that is removed at exit."""
+    path = Path(candidate)
+    listed = subprocess.run(["git", "ls-files", "--full-name", "--", path.name], cwd=path.parent, capture_output=True)
+    repo_path = listed.stdout.decode("utf8", "replace").strip() or path.name
+    shown = subprocess.run(["git", "show", f"{ref}:{repo_path}"], cwd=path.parent, capture_output=True)
+    if shown.returncode:
+        raise ValueError(shown.stderr.decode("utf8", "replace").strip() or f"could not read {repo_path} at {ref}")
+    folder = tempfile.TemporaryDirectory(prefix="memora-checks-")
+    atexit.register(folder.cleanup)
+    baseline = Path(folder.name, path.name)
+    baseline.write_bytes(shown.stdout)
+    return str(baseline)
 
 
 if __name__ == "__main__":
