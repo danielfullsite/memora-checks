@@ -158,6 +158,32 @@ class RankedCommand(unittest.TestCase):
             self.assertIn('"Second?"', err)
             self.assertIn('"Third?"', err)
 
+    def test_reads_bom_unicode_line_separators_and_crlf(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "base.jsonl"
+            bom = Path(tmp) / "bom.jsonl"
+            sep = Path(tmp) / "sep.jsonl"
+            crlf = Path(tmp) / "crlf.jsonl"
+
+            row = {"id": "What changed?", "relevant": ["notes"], "retrieved": ["notes"]}
+            base.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            bom.write_bytes(b"\xef\xbb\xbf" + base.read_bytes())
+
+            code_base, out_base, _ = self.run_cli(base, base, "--k", "5", "--no-telemetry")
+            code_bom, out_bom, _ = self.run_cli(bom, base, "--k", "5", "--no-telemetry")
+            self.assertEqual((code_base, code_bom), (0, 0))
+            self.assertEqual(out_bom, out_base)
+
+            record(sep, {"What changed\u2028in v2?": ["notes"]}, lambda q: ["notes"])
+            code_sep, out_sep, err_sep = self.run_cli(sep, sep, "--k", "5", "--no-telemetry")
+            self.assertEqual(code_sep, 0, err_sep)
+            self.assertIn("(1 questions)", out_sep)
+
+            crlf.write_bytes((json.dumps(row) + "\r\n\r\n").encode("utf-8"))
+            code_crlf, out_crlf, err_crlf = self.run_cli(crlf, base, "--k", "5", "--no-telemetry")
+            self.assertEqual(code_crlf, 0, err_crlf)
+            self.assertEqual(out_crlf, out_base)
+
 
 if __name__ == "__main__":
     unittest.main()
