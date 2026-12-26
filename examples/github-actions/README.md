@@ -29,7 +29,7 @@ Keep the workflow and Python file together when upgrading. The workflow calls th
 Run the script without `--aliases` in a trusted local checkout. Use the same questions and script on both versions. Save the files outside the checkout.
 
 ```sh
-python -m pip install memora-checks==0.1.14
+python -m pip install memora-checks==0.1.15
 # On the target version
 python retrieval_check.py ../before.jsonl
 # On the proposed version
