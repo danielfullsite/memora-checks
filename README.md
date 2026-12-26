@@ -30,6 +30,10 @@ uvx memora-checks --demo    # Python 3.10+
 npx memora-checks --demo    # Node.js 20+
 ```
 
+<p align="center">
+  <img src="docs/img/demo.gif" width="480" alt="Made-up example. The average stays at 0.5, but the source for the question refund window falls from first to third, outside the two results the AI reads. The demo command names that question.">
+</p>
+
 ```text
 recall@2: 0.5 before, 0.5 after (2 questions)
 1 worse, 1 better, 0 mixed, 0 lower
