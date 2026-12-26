@@ -1,6 +1,6 @@
-# Memora Checks：找出上一次 RAG 改动弄坏了哪些问题
+# Memora Checks：RAG 与文档检索的回归测试
 
-[English](README.md) · [Português](README.pt-BR.md) · [日本語](README.ja.md) · [Español (skills)](skills/README.es.md)
+[English](README.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [日本語](README.ja.md)
 
 你换了 embedding 模型、改了切块方式，或者更新了一篇文档。平均分看起来没变，但有些昨天还能答对的问题，现在检索不到它该引用的来源了。Memora Checks 逐个问题对比两次运行，直接点名哪些问题变差了。
 
@@ -12,7 +12,7 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 
 本地运行，开源（Apache-2.0），不需要账号，不需要模型 API key，零依赖。
 
-## 30 秒试一下
+## 快速开始
 
 ```sh
 pip install memora-checks && memora-checks --demo      # Python 3.10+
@@ -23,13 +23,13 @@ npx memora-checks --demo                                # 或 Node.js 20+
 
 两条命令都会用两个虚构的问题打印出上面那三行。然后把它指向你自己的导出文件：见下面的「第一次检查自己的项目」。
 
-如果它点名了一个你本来会带着 bug 上线的问题，给这个仓库一颗星，就是下一个人找到它的方式。
-
-## 那个数字：一个交叉编码器让 Recall@10 一模一样，却移动了 1,313 个首命中
+## 实测结果：Recall@10 不变，1,313 个首命中位置改变
 
 ![同样的 3,672 条 BEIR 查询，四种检索改动：有多少首命中下移、有多少掉出前三](research/rank-v4/chart.svg)
 
-在来自五个 BEIR 语料（SciFact、NFCorpus、ArguAna、SCIDOCS、FiQA）的 3,672 条查询上，用交叉编码器（ms-marco-MiniLM-L6-v2）对同一份 BM25 前十结果重排序，Recall@10 按构造必然不变。但逐个问题看完全是另一回事：第一个被判相关的命中在 **495** 条查询里下移（818 条上移），**214 条查询在前三名里失去了最后一个相关命中**（405 条获得一个）。一个只把前三篇文档交给模型的流水线，会在这 214 条上丢掉证据，而 Recall@10 却说「没变化」。双编码器重排序的结果相同（485 条下移，220 条掉出前三）；图中的 dense 和 hybrid 两组会改变 recall，放在一起作对比。
+在来自五个 BEIR 语料（SciFact、NFCorpus、ArguAna、SCIDOCS、FiQA）的 3,672 条查询上，用交叉编码器（ms-marco-MiniLM-L6-v2）对同一份 BM25 前十结果重排序，Recall@10 按构造必然不变。逐个问题看则不同：第一个被判相关的命中在 **495** 条查询里下移（818 条上移），**214 条查询在前三名里失去了最后一个相关命中**（405 条获得一个）。一个只把前三篇文档交给模型的流水线，会在这 214 条上丢掉证据，而 Recall@10 却说「没变化」。双编码器重排序的结果相同（485 条下移，220 条掉出前三）；图中的 dense 和 hybrid 两组会改变 recall，放在一起作对比。
+
+**更正，2026 年 12 月 26 日**：在五个语料之一的 ArguAna 中，大多数查询会检索到自己的文本，占去前三名中的一个位置。去掉它之后，重排序在 1,500 个命中里丢失 **182** 个，新增 386 个；更换嵌入模型在 1,799 个命中里丢失 **323** 个，新增 376 个。感谢 John6666 [发现了这个问题](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4)。[详情（英文）](research/rank-v4/README.md#correction-december-26-2026)
 
 用冻结的排序结果离线复现，只需标准库：
 
@@ -39,9 +39,9 @@ cd research/rank-v4 && python score.py        # 打印 24 行结果；与 result
 
 [方法、协议与从 BEIR 原始数据完整重跑](research/rank-v4/README.md) · [此前 623 条查询的运行](research/rank-v3/README.md) · [在浏览器里查看排序](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore)
 
-需要说清楚的限制：这是双编码器重打分，不是 cross-encoder 或 LLM；BEIR 的相关性标注不完整；「前三」这个截断只是示意；没有评测生成答案的质量。结论很窄：平均值无法告诉你弄坏了哪些问题，而配对检查可以。
+限制：只测了一个 MiniLM 交叉编码器和一个双编码器，没有测 LLM 重排序器；BEIR 的相关性标注不完整；「前三」这个截断只是示意；没有评测生成答案的质量。结论很窄：平均值无法告诉你弄坏了哪些问题，而配对检查可以。
 
-## 几分钟内复现一次回归（免费、本地）
+## 在本地复现一次回归
 
 在新的项目或虚拟环境里安装：
 

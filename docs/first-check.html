@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memora Checks · One question, two runs</title>
+<style>
+*{box-sizing:border-box}body{margin:5vh auto;padding:18px;max-width:760px;background:#f7f6ff;color:#201937;font:17px/1.5 system-ui}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.06;margin:16px 0}
+section{background:white;border:1px solid #ddd7f6;border-radius:18px;padding:20px;margin:18px 0}
+label{display:block;font-weight:600}input,textarea{width:100%;padding:10px;border:1px solid #afa6cc;border-radius:8px;font:16px monospace;margin:5px 0 12px}
+textarea{height:108px}button{background:#5931bb;color:white;border:none;border-radius:9px;padding:10px 14px;font:bold 14px system-ui;cursor:pointer}
+a,b{color:#5330b1}h2{margin:0;font-size:22px}small{display:block;margin:12px 0}
+</style>
+<b>MEMORA CHECKS &nbsp; / &nbsp; TOP 1</b>
+<h1>Did the right source survive?</h1>
+Pick one question your app must get right. Assign each document revision a short anonymous ID offline. Use the same ID wherever the same revision appears.
+<section>
+<h2>01 &nbsp; Compare two runs</h2>
+<p>Enter only IDs, never customer text, real document names or secrets. Use letters, numbers, underscores or hyphens. All formatting happens here. Nothing is sent automatically.</p>
+<label>Approved source<input id="expected" value="D2" maxlength="64"></label>
+<label>First result before the change<input id="before" value="D2" maxlength="64"></label>
+<label>First result after the change<input id="after" value="D1" maxlength="64"></label>
+<button id="fix">Try a corrected result</button>
+<p id="status" role="status"></p>
+</section>
+<section>
+<h2>02 &nbsp; Choose one tool</h2>
+<p>With <a href="https://claude.ai/directory/memora">Memora in Claude</a>, paste this request into a new chat.</p>
+<label>Claude request<textarea readonly id="promptText"></textarea></label>
+<p>Or open <a href="https://marketplace.dify.ai/plugin/danielfullsite/memora_checks">Memora Checks in Dify</a>. Select Compare Retrieval Revisions and set Top K to <b>1</b>.</p>
+<label>Baseline JSON<textarea readonly id="baseline"></textarea></label>
+<label>Candidate JSON<textarea readonly id="candidate"></textarea></label>
+<small>Each box selects its contents on click. Copy only the fields for the service you choose. Its own terms and usage limits apply.</small>
+</section>
+<section>
+<h2>03 &nbsp; Check the next update</h2>
+<p>Keep your approved ID and baseline in your own notes. Repeat with a fresh candidate after the next index change. This checks one first result only. It cannot establish answer quality or approve a release.</p>
+<p>Starting from a correct baseline? <a href="https://nbviewer.org/github/danielfullsite/memora-action/blob/main/examples/first-check.ipynb">Preview the notebook</a> or <a href="https://colab.research.google.com/github/danielfullsite/memora-action/blob/main/examples/first-check.ipynb">open it in Colab</a> to make two files for a local regression test. Copy only synthetic IDs. Colab can save your inputs.</p>
+<a href="https://memora.services/try?lang=en#own">Try an anonymized answer in Memora</a> · <a href="https://github.com/danielfullsite/memora-checks">Star Memora Checks if this helped</a>
+</section>
+<script>
+const el=id=>document.getElementById(id);
+function update(){
+ const [expected,baseline,candidate]=['expected','before','after'].map(id=>el(id).value);
+ const valid=[expected,baseline,candidate].every(s=>/^[A-Za-z0-9_-]{1,64}$/.test(s));
+ const capture=source=>JSON.stringify([{id:'C1',relevant:[expected],forbidden:[],retrieved:[source],abstain:false}]);
+ el('promptText').value=valid?'Call memora_check with exactly this JSON and explain the result. If unavailable, stop. '+JSON.stringify({cases:[{id:'C1',expected,baseline,candidate,critical:true}]}):'';
+ el('baseline').value=valid?capture(baseline):'';
+ el('candidate').value=valid?capture(candidate):'';
+ el('status').textContent=!valid?'Use three valid anonymous IDs.':candidate===expected?'Candidate matches the approved source.':baseline===expected?'Regression: the approved source lost first place.':'Both runs missed the approved source.';
+}
+document.querySelectorAll('input').forEach(input=>input.oninput=update);
+document.querySelectorAll('textarea').forEach(box=>box.onclick=()=>box.select());
+el('fix').onclick=()=>{el('after').value=el('expected').value;update()};
+update();
+</script>
+</html>

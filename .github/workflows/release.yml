@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Publish only the selected registry after a reviewed tag (npm and PyPI v0.1.13, LangChain langchain-v0.1.0)
+        description: Publish only the selected registry after a reviewed tag (npm and PyPI v0.1.14, LangChain langchain-v0.1.0)
         type: choice
         default: verify
         options: [verify, npm, pypi, pypi-langchain]
@@ -54,7 +54,7 @@ jobs:
           python -m pip install --no-index --no-deps dist/pypi-langchain/*.whl
           python -m unittest discover -s integrations/langchain/tests
   npm:
-    if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.13'
+    if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.14'
     needs: verify
     environment: npm
     runs-on: ubuntu-latest
@@ -72,7 +72,7 @@ jobs:
           path: dist
       - run: npm publish --provenance --access public --ignore-scripts dist/npm/*.tgz
   pypi:
-    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.13'
+    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.14'
     needs: verify
     environment: pypi
     runs-on: ubuntu-latest

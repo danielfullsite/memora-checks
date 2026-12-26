@@ -6,6 +6,8 @@
 
 **How often it happens.** On 3,672 BEIR queries across five corpora, reranking the same BM25 top ten with a cross-encoder (ms-marco-MiniLM-L6-v2) moved the first judged hit down on 495 questions and up on 818; 214 questions lost their last judged hit from the top three and 405 gained one. A bi-encoder reranker did the same: 485 down, 220 out of the top three. Protocol and frozen rankings: [`research/rank-v4`](../../research/rank-v4/README.md).
 
+**Correction, December 26, 2026:** in one of the five datasets, ArguAna, most queries retrieve their own text, which takes one of the three places. Without it, the reranker loses **182** of 1,500 hits and gains 386, and the embedding change loses **323** of 1,799 and gains 376. Thanks to John6666, who [found it](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Details](../../research/rank-v4/README.md#correction-december-26-2026)
+
 **Procedure.**
 
 1. Label your questions with the stable ID of the document that should come first.

@@ -9,7 +9,7 @@ Python 3.10 or newer, no runtime dependencies, no account, no model key. Your da
 ## See it work
 
 ```sh
-python -m pip install memora-checks==0.1.13
+python -m pip install memora-checks==0.1.14
 memora-checks --demo
 ```
 
@@ -24,11 +24,11 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 Run this once, from the folder where your app runs and in the same environment, so it can import your code:
 
 ```sh
-python -m pip install memora-checks==0.1.13
+python -m pip install memora-checks==0.1.14
 memora-checks init
 ```
 
-With uv: `uv run --with memora-checks==0.1.13 memora-checks init`
+With uv: `uv run --with memora-checks==0.1.14 memora-checks init`
 
 It reads your code without running it, lists the functions that look like your search and asks which one answers your users. Without a terminal it stops there: name it with `--search module:function`. Then it calls that function, up to 70 times for the default 12 questions, and writes four files. It never replaces one that exists:
 
@@ -147,7 +147,10 @@ Installing `memora-checks` registers a pytest plugin. Two fixtures; the failure 
 
 ```python
 def test_reindex_kept_every_source(retrieval_check):
-    retrieval_check("before.jsonl", "after.jsonl", k=5)          # files in the ranked format
+    retrieval_check("before.jsonl", "after.jsonl", k=5)          # individual ranked-result files
+
+def test_repeated_runs(retrieval_check):
+    retrieval_check("runs/before", "runs/after", k=5)            # folders of JSON/JSONL runs
 
 def test_new_embedding_model(retrieval_compare):
     retrieval_compare(old_search, new_search, questions, k=5)    # two callables, asked here
@@ -293,7 +296,9 @@ order mismatch can be detected rather than silently comparing the wrong rows.
 Pass one list of `NodeWithScore` objects returned by `retriever.retrieve(question)`
 per query. The adapter reads only the first hit's `node.node_id` and records an
 empty list as `None`. Use stable node IDs and the original questions or stable
-labels for both runs. The adapter is duck-typed and adds no dependency on LlamaIndex.
+labels for both runs. For document-level IDs, pass `source_key="file_name"` to
+prefer the first node's metadata value, falling back to `node_id` if that key is
+missing or null. The adapter is duck-typed and adds no dependency on LlamaIndex.
 
 ```python
 import json
@@ -359,6 +364,6 @@ This standalone distribution is licensed under Apache-2.0; see LICENSE and NOTIC
 
 ## CLI privacy / Privacidad del CLI
 
-Checks 0.1.13 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.14 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
 
-Checks 0.1.13 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.14 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.

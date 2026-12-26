@@ -1,0 +1,110 @@
+scifact
+  encode 0/300
+  trunc256: 5183 pieces for 5183 documents
+  encode 0/5183
+  trunc256 done 265s
+  chunk64: 29726 pieces for 5183 documents
+  encode 0/29726
+  encode 16384/29726
+  chunk64 done 449s
+  chunk128: 16193 pieces for 5183 documents
+  encode 0/16193
+  chunk128 done 652s
+  chunk256: 9356 pieces for 5183 documents
+  encode 0/9356
+  chunk256 done 922s
+nfcorpus
+  encode 0/323
+  trunc256: 3633 pieces for 3633 documents
+  encode 0/3633
+  trunc256 done 109s
+  chunk64: 21984 pieces for 3633 documents
+  encode 0/21984
+  encode 16384/21984
+  chunk64 done 246s
+  chunk128: 11901 pieces for 3633 documents
+  encode 0/11901
+  chunk128 done 402s
+  chunk256: 6843 pieces for 3633 documents
+  encode 0/6843
+  chunk256 done 615s
+arguana
+  encode 0/1401
+  trunc256: 8674 pieces for 8674 documents
+  encode 0/8674
+  trunc256 done 319s
+  chunk64: 32281 pieces for 8674 documents
+  encode 0/32281
+  encode 16384/32281
+  chunk64 done 550s
+  chunk128: 18235 pieces for 8674 documents
+  encode 0/18235
+  encode 16384/18235
+  chunk128 done 819s
+  chunk256: 11077 pieces for 8674 documents
+  encode 0/11077
+  chunk256 done 1213s
+scidocs
+  encode 0/1000
+  trunc256: 25657 pieces for 25657 documents
+  encode 0/25657
+  encode 16384/25657
+  trunc256 done 847s
+  chunk64: 106756 pieces for 25657 documents
+  encode 0/106756
+  encode 16384/106756
+  encode 32768/106756
+  encode 49152/106756
+  encode 65536/106756
+  encode 81920/106756
+  encode 98304/106756
+  chunk64 done 1577s
+  chunk128: 59953 pieces for 25657 documents
+  encode 0/59953
+  encode 16384/59953
+  encode 32768/59953
+  encode 49152/59953
+  chunk128 done 2490s
+  chunk256: 34758 pieces for 25657 documents
+  encode 0/34758
+  encode 16384/34758
+  encode 32768/34758
+  chunk256 done 3758s
+fiqa
+  encode 0/648
+  trunc256: 57638 pieces for 57638 documents
+  encode 0/57638
+  encode 16384/57638
+  encode 32768/57638
+  encode 49152/57638
+  trunc256 done 2293s
+  chunk64: 185801 pieces for 57638 documents
+  encode 0/185801
+  encode 16384/185801
+  encode 32768/185801
+  encode 49152/185801
+  encode 65536/185801
+  encode 81920/185801
+  encode 98304/185801
+  encode 114688/185801
+  encode 131072/185801
+  encode 147456/185801
+  encode 163840/185801
+  encode 180224/185801
+  chunk64 done 3754s
+  chunk128: 106260 pieces for 57638 documents
+  encode 0/106260
+  encode 16384/106260
+  encode 32768/106260
+  encode 49152/106260
+  encode 65536/106260
+  encode 81920/106260
+  encode 98304/106260
+  chunk128 done 5875s
+  chunk256: 72280 pieces for 57638 documents
+  encode 0/72280
+  encode 16384/72280
+  encode 32768/72280
+  encode 49152/72280
+  encode 65536/72280
+  chunk256 done 9110s

@@ -80,3 +80,25 @@ export function llamaindexToCases(results, expected, { questions } = {}) {
     return id;
   });
 }
+
+/** Export the first hit from each pgvector query's row list. */
+export function pgvectorToCases(rows, expected, { questions } = {}) {
+  if (!Array.isArray(rows))
+    throw new TypeError("Expected a list of pgvector results, one per query.");
+  return toCases(rows, expected, questions, (result) => {
+    if (!Array.isArray(result))
+      throw new TypeError("Expected a list of pgvector rows for each query.");
+    if (!result.length) return null;
+    const first = result[0];
+    let id;
+    if (Array.isArray(first) && first.length) {
+      id = first[0];
+    } else if (first && typeof first === "object" && !Array.isArray(first)) {
+      id = Object.hasOwn(first, "id") ? first.id : undefined;
+    } else {
+      throw new TypeError("Expected a tuple or a mapping for the first pgvector row.");
+    }
+    if (id == null) throw new TypeError("The first pgvector row needs an ID.");
+    return id;
+  });
+}
