@@ -4,6 +4,11 @@
 
 ## Get started
 
+**Using Claude or Dify?** [Download the one-question worksheet](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/docs/first-check.html) and open it in a browser. Assign anonymous IDs to the approved source and the top result before and after a change. Copy either the Claude request or the two Dify inputs. The worksheet works offline. Only send synthetic or authorized anonymous IDs to the service you choose.
+
+With the defaults, expect HOLD in Claude or BLOCK in Dify. Select **Try a corrected result** and repeat for PASS. For a ranked Dify workflow, follow the [capture guide](../examples/dify-capture/README.md).
+
+
 | Task | Page |
 | --- | --- |
 | Install, record two runs and compare them | [Usage](../README.md#usage) |
