@@ -291,6 +291,27 @@ Repeat with the new results and save as `candidate.json`, then run
 same order. Each adapter requires `questions` as a keyword argument so a query
 order mismatch can be detected rather than silently comparing the wrong rows.
 
+### Export first results from Elasticsearch or OpenSearch
+
+Pass one `client.search(...)` response per query, as the client returned it. The adapter
+uses the first hit's `_id` and records an empty `hits` list as `None`. It does not import
+either client.
+
+```python
+import json
+from pathlib import Path
+from memora_checks.adapters.elasticsearch import to_cases
+
+questions = ["How do I return it?", "Is it free?"]
+expected = ["returns", None]
+responses = [
+    {"hits": {"hits": [{"_id": "returns", "_score": 1.2}, {"_id": "shipping", "_score": 0.8}]}},
+    {"hits": {"hits": []}},
+]  # Synthetic search responses, one per query
+cases = to_cases(responses, expected, questions=questions)
+Path("baseline.json").write_text(json.dumps(cases), encoding="utf-8")
+```
+
 ### Export first results from LlamaIndex
 
 Pass one list of `NodeWithScore` objects returned by `retriever.retrieve(question)`
