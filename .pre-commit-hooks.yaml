@@ -1,0 +1,7 @@
+- id: memora-checks
+  name: memora-checks (paired retrieval regression check)
+  description: Fail the commit when a recorded retrieval case loses its expected source.
+  entry: scripts/pre-commit-memora-checks
+  language: script
+  pass_filenames: false
+  always_run: true

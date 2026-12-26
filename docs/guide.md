@@ -170,6 +170,17 @@ Keep both files local. If a previously correct case fails, investigate the candi
 
 ```yaml
 repos:
+  - repo: https://github.com/danielfullsite/memora-checks
+    rev: v0.1.16
+    hooks:
+      - id: memora-checks
+        args: ["baseline.json", "candidate.json", "--max-regressions", "0"]
+```
+
+pre-commit clones this repository at `rev` and runs the CLI from that clone with your `python3`; nothing is installed. The hook definition first ships with the v0.1.16 tag; until that tag exists, and on Windows (the hook needs a POSIX shell), or to use the published package instead, take the local form:
+
+```yaml
+repos:
   - repo: local
     hooks:
       - id: memora-checks
