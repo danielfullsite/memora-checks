@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>What the average hides · Memora Checks</title>
+<meta name="description" content="Pick a change to a search system and see which of 3,672 questions lost or gained their source.">
+<meta property="og:title" content="What the average hides">
+<meta property="og:description" content="Pick a change to a search system and see which of 3,672 questions lost or gained their source.">
+<style>
+:root{color-scheme:light;--bg:#f7f7fc;--panel:#fff;--ink:#191829;--mute:#57566f;--line:#dfdfec;--a:#5832c6;--weak:#f0ecff;--rim:#c8b8fc;--on:#fff;--lost:#d1343f;--gain:#2f74d0;--kept:#b4b3c6;--none:#e4e4ee}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#11111a;--panel:#1b1b27;--ink:#f6f5ff;--mute:#c3bfd6;--line:#3a3a4d;--a:#c5adff;--weak:#332a50;--rim:#74619e;--on:#191829;--lost:#eb6263;--gain:#338ced;--kept:#646379;--none:#2e2e3e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11111a;--panel:#1b1b27;--ink:#f6f5ff;--mute:#c3bfd6;--line:#3a3a4d;--a:#c5adff;--weak:#332a50;--rim:#74619e;--on:#191829;--lost:#eb6263;--gain:#338ced;--kept:#646379;--none:#2e2e3e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--a)}
+header,main,footer{max-width:1040px;margin:auto;padding:0 20px}
+header{display:flex;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px}
+.brand span{white-space:nowrap}.brand{display:flex;align-items:center;gap:9px;font-weight:700;margin-right:auto}
+.brand svg{width:28px;height:28px}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--a)}
+:focus-visible{outline:3px solid var(--rim);outline-offset:2px}
+#lang{border:0;background:none;color:var(--a);padding:8px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:22px 0 10px;text-wrap:balance}
+.lead{font-size:18px;color:var(--mute);margin:0 0 22px;max-width:62ch}
+.controls{display:flex;flex-wrap:wrap;gap:14px 24px;margin-bottom:18px}
+.field{display:block}
+.label{display:block;font-size:14px;color:var(--mute);margin-bottom:5px}
+#change{width:100%;max-width:100%;font-weight:600}
+.grow{flex:1 1 320px}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1px;min-width:52px}
+.seg button:first-child{border-radius:9px 0 0 9px;margin-left:0}.seg button:last-child{border-radius:0 9px 9px 0}
+.seg [aria-pressed=true]{background:var(--a);border-color:var(--a);color:var(--on);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+h2{font-size:clamp(23px,3.6vw,31px);line-height:1.2;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+h3{font-size:18px;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.small{font-size:14px;color:var(--mute)}
+.set{margin-top:14px}
+.set .row{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px;margin-bottom:5px}
+.set .row b{margin-right:auto}
+.set svg{display:block;width:100%;cursor:pointer}
+.i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+.lost{background:var(--lost)}.gained{background:var(--gain)}.kept{background:var(--kept)}.none{background:var(--none);border:1px solid var(--kept)}
+.p-lost{fill:var(--lost)}.p-gained{fill:var(--gain)}.p-kept{fill:var(--kept)}.p-none{fill:var(--none)}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:6px 9px;border-radius:7px;max-width:260px;overflow-wrap:anywhere;z-index:2}
+#filters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+#filters button{text-align:left;padding:10px 14px;line-height:1.3}
+#filters strong{display:block;font-size:24px}
+#filters [aria-pressed=true]{border-color:var(--a);background:var(--weak)}
+.item{display:flex;width:100%;align-items:center;gap:12px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;padding:9px 4px}
+.item:hover{background:var(--weak)}
+.id{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.id small{display:block;font:13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--mute)}
+.move{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.main{background:var(--a);border-color:var(--a);color:var(--on);font-weight:700}
+#case{border-color:var(--rim)}
+#case svg{display:block;width:100%;margin:10px 0 4px}
+.slot{fill:var(--none)}.link{fill:none;stroke-width:2}.t{fill:var(--mute);font-size:12px}.hit{stroke:var(--panel);stroke-width:2}
+.cut{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 4}
+.full{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;border:0}
+td:nth-child(n+2),th:nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td a{color:var(--ink)}tr.on td{background:var(--weak);font-weight:600}
+footer{padding-top:6px;padding-bottom:50px}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+[hidden]{display:none!important}
+@media(max-width:640px){header,main,footer{padding-left:16px;padding-right:16px}.panel{padding:16px}#filters{grid-template-columns:1fr 1fr}h1{margin-top:12px}.lead{font-size:17px}.seg button{flex:1}.controls .field{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header><div class="brand">%LOGO%<span>Memora Checks</span></div>
+<button id="lang" type="button"></button>
+<a href="https://github.com/danielfullsite/memora-checks">GitHub</a></header>
+<main>
+<h1 data-t="title"></h1>
+<p class="lead" data-t="lead"></p>
+<div class="controls">
+<label class="field grow"><span class="label" data-t="change"></span><select id="change"></select></label>
+<div class="field"><span class="label" id="klabel" data-t="depth"></span><div class="seg" id="depth" role="group" aria-labelledby="klabel"></div></div>
+</div>
+<section class="panel" id="case" aria-live="polite" hidden></section>
+<section class="panel">
+<h2 id="finding" aria-live="polite"></h2>
+<p id="average"></p>
+<p class="small" id="what"></p>
+<p class="small" data-t="each"></p>
+<div id="field"></div>
+</section>
+<div id="filters" role="group"></div>
+<section class="panel">
+<div class="field"><label class="label" for="set" data-t="dataset"></label><select id="set"></select></div>
+<p class="small" id="order" style="margin-top:12px"></p>
+<div id="list"></div>
+<div class="bar"><button id="more" type="button" data-t="more"></button><button id="share" type="button" data-t="copyview"></button><span class="small" id="said" role="status"></span></div>
+</section>
+</main>
+<footer>
+<details><summary data-t="how"></summary><div id="about"></div></details>
+<p class="bar"><a href="https://github.com/danielfullsite/memora-checks" data-t="repo"></a></p>
+</footer>
+<div id="tip" hidden></div>
+<script id="data" type="application/json">%DATA%</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),num=n=>n.toLocaleString('en-US');
+const raw=JSON.parse($('data').textContent),NAMES={scifact:'SciFact',nfcorpus:'NFCorpus',arguana:'ArguAna',scidocs:'SCIDOCS',fiqa:'FiQA'};
+// each question: id, number of labeled sources, and the position of every labeled source in each saved list
+const Q=[];
+for(const c of raw.corpora)for(const line of c.q.split('\n')){const [id,gold,...docs]=line.split('|');
+  Q.push({c:c.id,id,gold:+gold,docs:docs.map(d=>{const i=d.lastIndexOf(':');return{id:d.slice(0,i),r:[...d.slice(i+1)].map(x=>x==='.'?0:x.charCodeAt(0)-96)}})})}
+const at=Object.fromEntries(raw.lists.map((n,i)=>[n,i]));
+// id used in links, list before, list after, saved depth, group
+const CH=[['crossencoder','bm25','cross',10,0],['biencoder','bm25','bi',10,0],
+ ['mpnet','q8','mpnet',20,1],['bge','q8','bge',20,1],['minilm12','q8','l12',20,1],['fp32','q8','fp32',20,1],
+ ['read256','fp32','t256',20,2],['chunks256','fp32','c256',20,2],['chunks128','fp32','c128',20,2],['chunks64','fp32','c64',20,2]]
+ .map(([id,a,b,max,g])=>({id,a:at[a],b:at[b],max,g}));
+const T={
+en:{other:'Español',title:'What the average hides',lead:'Pick a change to a search system. See which of 3,672 questions lost their source, and which gained it.',change:'Change',depth:'Results your app uses',dataset:'Dataset',more:'Show more',each:'Each square is one question. Select one to see what happened to it.',copyview:'Copy link to this view',how:'How this was measured',repo:'Run the same check on your own search: Memora Checks on GitHub',
+ groups:['Reranker','Embedding model','Chunk size'],
+ names:{crossencoder:'Add a cross-encoder reranker',biencoder:'Add a bi-encoder reranker',mpnet:'MiniLM-L6 → mpnet-base',bge:'MiniLM-L6 → bge-small',minilm12:'MiniLM-L6 → MiniLM-L12',fp32:'Same MiniLM-L6, 8-bit → fp32',read256:'Read 256 tokens instead of 128',chunks256:'Split into 256-token chunks',chunks128:'Split into 128-token chunks',chunks64:'Split into 64-token chunks'},
+ what:c=>c.g===0?'Before: keyword search (BM25). After: the same ten results, reordered.':c.g===1?`Before: all-MiniLM-L6-v2 in 8-bit. After: ${{mpnet:'all-mpnet-base-v2',bge:'bge-small-en-v1.5',minilm12:'all-MiniLM-L12-v2',fp32:'the same weights in fp32'}[c.id]}. Same documents, first 128 tokens of each.`:'Before: all-MiniLM-L6-v2 in fp32, first 128 tokens of each document. After: '+(c.id==='read256'?'the first 256 tokens.':'the whole document in chunks, scored by its best one.'),
+ mean:k=>k===1?'The first-place average':`The top-${k} average`,up:p=>` rose ${p} points.`,down:p=>` fell ${p} points.`,near:' barely moved.',flat:' didn’t move.',
+ find:(l,g)=>` ${l} question${l==='1'?'':'s'} lost their source and ${g} gained it.`,
+ zero:'A reranker only reorders the same ten results, so nothing changes at 10. Try 3.',
+ avg:(k,a,b)=>k===1?`Questions with a source in first place: <b>${a}% → ${b}%</b>.`:`Questions with a source in the first ${k}: <b>${a}% → ${b}%</b>.`,recall:(a,b)=>` Recall@10: ${a} → ${b}.`,
+ st:{lost:'Lost it',gained:'Gained it',kept:'Kept it',none:'Never had it'},lost:'lost',gained:'gained',
+ all:'All five datasets',order:{lost:'Biggest falls first.',gained:'Biggest rises first.',kept:'Biggest falls first. All of them still have a source.',none:'No source among the results used, before or after.'},
+ q:'question',out:m=>`not in ${m}`,was:r=>`Its source was #${r}.`,wasnt:m=>`Its source wasn’t in the first ${m}.`,now:r=>` Now it’s #${r}.`,nowout:m=>` Now it isn’t in the first ${m}.`,same:r=>`Its source stays at #${r}.`,never:m=>`Its source isn’t in the first ${m}, before or after.`,
+ before:'Before',after:'After',cut:k=>`Your app reads ${k}`,srcs:(n,g)=>g===1?'It has one labeled source.':`${n} of its ${g} labeled sources ${n===1?'appears':'appear'} here. The headline uses the best one.`,
+ open:'Look up on Semantic Scholar:',theq:'the question’s paper',src:'source',copyq:'Copy link to this question',next:'Next question',close:'Close',copied:'Link copied.',copy:'Copy this link: ',others:'The same question under every change',missing:'That link names a question that isn’t in this set, so this is the full view.',none:'No questions here.',field:(n,l,g,k,o)=>`${n}: ${l} lost, ${g} gained, ${k} kept, ${o} never had a source`,
+ about:`<p>The data is public: 3,672 test queries from five <a href="https://github.com/beir-cellar/beir">BEIR</a> datasets. Some are questions, others are claims, arguments or paper titles. Each one has documents labeled as its sources. A question counts as having its source when at least one labeled document is within the results your app uses.</p>
+ <p>The two rerankers reorder the first ten results. The other changes keep twenty. A position beyond those isn’t known.</p>
+ <p>In ArguAna, the query’s own text is also in the collection. It is never the right answer, so it is removed from every list. <a href="https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4">John6666 found this</a>, and our published counts were corrected on December 26, 2026.</p>
+ <p>The labels are incomplete. A question that lost its labeled source may have received another useful document. This page measures search results, not the answers a model writes, and it doesn’t say which model is better.</p>
+ <p>The page shows IDs and not texts, because the datasets don’t share one license that allows republishing them.</p>
+ <p>Everything runs in your browser. The page loads nothing else and sends nothing. The saved rankings and the code are in the repository: <a href="https://github.com/danielfullsite/memora-checks/tree/main/research/rank-v4">rerankers</a>, <a href="https://github.com/danielfullsite/memora-checks/tree/main/research/rank-v5">embedding models</a> and <a href="https://github.com/danielfullsite/memora-checks/tree/main/research/rank-v6">chunk size</a>.</p>`},
+es:{other:'English',title:'Lo que el promedio esconde',lead:'Elige un cambio en un buscador. Mira cuáles de 3,672 preguntas perdieron su fuente y cuáles la ganaron.',change:'Cambio',depth:'Resultados que usa tu app',dataset:'Conjunto de datos',more:'Ver más',each:'Cada cuadro es una pregunta. Elige uno para ver qué le pasó.',copyview:'Copiar enlace a esta vista',how:'Cómo se midió',repo:'Haz la misma prueba con tu buscador: Memora Checks en GitHub',
+ groups:['Reranker','Modelo de embeddings','Tamaño de fragmento'],
+ names:{crossencoder:'Agregar un reranker cross-encoder',biencoder:'Agregar un reranker bi-encoder',mpnet:'MiniLM-L6 → mpnet-base',bge:'MiniLM-L6 → bge-small',minilm12:'MiniLM-L6 → MiniLM-L12',fp32:'El mismo MiniLM-L6, de 8 bits a fp32',read256:'Leer 256 tokens en vez de 128',chunks256:'Partir en fragmentos de 256 tokens',chunks128:'Partir en fragmentos de 128 tokens',chunks64:'Partir en fragmentos de 64 tokens'},
+ what:c=>c.g===0?'Antes: búsqueda por palabras (BM25). Después: los mismos diez resultados en otro orden.':c.g===1?`Antes: all-MiniLM-L6-v2 en 8 bits. Después: ${{mpnet:'all-mpnet-base-v2',bge:'bge-small-en-v1.5',minilm12:'all-MiniLM-L12-v2',fp32:'los mismos pesos en fp32'}[c.id]}. Mismos documentos, primeros 128 tokens de cada uno.`:'Antes: all-MiniLM-L6-v2 en fp32, primeros 128 tokens de cada documento. Después: '+(c.id==='read256'?'los primeros 256 tokens.':'el documento completo en fragmentos; cuenta el mejor.'),
+ mean:k=>k===1?'El promedio en primer lugar':`El promedio en los primeros ${k}`,up:p=>` subió ${p} puntos.`,down:p=>` bajó ${p} puntos.`,near:' casi no se movió.',flat:' no se movió.',
+ find:(l,g)=>` ${l} ${l==='1'?'pregunta perdió':'preguntas perdieron'} su fuente y ${g} la ${g==='1'?'ganó':'ganaron'}.`,
+ zero:'Un reranker sólo reordena los mismos diez resultados, así que con 10 nada cambia. Prueba con 3.',
+ avg:(k,a,b)=>k===1?`Preguntas con una fuente en primer lugar: <b>${a}% → ${b}%</b>.`:`Preguntas con una fuente en los primeros ${k}: <b>${a}% → ${b}%</b>.`,recall:(a,b)=>` Recall@10: ${a} → ${b}.`,
+ st:{lost:'La perdieron',gained:'La ganaron',kept:'La conservan',none:'Nunca la tuvieron'},lost:'perdidas',gained:'ganadas',
+ all:'Los cinco conjuntos',order:{lost:'Primero las caídas más grandes.',gained:'Primero las subidas más grandes.',kept:'Primero las caídas más grandes. Todas conservan una fuente.',none:'Sin fuente entre los resultados usados, ni antes ni después.'},
+ q:'pregunta',out:m=>`fuera de ${m}`,was:r=>`Su fuente estaba en el #${r}.`,wasnt:m=>`Su fuente no estaba en los primeros ${m}.`,now:r=>` Ahora está en el #${r}.`,nowout:m=>` Ahora no está en los primeros ${m}.`,same:r=>`Su fuente sigue en el #${r}.`,never:m=>`Su fuente no está en los primeros ${m}, ni antes ni después.`,
+ before:'Antes',after:'Después',cut:k=>`Tu app lee ${k}`,srcs:(n,g)=>g===1?'Tiene una sola fuente marcada.':`Aquí ${n===1?'aparece':'aparecen'} ${n} de sus ${g} fuentes marcadas. El título usa la mejor.`,
+ open:'Buscar en Semantic Scholar:',theq:'el artículo de la pregunta',src:'fuente',copyq:'Copiar enlace a esta pregunta',next:'Siguiente pregunta',close:'Cerrar',copied:'Enlace copiado.',copy:'Copia este enlace: ',others:'La misma pregunta con cada cambio',missing:'Ese enlace nombra una pregunta que no está en este conjunto, así que ves la vista completa.',none:'Aquí no hay preguntas.',field:(n,l,g,k,o)=>`${n}: ${l} perdidas, ${g} ganadas, ${k} conservan su fuente, ${o} nunca la tuvieron`,
+ about:`<p>Los datos son públicos: 3,672 consultas de prueba de cinco conjuntos de <a href="https://github.com/beir-cellar/beir">BEIR</a>. Algunas son preguntas; otras son afirmaciones, argumentos o títulos de artículos. Cada una tiene documentos marcados como sus fuentes. Una pregunta tiene su fuente cuando al menos un documento marcado está entre los resultados que usa tu app.</p>
+ <p>Los dos rerankers reordenan los primeros diez resultados. Los demás cambios guardan veinte. Más allá de eso no se conoce la posición.</p>
+ <p>En ArguAna, el texto de la propia consulta también está en la colección. Nunca es la respuesta correcta, así que se quita de todas las listas. <a href="https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4">Lo encontró John6666</a>, y corregimos nuestras cifras publicadas el 26 de diciembre de 2026.</p>
+ <p>Las marcas están incompletas. Una pregunta que perdió su fuente marcada pudo recibir otro documento útil. Esta página mide resultados de búsqueda, no las respuestas que escribe un modelo, y no dice qué modelo es mejor.</p>
+ <p>La página muestra identificadores y no textos, porque los conjuntos no comparten una licencia que permita volver a publicarlos.</p>
+ <p>Todo corre en tu navegador. La página no carga nada más ni envía nada. Las listas guardadas y el código están en el repositorio: <a href="https://github.com/danielfullsite/memora-checks/tree/main/research/rank-v4">rerankers</a>, <a href="https://github.com/danielfullsite/memora-checks/tree/main/research/rank-v5">modelos de embeddings</a> y <a href="https://github.com/danielfullsite/memora-checks/tree/main/research/rank-v6">tamaño de fragmento</a>.</p>`}};
+
+const START=CH.find(c=>c.id==='bge');
+let S={lang:'en',ch:START,k:3,set:'',q:null},filter='lost',shown=12,bad=false;
+const best=(q,l)=>q.docs.reduce((m,d)=>d.r[l]&&(!m||d.r[l]<m)?d.r[l]:m,0);
+const look=(q,ch=S.ch,k=S.k)=>{const a=best(q,ch.a),b=best(q,ch.b),A=a>0&&a<=k,B=b>0&&b<=k;return{q,a,b,s:A?(B?'kept':'lost'):(B?'gained':'none')}};
+const pos=(r,m)=>r?'#'+r:T[S.lang].out(m);
+const hash=(s={})=>{const v={...S,...s};return'#'+(v.lang==='es'?'es-':'')+v.ch.id+'-'+v.k+(v.q?`-${v.q.c}-${v.q.id}`:v.set?'-'+v.set:'')};
+const go=s=>{const h=hash(s);if(location.hash===h)draw();else location.hash=h};
+function read(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}
+  const m=/^(es-)?([a-z0-9]+)-(1|3|5|10)(?:-([a-z]+)(?:-(.+))?)?$/.exec(h),ch=m&&CH.find(c=>c.id===m[2]);bad=false;
+  if(!ch){S={lang:S.lang,ch:START,k:3,set:'',q:null};return}
+  const set=m[4]&&NAMES[m[4]]?m[4]:'',q=set&&m[5]?Q.find(q=>q.c===set&&q.id===m[5])||null:null;
+  bad=!!m[5]&&!q;S={lang:m[1]?'es':'en',ch,k:+m[3],set:q?S.set:set,q}}
+const all=()=>Q.map(q=>look(q));
+function ranked(rows,f){const far=S.ch.max+1,d=x=>(x.b||far)-(x.a||far),dir=f==='gained'?1:-1;
+  return rows.filter(x=>x.s===f&&(!S.set||x.q.c===S.set)).sort((x,y)=>dir*(d(x)-d(y))||(f==='gained'?(x.b-y.b):(x.a-y.a)))}
+
+function draw(){const t=T[S.lang],rows=all(),n={lost:0,gained:0,kept:0,none:0};rows.forEach(x=>n[x.s]++);
+  document.documentElement.lang=S.lang;document.title=t.title+' · Memora Checks';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('lang').textContent=t.other;$('lang').lang=S.lang==='en'?'es':'en';
+  $('change').innerHTML=t.groups.map((g,i)=>`<optgroup label="${g}">${CH.filter(c=>c.g===i).map(c=>`<option value="${c.id}"${c===S.ch?' selected':''}>${t.names[c.id]}</option>`).join('')}</optgroup>`).join('');
+  $('depth').innerHTML=[1,3,5,10].map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===S.k}">${k}</button>`).join('');
+  const had=n.lost+n.kept,has=n.gained+n.kept,pct=x=>(100*x/Q.length).toFixed(1),fixed=S.ch.g===0&&S.k===10;
+  // points come from the two percentages shown, so the subtraction on screen always works
+  const pt=pct(has)-pct(had),mean=t.mean(S.k)+(has===had?t.flat:Math.abs(has-had)/Q.length<.001?t.near:pt>0?t.up(pt.toFixed(1)):t.down((-pt).toFixed(1)));
+  $('finding').textContent=mean+(fixed?'':t.find(num(n.lost),num(n.gained)));
+  const recall=l=>(Q.reduce((s,q)=>s+q.docs.filter(d=>d.r[l]&&d.r[l]<=10).length/q.gold,0)/Q.length).toFixed(3);
+  $('average').innerHTML=(bad?esc(t.missing)+' ':'')+(fixed?t.zero:t.avg(S.k,pct(had),pct(has))+t.recall(recall(S.ch.a),recall(S.ch.b)));
+  $('what').textContent=t.what(S.ch);
+  $('filters').innerHTML=['lost','gained','kept','none'].map(f=>`<button type="button" data-f="${f}" aria-pressed="${f===filter}"><strong>${num(n[f])}</strong><i class="i ${f}"></i>${t.st[f]}</button>`).join('');
+  $('set').innerHTML=`<option value="">${t.all}</option>`+Object.entries(NAMES).map(([k,v])=>`<option value="${k}"${k===S.set?' selected':''}>${v}</option>`).join('');
+  $('about').innerHTML=t.about;field(rows);list(rows);story=mean;one()}
+
+let grid={},story='';
+function field(rows){const t=T[S.lang],box=$('field'),w=box.clientWidth||600,p=w<560?6:9,z=p-1.5,per=Math.floor(w/p);grid={p,per};
+  box.innerHTML=raw.corpora.map(c=>{const mine=rows.filter(x=>x.q.c===c.id),n={lost:0,gained:0,kept:0,none:0},d={lost:'',gained:'',kept:'',none:''};
+    mine.forEach((x,i)=>{n[x.s]++;d[x.s]+=`M${i%per*p} ${Math.floor(i/per)*p}h${z}v${z}h-${z}z`});
+    const i=S.q&&S.q.c===c.id?mine.findIndex(x=>x.q===S.q):-1,h=Math.ceil(mine.length/per)*p;
+    return`<div class="set"><div class="row"><b>${NAMES[c.id]}</b><span><i class="i lost"></i>${num(n.lost)} ${t.lost}</span><span><i class="i gained"></i>${num(n.gained)} ${t.gained}</span></div><svg data-c="${c.id}" viewBox="0 0 ${w} ${h}" height="${h}" role="img" aria-label="${t.field(NAMES[c.id],n.lost,n.gained,n.kept,n.none)}">${Object.keys(d).map(s=>`<path class="p-${s}" d="${d[s]}"/>`).join('')}${i<0?'':`<rect x="${i%per*p-2}" y="${Math.floor(i/per)*p-2}" width="${z+4}" height="${z+4}" fill="none" stroke="var(--ink)" stroke-width="2"/>`}</svg></div>`}).join('')}
+function hit(e){const s=e.target.closest&&e.target.closest('svg[data-c]');if(!s)return null;const b=s.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/grid.p),y=Math.floor((e.clientY-b.top)/grid.p);
+  return x<0||x>=grid.per?null:Q.filter(q=>q.c===s.dataset.c)[y*grid.per+x]||null}
+
+function list(rows){const t=T[S.lang],r=ranked(rows,filter);
+  $('order').textContent=r.length?t.order[filter]:t.none;
+  $('list').innerHTML=r.slice(0,shown).map(x=>`<button type="button" class="item" data-c="${x.q.c}" data-q="${esc(x.q.id)}"><i class="i ${x.s}" style="flex:none;margin:0"></i><span class="id">${esc(x.q.id)}<small>${NAMES[x.q.c]}</small></span><span class="move">${pos(x.a,S.ch.max)} → ${pos(x.b,S.ch.max)}</span></button>`).join('');
+  $('more').hidden=r.length<=shown}
+
+function ladder(x,w){const t=T[S.lang],m=S.ch.max,left=62,end=w-left>400?70:16,step=(w-left-end)/m,X=r=>left+(r-.5)*step,off=w-end/2,ya=34,yb=112,size=Math.min(14,step-3);
+  const slots=y=>Array.from({length:m},(_,i)=>`<rect class="slot" x="${X(i+1)-size/2}" y="${y-size/2}" width="${size}" height="${size}" rx="2"/>`).join('');
+  const docs=x.q.docs.filter(d=>d.r[S.ch.a]||d.r[S.ch.b]),c=d=>{const a=d.r[S.ch.a]||99,b=d.r[S.ch.b]||99;return b>a?'lost':b<a?'gain':'kept'};
+  const cut=left+S.k*step;
+  return`<svg viewBox="0 0 ${w} 150" height="150" role="img" aria-label="${esc(t.before)} ${pos(x.a,m)}, ${esc(t.after)} ${pos(x.b,m)}"><text class="t" x="0" y="${ya+4}">${t.before}</text><text class="t" x="0" y="${yb+4}">${t.after}</text>${slots(ya)}${slots(yb)}
+  ${docs.map(d=>`<path class="link" style="stroke:var(--${c(d)})" d="M${d.r[S.ch.a]?X(d.r[S.ch.a]):off} ${ya}L${d.r[S.ch.b]?X(d.r[S.ch.b]):off} ${yb}"/>`).join('')}
+  ${docs.map(d=>[[d.r[S.ch.a],ya],[d.r[S.ch.b],yb]].map(([r,y])=>r?`<circle class="hit" cx="${X(r)}" cy="${y}" r="${size/2+2}" style="fill:var(--${c(d)})"/>`:'').join('')).join('')}
+  <path class="cut" d="M${cut} 18V130"/><text class="t" x="${cut>w*.6?cut-5:cut+5}" y="146"${cut>w*.6?' text-anchor="end"':''}>${t.cut(S.k)}</text>
+  ${[1,m/2,m].map(r=>`<text class="t" x="${X(r)}" y="13" text-anchor="middle">#${r}</text>`).join('')}</svg>`}
+
+function one(){const box=$('case'),t=T[S.lang];box.hidden=!S.q;if(!S.q){box.innerHTML='';return}
+  const x=look(S.q),m=S.ch.max,q=S.q,docs=q.docs.filter(d=>d.r[S.ch.a]||d.r[S.ch.b]);
+  const head=x.a&&x.a===x.b?t.same(x.a):!x.a&&!x.b?t.never(m):(x.a?t.was(x.a):t.wasnt(m))+(x.b?t.now(x.b):t.nowout(m));
+  const s2=q.c==='scidocs'?i=>'https://www.semanticscholar.org/paper/'+i:q.c==='scifact'?i=>'https://api.semanticscholar.org/CorpusID:'+i:null;
+  const links=s2?[...(q.c==='scidocs'?[[q.id,t.theq]]:[]),...docs.slice(0,3).map((d,i)=>[d.id,docs.length>1?`${t.src} ${i+1}`:t.src])].map(([i,n])=>`<a href="${esc(s2(i))}" rel="noreferrer">${n}</a>`).join(', '):'';
+  box.innerHTML=`<p class="small" style="margin:0 0 4px"><i class="i ${x.s}"></i>${NAMES[q.c]}, ${t.q} <span class="full">${esc(q.id)}</span></p><h2>${head}</h2><p>${t.names[S.ch.id]}. ${story}</p><div id="ladder"></div><p class="small">${t.srcs(docs.length,q.gold)}${links?` ${t.open} ${links}.`:''}</p>
+  <div class="bar"><button type="button" class="main" id="copyq">${t.copyq}</button><button type="button" id="next">${t.next}</button><button type="button" id="close">${t.close}</button><span class="small" id="saidq" role="status"></span></div>
+  <details><summary>${t.others}</summary><table><thead><tr><th>${t.change}</th><th>${t.before}</th><th>${t.after}</th></tr></thead><tbody>${CH.map(c=>{const y=look(q,c);return`<tr${c===S.ch?' class="on"':''}><td><a href="${esc(hash({ch:c}))}"><i class="i ${y.s}"></i>${t.names[c.id]}</a></td><td>${pos(y.a,c.max)}</td><td>${pos(y.b,c.max)}</td></tr>`}).join('')}</tbody></table></details>`;
+  $('ladder').innerHTML=ladder(x,$('ladder').clientWidth||600);
+  $('copyq').onclick=()=>copy('saidq');$('close').onclick=()=>go({q:null});
+  $('next').onclick=()=>{const r=ranked(all(),x.s),i=r.findIndex(y=>y.q===q);go({q:r[(i+1)%r.length].q})}}
+async function copy(where){const t=T[S.lang],u=location.href.split('#')[0]+hash();try{await navigator.clipboard.writeText(u);$(where).textContent=t.copied}catch{$(where).textContent=t.copy+u}}
+function pick(c,id){go({q:Q.find(q=>q.c===c&&q.id===id)});$('case').scrollIntoView({block:'start'})}
+
+$('lang').onclick=()=>go({lang:S.lang==='en'?'es':'en'});
+$('change').onchange=e=>{shown=12;go({ch:CH.find(c=>c.id===e.target.value)})};
+$('depth').onclick=e=>{const b=e.target.closest('[data-k]');if(b){shown=12;go({k:+b.dataset.k});$('depth').querySelector(`[data-k="${b.dataset.k}"]`).focus()}};
+$('set').onchange=e=>{shown=12;go({set:e.target.value,q:null})};
+$('filters').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;shown=12;draw();$('filters').querySelector(`[data-f="${filter}"]`).focus()}};
+$('list').onclick=e=>{const b=e.target.closest('[data-q]');if(b)pick(b.dataset.c,b.dataset.q)};
+$('more').onclick=()=>{shown+=50;list(all())};$('share').onclick=()=>copy('said');
+$('field').onclick=e=>{const q=hit(e);if(q)pick(q.c,q.id)};
+$('field').onpointermove=e=>{const q=hit(e),tip=$('tip');tip.hidden=!q;if(!q)return;const x=look(q),t=T[S.lang];tip.textContent=`${NAMES[q.c]} ${q.id}: ${pos(x.a,S.ch.max)} → ${pos(x.b,S.ch.max)}`;tip.style.left=Math.min(e.pageX+12,document.documentElement.clientWidth-270)+'px';tip.style.top=e.pageY+16+'px'};
+$('field').onpointerleave=()=>{$('tip').hidden=true};
+addEventListener('hashchange',()=>{read();draw()});
+let width=0;new ResizeObserver(()=>{const w=$('field').clientWidth;if(w!==width){width=w;const r=all();field(r);one()}}).observe($('field'));
+if(!location.hash&&(navigator.language||'').startsWith('es'))S.lang='es';
+read();draw();
+}
+</script>
+</body>
+</html>
