@@ -1,0 +1,2 @@
+{"id": "updated-after-reopen", "relevant": ["new"], "retrieved": ["old", "x"]}
+{"id": "stable-after-reopen", "relevant": ["fixed"], "retrieved": ["fixed", "x"]}

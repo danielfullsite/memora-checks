@@ -1,0 +1,2 @@
+{"id": "stale", "relevant": ["current"], "retrieved": ["past", "current"]}
+{"id": "conflict", "relevant": ["team-a"], "retrieved": ["team-b", "team-a"]}

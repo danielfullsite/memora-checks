@@ -1,0 +1,49 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'"><title>Memora • ERGON review</title>
+<style>*{box-sizing:border-box}body{max-width:840px;margin:5vh auto;padding:0 4%;background:#f7f7fc;color:#21213b;font:16px/1.5 system-ui}header,nav,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}b,summary{color:#5638bc}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.045em;line-height:1.1}button,select{cursor:pointer;background:white;color:#302452;border:1px solid #cfc9e2;padding:11px;border-radius:10px;font:inherit}button[aria-pressed=true],#check{color:white;background:#5736c6}button:disabled{opacity:.5;cursor:default}article,#out{padding:16px;background:white;border:1px solid #deddeb;border-radius:15px;margin:10px 0}article{display:grid;grid-template-columns:1.45fr 1fr 1fr 1.1fr;gap:8px;align-items:center}small{display:block;color:#5b5870;font-size:14px}i{font:600 16px monospace;display:inline-block;padding:3px 5px;margin:2px;background:#edecf7;border-radius:4px}.hit{color:#075d4b;background:#c7f7e6}em{grid-column:1/-1;font-style:normal}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:22px 0}summary{cursor:pointer}#out:empty{display:none}@media(max-width:680px){article{grid-template-columns:1fr 1fr}article div:first-child{grid-column:1/-1}select{grid-column:1/-1}}@media print{button{display:none}}</style>
+<header><b>◈ Memora　/　ERGON</b><small>Offline pilot · 4 synthetic queries</small></header>
+<h1>Which changes should block release?</h1>
+<p>Review each query at both cutoffs. <strong>Block</strong> if a required source disappears from the visible results. <strong>Warn</strong> if it falls in rank but stays visible. Otherwise choose <strong>No new loss</strong>.</p>
+<small>Green marks required sources. Results run left to right, best first. Only the selected cutoff is shown.</small><br>
+<nav><div><button id=three>Top 3</button> <button id=one>Top 1</button></div><b id=progress></b></nav>
+<main></main><footer><button id=check>Check decisions</button><button id=reset>Start over</button></footer><div id=out aria-live=polite></div>
+<details><summary>Method, boundaries and credits</summary>Proposed review rule for these cases. Mean recall averages the fraction of expected IDs found per query. The browser computes the results locally from ERGON’s shared cases in danielfullsite/memora-checks PR #143. This exercise tests retrieval decisions only. It does not run the platform, evaluate answers or change a release. No telemetry or storage. Closing the page clears selections.<pre>MIT License
+
+Copyright (c) 2026 Yan Engel
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+<script>
+const data=[["rank-only", ["a"], ["a", "x", "y"], ["x", "a", "y"]], ["partial-loss", ["a", "b"], ["a", "b", "x"], ["a", "x", "y"]], ["empty-answerable", ["a"], ["a"], []], ["unchanged", ["a"], ["x", "a"], ["x", "a"]]],choices=['Choose','Block','Warn','No new loss'],main=document.querySelector('main');
+let k=3,answers={},done=false;
+function grade([id,w,a,b],n){
+let old=a.slice(0,n),now=b.slice(0,n),lost=w.filter(x=>old.includes(x)&&!now.includes(x)),down=w.filter(x=>old.includes(x)&&now.indexOf(x)>old.indexOf(x));
+return lost.length?[1,'Lost '+lost.join(', ')]:down.length?[2,'Lower rank for '+down.join(', ')]:[3,'Same required coverage within this cutoff.']}
+function score(n,j){return data.reduce((s,r)=>s+r[1].filter(x=>r[j].slice(0,n).includes(x)).length/r[1].length,0)*25}
+function update(){let count=Object.values(answers).filter(Boolean).length;progress.textContent=count+' / 8 reviewed';check.disabled=count!==8||done}
+function draw(n){k=n;three.setAttribute('aria-pressed',n===3);one.setAttribute('aria-pressed',n===1);
+main.innerHTML=data.map((r,i)=>{
+let [id,w,a,b]=r,key=n+'-'+i,[g,msg]=grade(r,n);
+let hits=list=>list.slice(0,n).map(x=>'<i class="'+(w.includes(x)?'hit':'')+'">'+x+'</i>').join('')||'Empty';
+return '<article><div><strong>'+id+'</strong><small>Needs '+w.join(' + ')+'</small></div><div><small>Before</small>'+hits(a)+'</div><div><small>After</small>'+hits(b)+'</div><select aria-label="'+id+'" '+(done?'disabled':'')+'>'+choices.map((v,j)=>'<option '+(answers[key]===j?'selected':'')+'>'+v+'</option>').join('')+'</select>'+(done?'<em>'+(answers[key]===g?'Correct':'Review')+' · '+choices[g]+' — '+msg+'</em>':'')+'</article>'}).join('');
+main.querySelectorAll('select').forEach((s,i)=>s.onchange=()=>{answers[n+'-'+i]=s.selectedIndex;update()});update()}
+three.onclick=()=>draw(3);one.onclick=()=>draw(1);reset.onclick=()=>{done=false;answers={};out.innerHTML='';draw(3)};
+check.onclick=()=>{done=true;draw(k);let correct=0;let report=[3,1].map(n=>{data.forEach((r,i)=>correct+=Number(answers[n+'-'+i]===grade(r,n)[0]));return 'Top '+n+' · Recall '+score(n,2)+'% → '+score(n,3)+'% · Block '+data.filter(r=>grade(r,n)[0]===1).map(r=>r[0]).join(', ')}).join('\n');
+out.innerHTML='<b>'+correct+' / 8 decisions match the proposed rule</b><pre>'+report+'</pre>Both cutoffs flag two losses. At one result, b was already out of view for partial-loss. Now a slips out of view for rank-only. Switch tabs to inspect each decision.<p>Reviewer feedback: Which decision was hardest to explain? Share only your score and that case name if you choose.</p><button id=save>Save local report</button>';
+document.querySelector('#save').onclick=()=>{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['Memora / ERGON · Synthetic offline exercise\n'+correct+'/8 decisions match\n'+report],{type:'text/plain'}));link.download='ERGON-result.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)};out.scrollIntoView()};draw(3)
+</script></html>
