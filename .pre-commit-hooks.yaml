@@ -1,0 +1,10 @@
+- id: memora-checks
+  name: memora-checks retrieval regression check
+  description: Fail when recorded retrieval cases lose their expected source.
+  entry: memora-checks
+  language: python
+  # The Python package lives in python/, not at the repository root,
+  # so install it from there into the hook environment.
+  additional_dependencies: ["./python"]
+  types: [json]
+  pass_filenames: false
