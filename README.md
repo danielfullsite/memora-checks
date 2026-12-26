@@ -207,6 +207,18 @@ Keep both files local. If a previously correct case fails, investigate the candi
 
 ```yaml
 repos:
+  - repo: https://github.com/danielfullsite/memora-checks
+    rev: v0.1.10
+    hooks:
+      - id: memora-checks
+        args: ["baseline.json", "candidate.json", "--max-regressions", "0"]
+        always_run: true
+```
+
+Or, without taking this repository as a hook source, the equivalent local form:
+
+```yaml
+repos:
   - repo: local
     hooks:
       - id: memora-checks
