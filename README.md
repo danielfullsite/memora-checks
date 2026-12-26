@@ -44,6 +44,10 @@
   <sub>A LanceDB upgrade, 0.17.0 to 0.42.1, on 300 public questions. The score rose and eight questions lost their source.<br>Real output with color added, long lines wrapped and the list shortened.</sub>
 </p>
 
+<p align="center">
+  <a href="https://danielfullsite.github.io/memora-checks/what-the-average-hides/"><strong>See what the average hides</strong></a>: ten search changes, 3,672 public questions, each one before and after.
+</p>
+
 - **Per-question results.** Every lost or gained source, with its rank before and after.
 - **Made for CI.** Exit code 1 when a question loses its source.
 - **Python and Node.js.** The same comparison from either command line, or as a library.

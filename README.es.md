@@ -44,6 +44,10 @@
   <sub>Actualización de LanceDB, de la 0.17.0 a la 0.42.1, con 300 preguntas públicas. El promedio subió y ocho preguntas perdieron su fuente.<br>Salida real, con color añadido, líneas largas partidas y la lista abreviada.</sub>
 </p>
 
+<p align="center">
+  <a href="https://danielfullsite.github.io/memora-checks/what-the-average-hides/#es-bge-3"><strong>Mira lo que el promedio esconde</strong></a>: diez cambios de búsqueda, 3,672 preguntas públicas, cada una antes y después.
+</p>
+
 - **Resultados por pregunta.** Cada fuente perdida o ganada, con su puesto antes y después.
 - **Hecho para integración continua.** Código de salida 1 cuando una pregunta pierde su fuente.
 - **Python y Node.js.** La misma comparación desde cualquiera de las dos líneas de comandos, o como biblioteca.
