@@ -174,7 +174,7 @@ es:{other:'English',title:'Lo que el promedio esconde',lead:'Elige un cambio en 
  <p>Todo corre en tu navegador. La página no carga nada más ni envía nada. Las listas guardadas y el código están en el repositorio: <a href="https://github.com/danielfullsite/memora-checks/tree/main/research/rank-v4">rerankers</a>, <a href="https://github.com/danielfullsite/memora-checks/tree/main/research/rank-v5">modelos de embeddings</a> y <a href="https://github.com/danielfullsite/memora-checks/tree/main/research/rank-v6">tamaño de fragmento</a>.</p>`}};
 
 const START=CH.find(c=>c.id==='bge');
-let S={lang:'en',ch:START,k:3,set:'',q:null},filter='lost',shown=12,bad=false;
+let S={lang:'en',ch:START,k:3,set:'',q:null},filter='lost',shown=12,bad=false,jump=false;
 const best=(q,l)=>q.docs.reduce((m,d)=>d.r[l]&&(!m||d.r[l]<m)?d.r[l]:m,0);
 const look=(q,ch=S.ch,k=S.k)=>{const a=best(q,ch.a),b=best(q,ch.b),A=a>0&&a<=k,B=b>0&&b<=k;return{q,a,b,s:A?(B?'kept':'lost'):(B?'gained':'none')}};
 const pos=(r,m)=>r?'#'+r:T[S.lang].out(m);
@@ -203,7 +203,8 @@ function draw(){const t=T[S.lang],rows=all(),n={lost:0,gained:0,kept:0,none:0};r
   $('what').textContent=t.what(S.ch);
   $('filters').innerHTML=['lost','gained','kept','none'].map(f=>`<button type="button" data-f="${f}" aria-pressed="${f===filter}"><strong>${num(n[f])}</strong><i class="i ${f}"></i>${t.st[f]}</button>`).join('');
   $('set').innerHTML=`<option value="">${t.all}</option>`+Object.entries(NAMES).map(([k,v])=>`<option value="${k}"${k===S.set?' selected':''}>${v}</option>`).join('');
-  $('about').innerHTML=t.about;field(rows);list(rows);story=mean;one()}
+  $('about').innerHTML=t.about;field(rows);list(rows);story=mean;one();
+  if(jump){jump=false;if(S.q)$('case').scrollIntoView({block:'start'})}}
 
 let grid={},story='';
 function field(rows){const t=T[S.lang],box=$('field'),w=box.clientWidth||600,p=w<560?6:9,z=p-1.5,per=Math.floor(w/p);grid={p,per};
@@ -241,7 +242,8 @@ function one(){const box=$('case'),t=T[S.lang];box.hidden=!S.q;if(!S.q){box.inne
   $('copyq').onclick=()=>copy('saidq');$('close').onclick=()=>go({q:null});
   $('next').onclick=()=>{const r=ranked(all(),x.s),i=r.findIndex(y=>y.q===q);go({q:r[(i+1)%r.length].q})}}
 async function copy(where){const t=T[S.lang],u=location.href.split('#')[0]+hash();try{await navigator.clipboard.writeText(u);$(where).textContent=t.copied}catch{$(where).textContent=t.copy+u}}
-function pick(c,id){go({q:Q.find(q=>q.c===c&&q.id===id)});$('case').scrollIntoView({block:'start'})}
+// the card is drawn after the address changes, so draw() does the scrolling
+function pick(c,id){jump=true;go({q:Q.find(q=>q.c===c&&q.id===id)})}
 
 $('lang').onclick=()=>go({lang:S.lang==='en'?'es':'en'});
 $('change').onchange=e=>{shown=12;go({ch:CH.find(c=>c.id===e.target.value)})};
