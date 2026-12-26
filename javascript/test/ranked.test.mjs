@@ -17,7 +17,12 @@ const file = (name, rows) => {
   writeFileSync(join(dir, name), rows.map((row) => JSON.stringify(row)).join("\n"));
   return join(dir, name);
 };
-const run = (command, args) => spawnSync(command, args, { encoding: "utf8" });
+const normalize = (result) => ({
+  ...result,
+  stdout: result.stdout?.replaceAll("\r\n", "\n"),
+  stderr: result.stderr?.replaceAll("\r\n", "\n"),
+});
+const run = (command, args) => normalize(spawnSync(command, args, { encoding: "utf8" }));
 
 const before = [
   { id: "lost", relevant: ["a"], retrieved: ["a", "b"], group: "exact" },
@@ -182,9 +187,9 @@ test("own files, several runs and the job summary match Python", { skip: run("py
       const both = [[process.execPath, cli], ["python3", python]].map(([command, script], i) => {
         const summary = join(dir, `summary${i}.md`);
         writeFileSync(summary, "");
-        const out = spawnSync(command, [script, ...args, ...extra], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: summary } });
+        const out = normalize(spawnSync(command, [script, ...args, ...extra], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: summary } }));
         const printed = extra.length && out.status !== 2 ? JSON.parse(out.stdout) : out.stdout;
-        return [out.status, printed, out.stderr, readFileSync(summary, "utf8")];
+        return [out.status, printed, out.stderr, readFileSync(summary, "utf8").replaceAll("\r\n", "\n")];
       });
       assert.deepEqual(both[0], both[1], args.join(" "));
       statuses.add(both[0][0]);
