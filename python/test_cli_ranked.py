@@ -31,7 +31,7 @@ class RankedCommand(unittest.TestCase):
             code, out, _ = self.run_cli(a, b, "--k", "2", "--no-telemetry")
             self.assertEqual(code, 1)
             self.assertIn("WORSE q: lost x (rank 1 -> rank 3)", out)
-            self.assertEqual(self.run_cli(a, b, "--k=2")[0], 0)
+            self.assertEqual(self.run_cli(a, b, "--k=3")[0], 0)
             code, _, err = self.run_cli(a, b)
             self.assertEqual(code, 2)
             self.assertIn("add --k", err)
