@@ -4,13 +4,14 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import csv
 import io
 import json
 import os
 import subprocess
-import tempfile
 import sys
+import tempfile
 from html import escape
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
@@ -604,13 +605,13 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser.add_argument("--labels", help="names for the --against files, comma separated (default: file names)")
     args = parser.parse_args(argv)
     if args.baseline_from_git:
-        if not args.before or args.after:
-            parser.error("--baseline-from-git takes exactly one file")
+        if not args.before or args.after or args.against:
+            parser.error("--baseline-from-git takes exactly one file and no --against")
         args.after = args.before
         try:
             args.before = _baseline_from_git(args.baseline_from_git, args.after)
-        except ValueError as error:
-            print(str(error), file=sys.stderr)
+        except (ValueError, OSError) as error:
+            print(f"Cannot compare: {error}", file=sys.stderr)
             return 2
     if args.against and args.after:
         parser.error("with --against, name one baseline and put every candidate after --against")
@@ -662,32 +663,18 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
 
 
 def _baseline_from_git(ref: str, candidate: str) -> str:
-    """Write the candidate file as it was at a git ref to a temporary file."""
+    """Copy the candidate file as it was at a git ref into a temporary folder that is removed at exit."""
     path = Path(candidate)
-    cwd = path.parent if str(path.parent) else Path(".")
-    listed = subprocess.run(
-        ["git", "ls-files", "--full-name", "--", path.name],
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-    )
-    repo_path = listed.stdout.strip() or path.name
-    shown = subprocess.run(
-        ["git", "show", f"{ref}:{repo_path}"],
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-    )
+    listed = subprocess.run(["git", "ls-files", "--full-name", "--", path.name], cwd=path.parent, capture_output=True)
+    repo_path = listed.stdout.decode("utf8", "replace").strip() or path.name
+    shown = subprocess.run(["git", "show", f"{ref}:{repo_path}"], cwd=path.parent, capture_output=True)
     if shown.returncode:
-        raise ValueError(
-            shown.stderr.strip() or f"could not read {repo_path} at {ref}"
-        )
-    handle = tempfile.NamedTemporaryFile(
-        "w", suffix=path.suffix, delete=False, encoding="utf8"
-    )
-    with handle:
-        handle.write(shown.stdout)
-    return handle.name
+        raise ValueError(shown.stderr.decode("utf8", "replace").strip() or f"could not read {repo_path} at {ref}")
+    folder = tempfile.TemporaryDirectory(prefix="memora-checks-")
+    atexit.register(folder.cleanup)
+    baseline = Path(folder.name, path.name)
+    baseline.write_bytes(shown.stdout)
+    return str(baseline)
 
 
 if __name__ == "__main__":

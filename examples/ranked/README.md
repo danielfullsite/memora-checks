@@ -64,7 +64,6 @@ Any language works. Write one JSON object per line:
 
 ```json
 {"id": "q1", "relevant": ["returns-v2"], "retrieved": ["returns-v2", "faq"]}
-
 ```
 
 `expected` or `evidence` is accepted in place of `relevant`, `ranked` in place of `retrieved`, and `kind` in place of `group`. If a line has an `event` field, only `"event": "question"` lines are read. Lines with an empty list of expected sources are counted as skipped. Lines that leave the field out show what changed, without a verdict.
