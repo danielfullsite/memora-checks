@@ -147,7 +147,10 @@ Installing `memora-checks` registers a pytest plugin. Two fixtures; the failure 
 
 ```python
 def test_reindex_kept_every_source(retrieval_check):
-    retrieval_check("before.jsonl", "after.jsonl", k=5)          # files in the ranked format
+    retrieval_check("before.jsonl", "after.jsonl", k=5)          # individual ranked-result files
+
+def test_repeated_runs(retrieval_check):
+    retrieval_check("runs/before", "runs/after", k=5)            # folders of JSON/JSONL runs
 
 def test_new_embedding_model(retrieval_compare):
     retrieval_compare(old_search, new_search, questions, k=5)    # two callables, asked here
