@@ -9,7 +9,7 @@ body:
     id: version
     attributes:
       label: Version and runtime
-      placeholder: "memora-checks 0.1.14, Python 3.12 / Node 22, macOS 15"
+      placeholder: "memora-checks 0.1.15, Python 3.12 / Node 22, macOS 15"
     validations:
       required: true
   - type: textarea

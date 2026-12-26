@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 from dataclasses import dataclass
+from types import SimpleNamespace
 import unittest
 
 from memora_checks import check
@@ -27,6 +28,31 @@ class LlamaIndexAdapterTest(unittest.TestCase):
                 {"question": "Second", "expected": None, "actual": None},
             ],
         )
+
+    def test_source_key_uses_first_hit_metadata_or_node_id(self):
+        hits = [
+            [NodeWithScore(SimpleNamespace(node_id="chunk-1", metadata={"file_name": "returns"}), 0.9),
+             NodeWithScore(SimpleNamespace(node_id="chunk-2", metadata={"file_name": "other"}), 0.8)],
+            [NodeWithScore(Node("shipping"), 0.8)],
+            [NodeWithScore(SimpleNamespace(node_id="billing", metadata={}), 0.8)],
+            [NodeWithScore(SimpleNamespace(node_id="support", metadata={"file_name": None}), 0.8)],
+            [],
+        ]
+        expected = ["returns", "shipping", "billing", "support", None]
+        questions = ["A", "B", "C", "D", "E"]
+        self.assertEqual(
+            to_cases(hits, expected, questions=questions, source_key="file_name"),
+            [{"question": q, "expected": e, "actual": e} for q, e in zip(questions, expected)],
+        )
+        self.assertEqual(to_cases(hits, expected, questions=questions)[0]["actual"], "chunk-1")
+
+    def test_source_key_rejects_malformed_metadata_and_ids(self):
+        for metadata in ([], {"file_name": ""}, {"file_name": True}):
+            with self.subTest(metadata=metadata), self.assertRaises(ValueError):
+                hits = [[NodeWithScore(SimpleNamespace(node_id="chunk", metadata=metadata), 0.8)]]
+                to_cases(hits, ["returns"], questions=["A"], source_key="file_name")
+        with self.assertRaises(ValueError):
+            to_cases([[]], [None], questions=["A"], source_key="")
 
     def test_stable_labels_work_with_paired_checks(self):
         before = to_cases([[NodeWithScore(Node("a"), 0.8)]], ["a"], questions=["A"])

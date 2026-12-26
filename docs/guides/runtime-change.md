@@ -4,6 +4,8 @@
 
 **Why the average did not warn you.** The same weights in a different precision give vectors that differ in the third or fourth decimal. For most questions that changes nothing. For the questions where two documents were nearly tied, it flips the order, and the first document a user sees is a different one. On 3,672 BEIR queries, swapping the 8-bit ONNX file of all-MiniLM-L6-v2 for the fp32 file of the same model moved Recall@10 from 0.504 to 0.503 and changed the first returned document on 363 queries; among the queries whose set of judged hits did not change at all, 388 had their first hit pushed down and 96 lost it from the top three. The per-corpus lines are in [`research/rank-v5/results.txt`](../../research/rank-v5/results.txt) and `score.py` there replays them offline.
 
+**Correction, December 26, 2026:** in one of the five datasets, ArguAna, most queries retrieve their own text, which usually holds first place before and after the change. Without it, Recall@10 moves from 0.511 to 0.509 and the first returned document changes on **579** queries instead of 363. Among the queries whose set of judged hits did not change, 397 have their first hit pushed down and 98 lose it from the top three. [Details](../../research/rank-v5/README.md#correction-december-26-2026)
+
 **Procedure.**
 
 1. Keep a fixed set of 20 to 200 questions with the stable ID of the source each should find, in the repo. If you do not have one, `memora-checks seed queries.jsonl --out questions.txt` picks the most asked from a log, with no model.

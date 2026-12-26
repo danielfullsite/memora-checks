@@ -192,6 +192,8 @@ Three changes that raised the total number of hits, and what happened to individ
 
 The first row uses SQuAD questions and the other two use five BEIR datasets. Each study includes its data, code and limitations. [All studies](lab/README.md)
 
+**Correction, December 26, 2026:** in one of the five datasets, ArguAna, most queries retrieve their own text, which takes one of the three places. Without it, the reranker loses **182** of 1,500 hits and gains 386, and the embedding change loses **323** of 1,799 and gains 376. Thanks to John6666, who [found it](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Details](research/rank-v4/README.md#correction-december-26-2026)
+
 ## Limitations
 
 - It checks which sources were retrieved, not whether the generated answer is correct.

@@ -32,7 +32,7 @@ jobs:
             python -m venv "$RUNNER_TEMP/venv-$1"
             # Install from inside each copy, so that "-e ." means that copy.
             (cd "$2" &&
-              "$RUNNER_TEMP/venv-$1/bin/pip" install --quiet memora-checks==0.1.14 -r requirements.txt &&
+              "$RUNNER_TEMP/venv-$1/bin/pip" install --quiet memora-checks==0.1.15 -r requirements.txt &&
               "$RUNNER_TEMP/venv-$1/bin/python" retrieval_check.py --aliases "$RUNNER_TEMP/$1.jsonl")
           }
           run before "$RUNNER_TEMP/before"

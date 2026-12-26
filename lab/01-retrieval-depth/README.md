@@ -23,6 +23,10 @@ El estudio analiza rankings publicados. Las etiquetas de relevancia pueden estar
 
 </details>
 
+## Correction, December 26, 2026
+
+ArguAna's queries are also documents in its collection, so most of them retrieve their own text, which is never judged relevant and takes one of the places. After dropping it from both lists, the top-three hits go from **1,799 to 1,852**, with **376 gained and 323 lost**. The conclusion doesn't change. The rest of this page keeps the published counts. [How it was found](../../research/rank-v4/README.md#correction-december-26-2026)
+
 ## Two ways to count the losses
 
 A query has a **hit** if at least one document judged relevant appears within the cutoff. Multiple relevant documents still give the query one hit. Increasing the cutoff means inspecting more entries in the same saved list.

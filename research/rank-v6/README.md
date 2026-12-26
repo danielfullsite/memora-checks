@@ -23,6 +23,23 @@ Per corpus the direction is not even one way. SciFact gained with every chunking
 
 Chunking also costs index size. At 64 tokens FiQA's 57,638 documents became 185,801 vectors; across the five corpora the index grew from 100,785 vectors to 376,548, 3.7 times the baseline.
 
+## Correction, December 26, 2026
+
+ArguAna's queries are also documents in its collection, so most of them retrieve their own text. In the baseline, 1,249 of its 1,401 queries have it in first place. It is never judged relevant. [How it was found](../rank-v4/README.md#correction-december-26-2026)
+
+These are the counts after dropping it from both lists. The saved lists hold 20 documents, so the next one fills the place. The other four corpora don't change.
+
+| Change | Recall@10 before → after | First result changed | First judged hit moved down | Left the top 3 |
+|---|---|---|---|---|
+| Read 256 tokens instead of 128 | 0.509 → 0.518 | 1,381 | 517 | 159 |
+| 64-token windows | 0.509 → 0.487 | **1,979** | 681 | 283 |
+| 128-token windows | 0.509 → 0.500 | 1,307 | 659 | 192 |
+| 256-token windows | 0.509 → 0.516 | 1,554 | 549 | 173 |
+
+The changes moved 36% to 54% of first results, instead of 23% to 35%, while recall@10 moved between −2.2 and +0.9 points. With 128-token windows, 659 queries see their first hit move later and 254 see it move earlier, among the 2,073 whose judged hits at 10 did not change. ArguAna still loses the most with 64-token windows (0.771 → 0.728; 429 first hits moved down against 227 up).
+
+The conclusions hold. Reading 256 tokens without windows still gives the best average, and 64-token windows still give the worst. The text, table and chart above keep the published counts. From the repository root, `python research/without_own_text.py` repeats this recount offline.
+
 ## Replay locally
 
 From research/rank-v6. The first command reads only the frozen rankings and needs the standard library (Python 3.11+).

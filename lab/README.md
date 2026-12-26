@@ -57,6 +57,8 @@ A LanceDB upgrade lost eight sources across 300 questions. A random sample of 20
 
 Switching from MiniLM-L6 to MPNet improved the total by 49 hits across 3,672 queries. It also left **318 previously successful queries without a relevant result in the first three**. Looking six results deep recovered 170 of them.
 
+**Correction, December 26, 2026:** in one of the five datasets, ArguAna, most queries retrieve their own text, which takes one of the three places. Without it, the reranker loses **182** of 1,500 hits and gains 386, and the embedding change loses **323** of 1,799 and gains 376. Thanks to John6666, who [found it](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Details](../research/rank-v4/README.md#correction-december-26-2026)
+
 [![Of 318 top-three losses, 170 regain a judged hit at six results, 260 at ten and 305 at twenty.](01-retrieval-depth/recovery.svg)](01-retrieval-depth/)
 
 [**Read Study 01**](01-retrieval-depth/) · [Offline explorer · ZIP · English and Spanish](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/01-retrieval-depth/memora-lab-01.zip) · [Browse the 96 results](01-retrieval-depth/results.csv)
