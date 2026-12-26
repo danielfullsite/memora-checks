@@ -1,0 +1,3 @@
+{"id": "semantic-rephrase", "relevant": ["s2"], "retrieved": ["s2", "x"]}
+{"id": "procedural-control", "relevant": ["p1"], "retrieved": ["p1"]}
+{"id": "episodic-expiry", "relevant": ["e2"], "retrieved": ["e2"]}
