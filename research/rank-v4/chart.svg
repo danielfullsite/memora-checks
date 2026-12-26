@@ -3,20 +3,20 @@
 <text x="230" y="28" font-size="18" font-weight="700" fill="#111">Same 3,672 BEIR queries, four retrieval changes</text>
 <text x="230" y="50" fill="#555">First judged hit moved down · of which it left the top three (queries with identical hit sets at 10)</text>
 <text x="218" y="88" text-anchor="end" fill="#111">Cross-encoder rerank</text>
-<rect x="230" y="70" width="650.0" height="26" fill="#f0b8b0"/>
-<rect x="230" y="70" width="281.0" height="26" fill="#c0392b"/>
-<text x="888.0" y="88" fill="#333">495 worse · 214 left top 3</text>
+<rect x="230" y="70" width="480.0" height="26" fill="#f0b8b0"/>
+<rect x="230" y="70" width="207.5" height="26" fill="#c0392b"/>
+<text x="718.0" y="88" fill="#333">495 worse · 214 left top 3</text>
 <text x="218" y="132" text-anchor="end" fill="#111">Bi-encoder rerank</text>
-<rect x="230" y="114" width="636.9" height="26" fill="#f0b8b0"/>
-<rect x="230" y="114" width="288.9" height="26" fill="#c0392b"/>
-<text x="874.9" y="132" fill="#333">485 worse · 220 left top 3</text>
+<rect x="230" y="114" width="470.3" height="26" fill="#f0b8b0"/>
+<rect x="230" y="114" width="213.3" height="26" fill="#c0392b"/>
+<text x="708.3" y="132" fill="#333">485 worse · 220 left top 3</text>
 <text x="218" y="176" text-anchor="end" fill="#111">Hybrid (RRF)</text>
-<rect x="230" y="158" width="407.1" height="26" fill="#f0b8b0"/>
-<rect x="230" y="158" width="187.8" height="26" fill="#c0392b"/>
-<text x="645.1" y="176" fill="#333">310 worse · 143 left top 3</text>
+<rect x="230" y="158" width="300.6" height="26" fill="#f0b8b0"/>
+<rect x="230" y="158" width="138.7" height="26" fill="#c0392b"/>
+<text x="538.6" y="176" fill="#333">310 worse · 143 left top 3</text>
 <text x="218" y="220" text-anchor="end" fill="#111">Dense</text>
-<rect x="230" y="202" width="505.6" height="26" fill="#f0b8b0"/>
-<rect x="230" y="202" width="252.1" height="26" fill="#c0392b"/>
-<text x="743.6" y="220" fill="#333">385 worse · 192 left top 3</text>
-<text x="230" y="270" fill="#777" font-size="12">Rerank arms keep Recall@10 identical by construction. Dense and hybrid change recall; shown for comparison. Source: results.txt</text>
+<rect x="230" y="202" width="373.3" height="26" fill="#f0b8b0"/>
+<rect x="230" y="202" width="186.2" height="26" fill="#c0392b"/>
+<text x="611.3" y="220" fill="#333">385 worse · 192 left top 3</text>
+<text x="230" y="270" fill="#777" font-size="12">Rerank arms keep Recall@10 identical by construction. Dense and hybrid change it. Source: results.txt</text>
 </svg>

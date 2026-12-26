@@ -9,7 +9,7 @@ Python 3.10 o superior, sin dependencias en tiempo de ejecución, sin cuenta ni 
 ## Pruébalo en funcionamiento
 
 ```sh
-python -m pip install memora-checks==0.1.10
+python -m pip install memora-checks==0.1.13
 memora-checks --demo
 ```
 
@@ -24,11 +24,11 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 Ejecuta esto una vez, desde la carpeta donde se ejecuta tu aplicación y en el mismo entorno, para que pueda importar tu código:
 
 ```sh
-python -m pip install memora-checks==0.1.10
+python -m pip install memora-checks==0.1.13
 memora-checks init
 ```
 
-Con uv: `uv run --with memora-checks==0.1.10 memora-checks init`
+Con uv: `uv run --with memora-checks==0.1.13 memora-checks init`
 
 Lee tu código sin ejecutarlo, lista las funciones que parecen ser tu búsqueda y pregunta cuál responde a tus usuarios. Sin terminal se detiene ahí: nómbrala con `--search module:function`. Luego llama a esa función, hasta 70 veces para las 12 preguntas por defecto, y escribe cuatro archivos. Nunca reemplaza uno que ya exista:
 
@@ -39,7 +39,7 @@ Lee tu código sin ejecutarlo, lista las funciones que parecen ser tu búsqueda 
 
 A partir de entonces, cada pull request nombra las preguntas que perdieron su fuente. Un borrador se nombra y no falla la verificación. Una pregunta que ya revisaste sí. Cuando el cambio sea intencional, guarda los nuevos resultados con `memora-checks run --accept`.
 
-- **Solo Python por ahora.** No configura proyectos TypeScript o JavaScript.
+- **¿Tu proyecto es TypeScript o JavaScript?** Usa el [mismo comando en npm](https://github.com/danielfullsite/memora-checks/tree/main/javascript).
 - **Eligió la función equivocada, o ninguna:** elige otra de la lista, o indica la tuya con `memora-checks init --search my_app.rag:search`
 - **Tu índice no está en git:** `memora-checks init --build "python ingest.py"`
 - **Tu búsqueda necesita una clave:** el flujo de trabajo lista los nombres a añadir como secretos del repositorio. Nunca escribe los valores. Cada ejecución hace cada pregunta una vez, por lo que un modelo de pago se factura por esa cantidad de llamadas. Las claves se ocultan de los mensajes que imprime, en la medida en que puede reconocerlas.
@@ -195,6 +195,6 @@ Esta distribución independiente está bajo licencia Apache-2.0; consulta LICENS
 
 ## Privacidad del CLI / CLI privacy
 
-Checks 0.1.10 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.13 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
 
-Checks 0.1.10 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.13 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.

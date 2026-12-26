@@ -20,6 +20,6 @@
 
 **What to do with the regressions.** Read them before fixing them. A question that regressed because the new model prefers a semantically closer but wrong document is a retrieval problem. One that regressed because the expected document was superseded is a label problem: update the label in a separate, reviewed change, not as part of the model swap.
 
-**Make it permanent.** Put step 5 in CI or pre-commit with the recipe in the [main README](../../README.md#make-the-check-part-of-your-next-release). The baseline file changes only when you approve a new one.
+**Make it permanent.** Put step 5 in CI or pre-commit with the recipe in the [main README](../guide.md#make-the-check-part-of-your-next-release). The baseline file changes only when you approve a new one.
 
 **Scope.** This checks which document comes first, or which documents are in the top k with the [ranked comparison](../../examples/ranked/). It does not measure the generated answer.

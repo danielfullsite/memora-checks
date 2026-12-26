@@ -39,7 +39,10 @@ def verify(npm_dir, pypi_dir):
     require(versions == [version], 'Python runtime version differs from project version')
     ref = os.environ.get('GITHUB_REF', '')
     if ref.startswith('refs/tags/'):
-        require(ref == f'refs/tags/v{newest}', f'Tag {ref} does not match v{newest}')
+        # The LangChain package has its own version and its own tag.
+        langchain = tomllib.loads((ROOT / 'integrations/langchain/pyproject.toml').read_text(encoding='utf-8'))['project']['version']
+        tags = [f'v{newest}', f'langchain-v{langchain}']
+        require(ref.removeprefix('refs/tags/') in tags, f'Tag {ref} does not match {" or ".join(tags)}')
 
     py_readme = (ROOT / 'python/README.md').read_text(encoding='utf-8')
     js_readme = (ROOT / 'javascript/README.md').read_text(encoding='utf-8')

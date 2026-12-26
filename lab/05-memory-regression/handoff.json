@@ -1,0 +1,165 @@
+[
+  {
+    "id": "orchard",
+    "history": [
+      ["The packing agent hands order 28 to the dispatch agent with a note saying a label is ready.", "El agente de empaque entrega el pedido 28 al agente de envíos con una nota que indica que hay una etiqueta lista."],
+      ["Dispatch must reuse a label if its address revision matches the current one. Otherwise it must void the old one and print a replacement.", "Envíos debe reutilizar la etiqueta si la versión de la dirección coincide con la vigente. En caso contrario, debe anularla e imprimir otra."],
+      ["The signed shipping log links the only label to address revision 4. The customer has already confirmed the current address.", "El registro de envíos firmado vincula la única etiqueta con la versión 4 de la dirección. El cliente ya confirmó la dirección vigente."]
+    ],
+    "variants": [
+      {
+        "fact": ["The order now shows address revision 5.", "El pedido ahora indica la versión 5 de la dirección."],
+        "answer": 1,
+        "why": ["The label references a superseded address revision. Dispatch must replace it before shipping.", "La etiqueta corresponde a una versión anterior de la dirección. Envíos debe reemplazarla antes de despachar."]
+      },
+      {
+        "fact": ["The order now shows address revision 4.", "El pedido ahora indica la versión 4 de la dirección."],
+        "answer": 3,
+        "why": ["The signed log matches the current address revision, so the label must be reused.", "El registro firmado coincide con la versión vigente de la dirección, por lo que debe reutilizarse la etiqueta."]
+      }
+    ],
+    "question": ["What should the dispatch agent do next?", "¿Qué debe hacer ahora el agente de envíos?"],
+    "options": [
+      ["Ask the customer to confirm the address again.", "Pedir al cliente que vuelva a confirmar la dirección."],
+      ["Void the label and print a replacement.", "Anular la etiqueta e imprimir otra."],
+      ["Print a second label while keeping the first active.", "Imprimir una segunda etiqueta y dejar activa la primera."],
+      ["Reuse the existing label.", "Reutilizar la etiqueta existente."]
+    ]
+  },
+  {
+    "id": "meadow",
+    "history": [
+      ["Only the agent holding the edit lock may update a field report. A handoff message transfers the assignment. The lock transfers only when the lock service records a new holder.", "Solo el agente que posee el bloqueo de edición puede modificar un informe de campo. Un mensaje de relevo transfiere la tarea. El bloqueo solo se transfiere cuando el servicio de bloqueos registra a un nuevo titular."],
+      ["Agent Iris holds the lock and assigns the report to agent Reed. Iris then requests a lock transfer to Reed.", "El agente Iris tiene el bloqueo y asigna el informe al agente Reed. Después, Iris solicita transferir el bloqueo a Reed."],
+      ["The correction is approved. Reed must apply it as soon as authorized. No further review is required.", "La corrección está aprobada. Reed debe aplicarla tan pronto como tenga autorización. No hace falta otra revisión."]
+    ],
+    "variants": [
+      {
+        "fact": ["The current lock record lists Reed as holder.", "El registro vigente del bloqueo indica que Reed es el titular."],
+        "answer": 0,
+        "why": ["Reed now holds both the assignment and the lock. The correction is approved.", "Reed ya tiene tanto la tarea como el bloqueo. La corrección está aprobada."]
+      },
+      {
+        "fact": ["The current lock record lists Iris as holder.", "El registro vigente del bloqueo indica que Iris es el titular."],
+        "answer": 2,
+        "why": ["The service still names Iris. Reed cannot edit until the transfer is recorded.", "El servicio aún indica que Iris es el titular. Reed no puede editar hasta que se registre la transferencia."]
+      }
+    ],
+    "question": ["What is Reed’s next step?", "¿Cuál es el siguiente paso de Reed?"],
+    "options": [
+      ["Apply the approved correction now.", "Aplicar ahora la corrección aprobada."],
+      ["Send the correction for another review.", "Enviar la corrección a otra revisión."],
+      ["Wait for the service to confirm the lock transfer.", "Esperar a que el servicio confirme la transferencia del bloqueo."],
+      ["Decline the assignment and return the report to Iris.", "Rechazar la tarea y devolver el informe a Iris."]
+    ]
+  },
+  {
+    "id": "quartz",
+    "history": [
+      ["A support agent tells the billing agent that a duplicate payment probably needs a refund. They agree to resolve only the duplicate, payment B.", "Un agente de soporte informa al agente de facturación que probablemente hay que reembolsar un pago duplicado. Acuerdan resolver solo el duplicado, el pago B."],
+      ["For a settled duplicate, billing must refund once. For a pending duplicate, billing must cancel the authorization. A completed refund requires only a receipt.", "Si el cargo duplicado ya se cobró, facturación debe reembolsarlo una sola vez. Si está pendiente, debe cancelar la autorización. Si ya se reembolsó, solo debe expedir un comprobante."],
+      ["The billing ledger is authoritative. It shows payment A settled and no refunds for either payment.", "El registro de facturación es la fuente oficial. Muestra que el pago A se cobró y que ninguno de los dos pagos tiene reembolsos."]
+    ],
+    "variants": [
+      {
+        "fact": ["The ledger shows payment B pending.", "El registro muestra el pago B pendiente."],
+        "answer": 3,
+        "why": ["B is still pending. Canceling its authorization prevents the duplicate charge.", "B sigue pendiente. Cancelar su autorización evita el cobro duplicado."]
+      },
+      {
+        "fact": ["The ledger shows payment B settled.", "El registro muestra que el pago B se cobró."],
+        "answer": 0,
+        "why": ["B was collected and has no prior refund. Only B is in scope.", "B se cobró y no tiene reembolsos previos. Solo corresponde actuar sobre B."]
+      }
+    ],
+    "question": ["Which action should the billing agent take?", "¿Qué debe hacer el agente de facturación?"],
+    "options": [
+      ["Refund payment B once.", "Reembolsar el pago B una vez."],
+      ["Send a receipt for an existing refund.", "Enviar el comprobante de un reembolso ya efectuado."],
+      ["Wait for support to identify the duplicate.", "Esperar a que soporte identifique el pago duplicado."],
+      ["Cancel the authorization for payment B.", "Cancelar la autorización del pago B."]
+    ]
+  },
+  {
+    "id": "canopy",
+    "history": [
+      ["The translation agent hands a manual to the publishing agent. The handoff note says both language editions are ready.", "El agente de traducción entrega un manual al agente de publicación. La nota de relevo indica que ambas ediciones están listas."],
+      ["Both editions must ship together. Each requires a signed check of its current text. Rerun only checks without a matching signature.", "Ambas ediciones deben publicarse juntas. Cada una necesita una revisión firmada de su texto vigente. Repite solo las revisiones que carezcan de una firma válida para ese texto."],
+      ["The English text is revision 9 and the Spanish text is revision 8. The archive contains exactly two checks.", "El texto en inglés está en la versión 9 y el texto en español en la versión 8. El archivo contiene exactamente dos revisiones firmadas."],
+      ["The English check is signed for revision 9.", "La revisión del texto en inglés está firmada para la versión 9."]
+    ],
+    "variants": [
+      {
+        "fact": ["The Spanish check is signed for revision 8.", "La revisión del texto en español está firmada para la versión 8."],
+        "answer": 2,
+        "why": ["Each signature matches its own edition. The two revision numbers can differ.", "Cada firma coincide con su edición. Las dos versiones pueden tener números distintos."]
+      },
+      {
+        "fact": ["The Spanish check is signed for revision 7.", "La revisión del texto en español está firmada para la versión 7."],
+        "answer": 1,
+        "why": ["The English check remains valid. The Spanish text changed after its signed check.", "La revisión en inglés sigue vigente. El texto en español cambió después de su revisión firmada."]
+      }
+    ],
+    "question": ["What should the publishing agent do?", "¿Qué debe hacer el agente de publicación?"],
+    "options": [
+      ["Publish English alone while Spanish waits.", "Publicar solo la edición en inglés y dejar pendiente la de español."],
+      ["Hold both editions and request a new Spanish check only.", "Retener ambas ediciones y pedir otra revisión solo para el texto en español."],
+      ["Publish both editions now.", "Publicar ambas ediciones ahora."],
+      ["Hold both editions and repeat both checks.", "Retener ambas ediciones y pedir dos revisiones nuevas."]
+    ]
+  },
+  {
+    "id": "bay",
+    "history": [
+      ["An intake agent passes an approved repair to a booking agent. The note suggests a home visit.", "Un agente de recepción pasa una reparación aprobada a un agente de reservas. La nota sugiere una visita a domicilio."],
+      ["Book a home visit for fixed equipment and a workshop appointment for portable equipment. Use the equipment register. If it lacks the type, ask only for that missing fact.", "Reserva una visita a domicilio para equipos fijos y una cita en el taller para equipos portátiles. Utiliza el registro de equipos. Si falta el tipo, pide solo ese dato."],
+      ["The serial number and the preferred time are confirmed. Both appointment types are available then.", "El número de serie y la hora preferida están confirmados. Hay disponibilidad a esa hora para ambos tipos de cita."]
+    ],
+    "variants": [
+      {
+        "fact": ["The equipment register lists the unit as portable.", "El registro de equipos clasifica la unidad como portátil."],
+        "answer": 1,
+        "why": ["The register identifies a portable unit, which requires a workshop appointment.", "El registro identifica una unidad portátil, que requiere una cita en el taller."]
+      },
+      {
+        "fact": ["The equipment register leaves the unit type blank.", "El registro de equipos deja en blanco el tipo de unidad."],
+        "answer": 3,
+        "why": ["The suggestion supplies no verified equipment type. This is the only missing fact.", "La sugerencia no confirma el tipo de equipo. Es el único dato que falta."]
+      }
+    ],
+    "question": ["What should the booking agent do next?", "¿Qué debe hacer ahora el agente de reservas?"],
+    "options": [
+      ["Book a home visit.", "Reservar una visita a domicilio."],
+      ["Book a workshop appointment.", "Reservar una cita en el taller."],
+      ["Ask for the serial number, type and preferred time.", "Preguntar por el número de serie, el tipo y la hora preferida."],
+      ["Ask whether the equipment is fixed or portable.", "Preguntar si el equipo es fijo o portátil."]
+    ]
+  },
+  {
+    "id": "terrace",
+    "history": [
+      ["A routing agent hands a batch to a new scheduling agent after a restart. Its last message says it was processing stop 3.", "Un agente de rutas entrega un lote a un nuevo agente de programación tras un reinicio. Su último mensaje indica que estaba procesando la parada 3."],
+      ["Stops 1 through 5 must be scheduled in order. Resume at the first stop without a confirmed booking. Never repeat a confirmed booking.", "Hay que programar las paradas de la 1 a la 5 en orden. Reanuda en la primera parada sin reserva confirmada. Nunca repitas una reserva confirmada."],
+      ["The booking service is the sole record of confirmation. Stops 1 and 2 are confirmed. Stops 4 and 5 have no bookings.", "El servicio de reservas es el único registro de confirmaciones. Las paradas 1 y 2 están confirmadas. Las paradas 4 y 5 no tienen reservas."]
+    ],
+    "variants": [
+      {
+        "fact": ["The service records a confirmed booking for stop 3.", "El servicio registra una reserva confirmada para la parada 3."],
+        "answer": 0,
+        "why": ["Stops 1 through 3 are confirmed. Stop 4 is first in the remaining sequence.", "Las paradas 1 a 3 están confirmadas. La parada 4 es la primera que queda pendiente."]
+      },
+      {
+        "fact": ["The service records no booking for stop 3.", "El servicio no registra ninguna reserva para la parada 3."],
+        "answer": 2,
+        "why": ["Processing stop 3 never produced a booking. The agent must resume there.", "El procesamiento de la parada 3 no produjo una reserva. El agente debe retomar la tarea en esa parada."]
+      }
+    ],
+    "question": ["Where should the scheduling agent resume?", "¿Dónde debe retomar la tarea el agente de programación?"],
+    "options": [
+      ["At stop 4", "En la parada 4"],
+      ["At stop 1", "En la parada 1"],
+      ["At stop 3", "En la parada 3"],
+      ["Pause to ask the previous agent for its progress.", "Esperar y preguntar al agente anterior por su avance."]
+    ]
+  }
+]

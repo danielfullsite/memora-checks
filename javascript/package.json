@@ -1,6 +1,6 @@
 {
   "name": "memora-checks",
-  "version": "0.1.11",
+  "version": "0.1.13",
   "license": "Apache-2.0",
   "homepage": "https://memora.services/developers#node",
   "keywords": [
@@ -11,6 +11,8 @@
     "evaluation",
     "vector-search",
     "embeddings",
+    "reranking",
+    "recall",
     "ci",
     "ai-agents",
     "agent-memory"
@@ -65,6 +67,8 @@
     "src/evaluate.js",
     "src/paired.js",
     "src/ranked.js",
+    "src/seed.js",
+    "src/ranked-html.js",
     "LICENSE",
     "NOTICE"
   ]

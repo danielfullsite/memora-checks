@@ -77,3 +77,5 @@ Run the tests with `python -m unittest` in this folder.
 ---
 
 **En español:** guarda una corrida antes y otra después de tu cambio, y el script te dice qué preguntas perdieron su fuente. No sube nada ni pide cuenta.
+
+[`report.html`](report.html) is the `--format html` output for the built-in `--demo` data, regenerated with `memora-checks --demo --format html --output examples/ranked/report.html`. [Open it in the browser.](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/ranked/report.html)

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630"
+ font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" role="img" aria-labelledby="title">
+<title id="title">¿Lo publicarías? 50 tareas de vuelos · 4 intentos por tarea y agente</title>
+<defs><linearGradient id="sky" x1="0" x2="1" y1="0" y2="0.6">
+<stop stop-color="#332178"/><stop offset="1" stop-color="#683ae7"/></linearGradient></defs>
+<rect width="1200" height="630" rx="22" fill="#f7f7fc"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" x="42" y="23" width="64" height="64" role="img" aria-label="Memora">
+  <defs>
+    <linearGradient id="memora-violet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop stop-color="#a88aff"/>
+      <stop offset="1" stop-color="#552fe8"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#memora-violet)" stroke-width="76" fill="none"
+    d="M512 112a184 400 0 1 1 0 800a184 400 0 1 1 0-800Z
+       M858.41016 312a184 400 60 1 1-692.82032 400a184 400 60 1 1 692.82032-400Z
+       M165.58984 312a184 400-60 1 1 692.82032 400a184 400-60 1 1-692.82032-400Z"/>
+</svg>
+<text x="115" y="67" font-size="35" font-weight="700" fill="#1c1933">Memora</text>
+<text x="290" y="65" font-size="26" font-weight="600" fill="#5832c6">Benchmark Lab 04</text>
+<text x="1150" y="65" text-anchor="end" font-size="23" fill="#57566f">τ²-bench · Simulaciones de junio de 2025</text>
+<text x="49" y="167" font-size="71" font-weight="700" letter-spacing="-1.8" fill="#1c1933">¿Lo publicarías?</text>
+<text x="52" y="216" font-size="30" fill="#57566f">50 tareas de vuelos · 4 intentos por tarea y agente</text>
+<rect x="50" y="252" width="1100" height="244" fill="url(#sky)" rx="24"/>
+<path d="M442 397 Q600 227 758 397" stroke="#d6c4ff" stroke-width="3" fill="none" stroke-dasharray="10 8"/>
+<path fill="white" d="M567 308 l9 0 10 9 11 0 -14 -26 10 0 21 26 14 0 q9 0 12 6 -3 6 -12 6 h-14 l-21 26 h-10 l14 -26 h-11 l-10 9 h-9 l5 -15Z"/>
+<g text-anchor="middle" fill="white">
+<text x="295" y="308" font-size="31" font-weight="600">Agente A</text>
+<text x="295" y="412" font-size="116" font-weight="700">50%</text>
+<text x="295" y="465" font-size="27">100 de 200 aciertos</text></g>
+<g text-anchor="middle" fill="white">
+<text x="905" y="308" font-size="31" font-weight="600">Agente B</text>
+<text x="905" y="412" font-size="116" font-weight="700">59%</text>
+<text x="905" y="465" font-size="27">118 de 200 aciertos</text></g>
+<text x="50" y="557" font-size="34" font-weight="700" fill="#5832c6">¿Publicar B o revisar primero?</text>
+<text x="50" y="602" font-size="24" fill="#57566f">github.com/danielfullsite/memora-checks/tree/main/lab/04-would-you-ship</text>
+</svg>

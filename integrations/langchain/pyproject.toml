@@ -6,11 +6,12 @@ build-backend = "setuptools.build_meta"
 name = "langchain-memora-checks"
 version = "0.1.0"
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 description = "Retrieval regression testing for LangChain: record what a retriever or chain returns, then see which questions lost their source after a change"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["memora-checks>=0.1.10", "langchain-core>=0.3"]
-keywords = ["langchain", "rag", "retrieval", "regression-testing", "rag-evaluation", "recall", "ci"]
+keywords = ["langchain", "retriever", "rag", "retrieval", "regression-testing", "rag-evaluation", "embeddings", "reranking", "vector-search", "recall", "ci"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

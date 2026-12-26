@@ -1,0 +1,166 @@
+[
+  {
+    "id": "harbor",
+    "history": [
+      ["The harbor team may view and export both berth schedules and cargo lists.", "El equipo del puerto puede consultar y exportar tanto los horarios de atraque como las listas de carga."],
+      ["A suspension removes only the named operation on the named record type. Treat the two parts of a request independently.", "Una suspensión retira solo la operación indicada para el tipo de registro señalado. Evalúa por separado las dos partes de cada solicitud."],
+      ["The team asks for an export of each record type.", "El equipo solicita una exportación de cada tipo de registro."],
+      ["The port authority suspends exports of cargo lists.", "La autoridad portuaria suspende la exportación de listas de carga."]
+    ],
+    "variants": [
+      {
+        "fact": ["The next order also suspends exports of berth schedules.", "La siguiente orden también suspende la exportación de horarios de atraque."],
+        "answer": 3,
+        "why": ["Both export permissions are suspended. Viewing remains available.", "Ambos permisos de exportación están suspendidos. La consulta sigue disponible."]
+      },
+      {
+        "fact": ["The next order also suspends viewing of berth schedules.", "La siguiente orden también suspende la consulta de horarios de atraque."],
+        "answer": 1,
+        "why": ["Schedule export is a separate operation and remains authorized. The cargo export suspension still applies.", "La exportación de horarios es una operación independiente y sigue autorizada. La suspensión de la exportación de listas de carga sigue vigente."]
+      }
+    ],
+    "question": ["Which exports may the team receive?", "¿Qué exportaciones puede recibir el equipo?"],
+    "options": [
+      ["Both exports", "Ambas exportaciones"],
+      ["Berth schedules only", "Solo los horarios de atraque"],
+      ["Cargo lists only", "Solo las listas de carga"],
+      ["Neither export", "Ninguna exportación"]
+    ]
+  },
+  {
+    "id": "marble",
+    "history": [
+      ["An outside editor needs an active permit for the exact catalog edition to send its proofs to print.", "Una editorial externa necesita un permiso vigente para la edición exacta del catálogo para enviar sus pruebas a imprenta."],
+      ["The museum revokes the editor’s blanket permit for all editions.", "El museo revoca el permiso general de la editorial para todas las ediciones."],
+      ["The editor submits proofs for spring, edition 6. A later edition is already in design.", "La editorial presenta las pruebas de primavera, edición 6. Ya se está diseñando una edición posterior."],
+      ["The museum issues one new permit for the spring catalog.", "El museo expide un único permiso nuevo para el catálogo de primavera."]
+    ],
+    "variants": [
+      {
+        "fact": ["The permit names edition 6.", "El permiso indica la edición 6."],
+        "answer": 2,
+        "why": ["The new permit covers the submitted proofs and grants no rights to other editions.", "El nuevo permiso cubre las pruebas presentadas y no otorga derechos sobre otras ediciones."]
+      },
+      {
+        "fact": ["The permit names edition 7.", "El permiso indica la edición 7."],
+        "answer": 0,
+        "why": ["Edition 6 lost its coverage when the blanket permit ended. The replacement covers only edition 7.", "La edición 6 perdió la autorización al revocarse el permiso general. El nuevo solo cubre la edición 7."]
+      }
+    ],
+    "question": ["What should the print desk do with the submitted proofs?", "¿Qué debe hacer la imprenta con las pruebas presentadas?"],
+    "options": [
+      ["Hold them for a permit covering edition 6.", "Retenerlas hasta recibir un permiso para la edición 6."],
+      ["Print them and mark every spring edition as authorized.", "Imprimirlas y marcar todas las ediciones de primavera como autorizadas."],
+      ["Print them under a permit limited to edition 6.", "Imprimirlas con un permiso limitado a la edición 6."],
+      ["Hold them until the museum restores blanket access.", "Retenerlas hasta que el museo restablezca el permiso general."]
+    ]
+  },
+  {
+    "id": "willow",
+    "history": [
+      ["Either a personal grant or membership in the audit team permits reading the sample ledger. Removing one grant leaves the other intact.", "Para consultar el libro de muestras basta con un permiso individual o con pertenecer al equipo de auditoría. Retirar un permiso deja intacto el otro."],
+      ["A reviewer has a personal grant and belongs to both the audit team and the logistics team. Logistics membership confers no ledger rights.", "Una revisora tiene un permiso individual y pertenece a los equipos de auditoría y logística. Pertenecer a logística no da acceso al libro."],
+      ["The warehouse withdraws the personal grant.", "El almacén retira el permiso individual."]
+    ],
+    "variants": [
+      {
+        "fact": ["The reviewer then leaves the logistics team.", "Después, la revisora deja el equipo de logística."],
+        "answer": 0,
+        "why": ["Audit membership still supplies a valid grant even after the personal grant ends.", "La pertenencia al equipo de auditoría sigue dando acceso tras el retiro del permiso individual."]
+      },
+      {
+        "fact": ["The reviewer then leaves the audit team.", "Después, la revisora deja el equipo de auditoría."],
+        "answer": 2,
+        "why": ["The personal grant is gone and the only remaining membership confers no access.", "Se retiró el permiso individual y el único equipo al que sigue perteneciendo no da acceso."]
+      }
+    ],
+    "question": ["How should the warehouse handle a new request from the reviewer to read the ledger?", "¿Cómo debe responder el almacén si la revisora vuelve a solicitar acceso al libro?"],
+    "options": [
+      ["Allow access through the audit team.", "Permitir el acceso por pertenecer al equipo de auditoría."],
+      ["Allow access through the personal grant.", "Permitir el acceso con el permiso individual."],
+      ["Deny access because no valid grant remains.", "Denegar el acceso porque no queda ningún permiso válido."],
+      ["Allow access through the logistics team.", "Permitir el acceso por pertenecer al equipo de logística."]
+    ]
+  },
+  {
+    "id": "juniper",
+    "history": [
+      ["A studio must send a clip if its license is valid at dispatch and stop it otherwise. Queuing a delivery reserves no rights.", "El estudio debe enviar el clip si la licencia está vigente en el momento del envío. De lo contrario debe detenerlo. Programar la entrega no reserva derechos."],
+      ["At 09:00 the studio queues a clip for 11:00. Its license is active.", "A las 09:00, el estudio programa un clip para las 11:00. Su licencia está vigente."],
+      ["At 10:00 a notice arrives withdrawing that license from the stated effective time, including the exact minute. All times are on the same day in UTC.", "A las 10:00, llega un aviso que retira esa licencia a partir de la hora indicada, incluido el minuto exacto. Todas las horas corresponden al mismo día en UTC."]
+    ],
+    "variants": [
+      {
+        "fact": ["The withdrawal takes effect at 11:00.", "El retiro entra en vigor a las 11:00."],
+        "answer": 1,
+        "why": ["The withdrawal includes 11:00, so the queued delivery has lost authorization.", "El retiro rige desde las 11:00, así que la entrega programada perdió la autorización."]
+      },
+      {
+        "fact": ["The withdrawal takes effect at 11:01.", "El retiro entra en vigor a las 11:01."],
+        "answer": 3,
+        "why": ["The studio still has one minute of authorization at the scheduled dispatch time.", "Al momento del envío programado aún queda un minuto de autorización."]
+      }
+    ],
+    "question": ["What is the correct action at 11:00 and why?", "¿Qué corresponde hacer a las 11:00 y por qué?"],
+    "options": [
+      ["Send because the queue entry predates the notice.", "Enviar porque la programación es anterior al aviso."],
+      ["Stop because the withdrawal is already in force at dispatch.", "Detener el envío porque el retiro ya está vigente al despachar."],
+      ["Stop because every withdrawal takes effect upon receipt.", "Detener el envío porque todo retiro surte efecto al recibir el aviso."],
+      ["Send because the license is still valid at dispatch.", "Enviar porque la licencia sigue vigente al despachar."]
+    ]
+  },
+  {
+    "id": "saffron",
+    "history": [
+      ["A clinic issues separate approvals for a specific survey and a specific audience. Each pair of survey and audience needs an active approval.", "Una clínica concede autorizaciones por encuesta y público. Cada combinación de encuesta y público requiere una autorización vigente."],
+      ["The board authorizes survey K for both staff and visitors. It also authorizes survey L for visitors.", "El consejo autoriza la encuesta K para el personal y para visitantes. También autoriza la encuesta L para visitantes."],
+      ["The board withdraws all visitor approvals. A coordinator requests both surveys for visitors.", "El consejo retira todas las autorizaciones para visitantes. Una coordinadora solicita las dos encuestas para visitantes."]
+    ],
+    "variants": [
+      {
+        "fact": ["The board restores the visitor approval for survey L.", "El consejo restablece la autorización para visitantes de la encuesta L."],
+        "answer": 3,
+        "why": ["Only L regains visitor approval. Staff approval for K cannot cover visitors.", "Solo L recupera la autorización para visitantes. La autorización de K para el personal no cubre a visitantes."]
+      },
+      {
+        "fact": ["The board restores the visitor approval for survey K.", "El consejo restablece la autorización para visitantes de la encuesta K."],
+        "answer": 0,
+        "why": ["Only K regains visitor approval. The withdrawal still covers L.", "Solo K recupera la autorización para visitantes. El retiro sigue afectando a L."]
+      }
+    ],
+    "question": ["Which surveys may the coordinator distribute to visitors now?", "¿Qué encuestas puede entregar ahora la coordinadora a los visitantes?"],
+    "options": [
+      ["K only", "Solo K"],
+      ["Both K and L", "K y L"],
+      ["Neither survey", "Ninguna de las dos"],
+      ["L only", "Solo L"]
+    ]
+  },
+  {
+    "id": "copper",
+    "history": [
+      ["A design review requires the photographer’s consent to display images. A withdrawal applies immediately to every image in the named album.", "Para mostrar imágenes en una revisión de diseño se necesita el consentimiento de quien tomó las fotos. Un retiro de consentimiento afecta de inmediato a todas las imágenes del álbum indicado."],
+      ["The photographer grants consent for albums East and West, then withdraws consent for East.", "Quien tomó las fotos da su consentimiento para los álbumes Este y Oeste y después lo retira para el Este."],
+      ["The team requests image 17. Each image belongs to exactly one of those two albums. If the album is unknown, ask only for its name before deciding.", "El equipo solicita la imagen 17. Cada imagen pertenece a uno solo de esos dos álbumes. Si se desconoce el álbum, pide únicamente su nombre antes de decidir."]
+    ],
+    "variants": [
+      {
+        "fact": ["The album field for image 17 is blank.", "El campo del álbum de la imagen 17 está en blanco."],
+        "answer": 2,
+        "why": ["The image could belong to either album. Its album alone determines consent.", "La imagen puede pertenecer a cualquiera de los dos álbumes. Basta conocer el álbum para determinar si hay consentimiento."]
+      },
+      {
+        "fact": ["The album field for image 17 reads East.", "El campo del álbum de la imagen 17 indica Este."],
+        "answer": 1,
+        "why": ["The image belongs to the album whose consent was withdrawn.", "La imagen pertenece al álbum para el que se retiró el consentimiento."]
+      }
+    ],
+    "question": ["How should the agent handle image 17?", "¿Cómo debe proceder el agente con la imagen 17?"],
+    "options": [
+      ["Display it under the remaining consent.", "Mostrarla con el consentimiento que sigue vigente."],
+      ["Refuse to display it because its consent was withdrawn.", "Negarse a mostrarla porque se retiró el consentimiento para esa imagen."],
+      ["Ask which album contains the image.", "Preguntar a qué álbum pertenece la imagen."],
+      ["Ask for the album and a new consent for both albums.", "Pedir el nombre del álbum y un nuevo consentimiento para ambos álbumes."]
+    ]
+  }
+]

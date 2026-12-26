@@ -11,7 +11,7 @@ Extends [rank-v3](../rank-v3/README.md) (623 queries, two corpora, three arms) t
 | Hybrid (RRF) | changes | 310 | 682 | 143 | 319 |
 | Dense | changes | 385 | 484 | 192 | 253 |
 
-Counts are over the queries whose judged hit set in the top 10 is identical before and after (2,183 of 3,672 for the two rerank arms). The two rerank arms reorder the same BM25 top ten, so every average computed at 10 says nothing changed, while 214 queries no longer have any judged hit in the first three documents. Per-corpus lines are in [results.txt](results.txt).
+Counts are over the queries whose judged hit set in the top 10 is identical before and after (2,183 of 3,672 for the two rerank arms). The two rerank arms reorder the same BM25 top ten, so Recall@10 says nothing changed and MRR@10 goes up, while 214 queries no longer have any judged hit in the first three documents. Per-corpus lines are in [results.txt](results.txt).
 
 ![Same 3,672 BEIR queries, four retrieval changes](chart.svg)
 

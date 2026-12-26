@@ -9,6 +9,7 @@ import io
 import json
 import os
 import sys
+from html import escape
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 
@@ -265,6 +266,8 @@ def compare_runs(before: list[dict], after: list[dict], k: int) -> dict:
 
 
 # Two made-up questions: one source falls out of the first two results, another one comes in.
+NEXT = ("Two made-up questions. Your own: memora-checks before.jsonl after.jsonl --k 5\n"
+        "Docs, examples and source: https://github.com/danielfullsite/memora-checks")
 DEMO = (
     {"refund window?": (["returns-v2"], ["returns-v2", "faq"], False, None),
      "download an invoice?": (["billing"], ["faq", "terms", "billing"], False, None)},
@@ -343,6 +346,213 @@ def _csv_report(result: dict, before: list[dict], after: list[dict]) -> str:
     return output.getvalue().removesuffix("\n")
 
 
+_HTML_STYLE = """
+:root{--ink:#1c1c1c;--muted:#6b6b6b;--line:#e3e3e3;--worse:#b3261e;--better:#1b6e3a;--mark:#fff3b0;--bg:#fafaf8}
+body{font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:32px 24px;max-width:1100px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.counts div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;min-width:96px}
+.counts b{display:block;font-size:20px}.counts span{color:var(--muted);font-size:13px}
+.worse b{color:var(--worse)}.better b{color:var(--better)}
+.case{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;background:#fff;padding:12px 14px;margin:10px 0}
+.case.worse,.case.mixed{border-left-color:var(--worse)}.case.better{border-left-color:var(--better)}.case.lower{border-left-color:#c77d00}
+.case h3{margin:0 0 2px;font-size:15px;font-weight:600}.case .why{color:var(--muted);font-size:13px;margin:0 0 10px}
+.tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#eee;margin-right:8px;vertical-align:middle}
+.worse .tag,.mixed .tag{background:#fbe4e2;color:var(--worse)}.better .tag{background:#dff1e4;color:var(--better)}.lower .tag{background:#fdebd0;color:#8a5600}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.side h4{margin:0 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+ol{margin:0;padding-left:26px}li{padding:2px 4px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+li.hit{background:var(--mark)}li.gone{color:var(--muted);text-decoration:line-through}.none{color:var(--muted);font-style:italic}
+.exp{font-size:13px;color:var(--muted);margin:8px 0 0}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f1f1ef;font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:12px}summary{cursor:pointer;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;margin-top:40px}
+"""
+
+
+def _html_list(items: list, targets: set, other: set, k: int) -> str:
+    if not items:
+        return '<p class="none">nothing returned</p>'
+    out = []
+    for i, source in enumerate(items[:k], 1):
+        cls = "hit" if source in targets else "gone" if source not in other and not targets else ""
+        out.append(f'<li class="{cls}" title="rank {i}">{escape(str(source))}</li>')
+    more = f'<p class="none">+ {len(items) - k} beyond k</p>' if len(items) > k else ""
+    return f"<ol>{''.join(out)}</ol>{more}"
+
+
+def _html_why(kind: str, case: dict) -> str:
+    bits = []
+    if case.get("abstain"):
+        bits.append("should abstain, now returns a source")
+    for item in case.get("lost", []):
+        bits.append("a hit before, a miss now" if item["source"] == "(hit)" else f"lost {item['source']} ({_where(item['before'])} → {_where(item['after'])})")
+    for item in case.get("found", []):
+        bits.append(f"found {item['source']} ({_where(item['before'])} → {_where(item['after'])})")
+    for item in case.get("lower", []):
+        bits.append(f"{item['source']} moved rank {item['before']} → {item['after']}")
+    return escape("; ".join(bits)) or escape(kind)
+
+
+def html_report(result: dict, before: list[dict], after: list[dict], *, title: str = "Retrieval comparison") -> str:
+    """Render a comparison as one HTML document. before and after are the runs given to compare_runs."""
+    k = result["k"]
+    runs = [*before, *after]
+    first_before, first_after = before[0], after[0]
+    parts = [f"<!doctype html><html lang=en><meta charset=utf-8><title>{escape(title)}</title><style>{_HTML_STYLE}</style><body>"]
+    parts.append(f"<h1>{escape(title)}</h1>")
+    sub = []
+    if result["scored"]:
+        sub.append(f"recall@{k}: {result['recall_before']} before, {result['recall_after']} after ({result['scored']} questions)")
+    if "runs" in result:
+        sub.append(f"{result['runs'][0]} runs before, {result['runs'][1]} after")
+    parts.append(f'<p class="sub">{escape(" · ".join(sub)) or "no scored questions"}</p>')
+    parts.append('<div class="counts">')
+    for kind in ("worse", "better", "mixed", "lower"):
+        parts.append(f'<div class="{kind}"><b>{len(result[kind])}</b><span>{kind}</span></div>')
+    if result["unlabeled"]:
+        parts.append(f'<div><b>{len(result["changed"])}</b><span>of {result["unlabeled"]} unlabeled changed</span></div>')
+    for key in ("unstable", "new", "gone"):
+        if result.get(key):
+            parts.append(f'<div><b>{len(result[key])}</b><span>{key}</span></div>')
+    parts.append("</div>")
+
+    shown = 0
+    for kind in ("worse", "mixed", "lower", "better"):
+        for case in result[kind]:
+            key = case["id"]
+            exp = next((run[key][0] for run in runs if key in run and run[key][0] is not None), []) or []
+            targets = set(exp)
+            b = first_before.get(key, (None, [], False, None))[1]
+            a = first_after.get(key, (None, [], False, None))[1]
+            if shown == 0:
+                parts.append("<h2>Questions that changed</h2>")
+            shown += 1
+            parts.append(f'<div class="case {kind}"><h3><span class="tag">{kind}</span>{escape(key)}</h3>')
+            parts.append(f'<p class="why">{_html_why(kind, case)}</p><div class="side">')
+            parts.append(f"<div><h4>before</h4>{_html_list(b, targets, set(a[:k]), k)}</div>")
+            parts.append(f"<div><h4>after</h4>{_html_list(a, targets, set(b[:k]), k)}</div></div>")
+            if exp:
+                parts.append(f'<p class="exp">expected: {escape(", ".join(map(str, exp)))}</p>')
+            parts.append("</div>")
+    if result["unlabeled"] and result["changed"]:
+        parts.append(f"<h2>Unlabeled questions whose first {k} results changed</h2>")
+        for case in result["changed"]:
+            key = case["id"]
+            b = first_before.get(key, (None, [], False, None))[1]
+            a = first_after.get(key, (None, [], False, None))[1]
+            parts.append(f'<div class="case"><h3><span class="tag">changed</span>{escape(key)}</h3><div class="side">')
+            parts.append(f"<div><h4>before</h4>{_html_list(b, set(), set(a[:k]), k)}</div>")
+            parts.append(f"<div><h4>after</h4>{_html_list(a, set(), set(b[:k]), k)}</div></div></div>")
+    if shown == 0 and not result["changed"]:
+        parts.append("<h2>No question changed</h2>")
+
+    status = {case["id"]: kind for kind in ("worse", "better", "mixed", "lower") for case in result[kind]}
+    status.update({case["id"]: "changed" for case in result["changed"]})
+    unstable = set(result.get("unstable", []))
+    rows = []
+    for key in first_before:
+        if key not in first_after:
+            continue
+        exp = next((run[key][0] for run in runs if run[key][0] is not None), []) or []
+        targets, abstain = set(exp), first_before[key][2]
+        state = status.get(key, "unstable" if key in unstable else "same" if (targets or abstain) else "")
+        ranks = []
+        for side in (before, after):
+            first = {next((i for i, s in enumerate(run[key][1], 1) if s in targets), None) for run in side}
+            ranks.append(first.pop() if len(first) == 1 else None)
+        ranks = ["" if r is None else r for r in ranks]
+        rows.append(f"<tr><td>{escape(key)}</td><td>{escape(state)}</td><td class=n>{ranks[0]}</td><td class=n>{ranks[1]}</td></tr>")
+    parts.append(f"<details><summary>All {len(rows)} questions</summary><table><tr><th>question</th><th>status</th>"
+                 f"<th>first relevant rank before</th><th>after</th></tr>{''.join(rows)}</table></details>")
+    parts.append("<footer>memora-checks · highlighted = a relevant source · struck = left the top k</footer></body></html>")
+    return "".join(parts)
+
+
+def _against(args, fields: dict, k: int) -> int:
+    """One baseline, several candidates: a table, then what got worse in each."""
+    labels = args.labels.split(",") if args.labels else [Path(name).stem for name in args.against]
+    if len(labels) != len(args.against) or len(set(labels)) != len(labels):
+        raise ValueError("--labels needs one distinct name per --against file")
+    base_files = _files(args.before)
+    base = [load(file, fields) for file in base_files]
+    rows, lines, everywhere, pages = [], [], None, []
+    for label, name in zip(labels, args.against):
+        files = _files(name)
+        if args.same:
+            _same([*base_files, *files], fields, args.same.split(","))
+        runs = base, [load(file, fields) for file in files]
+        extra = {}
+        if args.common:
+            *runs, extra = shared(*runs)
+        result = {**compare_runs(*runs, k), **extra}
+        rows.append((label, result))
+        ids = {case["id"] for kind in ("worse", "mixed") for case in result[kind]}
+        everywhere = ids if everywhere is None else everywhere & ids
+        pages.append((label, result, runs))
+    width = max(len("candidate"), *(len(label) for label in labels))
+    lines.append(f"baseline {args.before}, {len(rows)} candidates, {rows[0][1]['scored']} scored questions")
+    lines.append(f"{'candidate':<{width}}  {'recall@' + str(k):<18}  worse  better  mixed  lower")
+    for label, r in rows:
+        recall = f"{r['recall_before']} to {r['recall_after']}" if r["scored"] else "-"
+        lines.append(f"{label:<{width}}  {recall:<18}  {len(r['worse']):>5}  {len(r['better']):>6}  {len(r['mixed']):>5}  {len(r['lower']):>5}")
+    if everywhere:
+        names = sorted(everywhere)
+        lines.append(f"worse in every candidate: {len(names)}: " + ", ".join(names[:10]) + (", ..." if len(names) > 10 else ""))
+    for label, r in rows:
+        bad = [line for line in text(r).splitlines() if line.startswith(("  WORSE", "  MIXED"))]
+        if bad:
+            lines.append(f"{label}:")
+            lines.extend(bad)
+    plain = "\n".join(lines)
+    if args.json:
+        report = json.dumps({"k": k, "baseline": args.before, "candidates": [{"label": label, **r} for label, r in rows]}, ensure_ascii=False)
+    elif args.format == "csv":
+        out = io.StringIO(newline="")
+        writer = csv.writer(out, quoting=csv.QUOTE_ALL, lineterminator="\n")
+        writer.writerow(["candidate", "recall_before", "recall_after", "worse", "better", "mixed", "lower"])
+        for label, r in rows:
+            writer.writerow([label, r["recall_before"], r["recall_after"], len(r["worse"]), len(r["better"]), len(r["mixed"]), len(r["lower"])])
+        report = out.getvalue().removesuffix("\n")
+    elif args.format == "html":
+        bodies = [html_report(r, *runs, title=f"{args.before} vs {label}").partition("<body>")[2].rpartition("</body>")[0]
+                  for label, r, runs in pages]
+        table = "".join(f"<tr><td>{escape(label)}</td><td class=n>{r['recall_before']}</td><td class=n>{r['recall_after']}</td>"
+                        f"<td class=n>{len(r['worse'])}</td><td class=n>{len(r['better'])}</td><td class=n>{len(r['mixed'])}</td>"
+                        f"<td class=n>{len(r['lower'])}</td></tr>" for label, r in rows)
+        report = (f"<!doctype html><html lang=en><meta charset=utf-8><title>{escape(args.before)}: {len(rows)} candidates</title>"
+                  f"<style>{_HTML_STYLE}</style><body><h1>{escape(args.before)} against {len(rows)} candidates</h1>"
+                  f"<table><tr><th>candidate</th><th>recall@{k} before</th><th>after</th><th>worse</th><th>better</th><th>mixed</th>"
+                  f"<th>lower</th></tr>{table}</table>" + "".join(f"<hr>{body}" for body in bodies) + "</body></html>")
+    else:
+        report = plain
+    if args.github_summary:
+        if not os.environ.get("GITHUB_STEP_SUMMARY"):
+            raise ValueError("--github-summary needs GITHUB_STEP_SUMMARY")
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
+            summary.write(f"## Candidates against {args.before}\n\n````text\n{plain}\n````\n")
+    _emit(report, args.output)
+    worst = max(len(r["worse"]) + len(r["mixed"]) for _, r in rows)
+    return int(not args.report_only and worst > args.max_lost)
+
+
+def _render(fmt: str, result: dict, before: list[dict], after: list[dict], plain: str) -> str:
+    if fmt == "csv":
+        return _csv_report(result, before, after)
+    if fmt == "html":
+        return html_report(result, before, after)
+    return plain
+
+
+def _emit(report: str, output: str | None) -> None:
+    if output:
+        Path(output).write_text(report + "\n", encoding="utf-8")
+        return
+    print(report)
+
+
 def _files(name: str) -> list[Path]:
     """One file, or every run in a folder."""
     path = Path(name)
@@ -385,21 +595,33 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser.add_argument("--report-only", action="store_true", help="exit 0 whatever got worse")
     parser.add_argument("--github-summary", action="store_true", help="also write the report to the job summary")
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--format", choices=("text", "csv"), default="text", help="ranked report output format")
+    parser.add_argument("--format", choices=("text", "csv", "html"), default="text", help="ranked report output format")
+    parser.add_argument("--output", help="write the report to this file instead of stdout (needed for html)")
+    parser.add_argument("--against", nargs="+", metavar="FILE", help="compare the first file with each of these, side by side")
+    parser.add_argument("--labels", help="names for the --against files, comma separated (default: file names)")
     args = parser.parse_args(argv)
-    if args.json and args.format == "csv":
-        parser.error("choose --json or --format csv, not both")
+    if args.against and args.after:
+        parser.error("with --against, name one baseline and put every candidate after --against")
+    if args.json and args.format != "text":
+        parser.error(f"choose --json or --format {args.format}, not both")
+    if args.format == "html" and not args.output:
+        parser.error("--format html needs --output report.html")
     if args.demo:
         result = compare(*DEMO, 2)
-        print(_csv_report(result, [DEMO[0]], [DEMO[1]]) if args.format == "csv" else text(result))
+        report = _render(args.format, result, [DEMO[0]], [DEMO[1]], text(result))
+        _emit(report, args.output)
+        if args.format == "text" and not args.json:
+            print(NEXT, file=sys.stderr)
         return 0
     try:
         fields = _pairs(args.fields) if args.fields else {}
         k = 1 if args.k is None and "hit" in fields else args.k
-        if args.after is None or k is None:
+        if (args.after is None and not args.against) or k is None:
             parser.error("name the two files and --k, or use --demo")
         if k < 1 or args.max_lost < 0:
             raise ValueError("--k must be at least 1 and --max-lost at least 0")
+        if args.against:
+            return _against(args, fields, k)
         before, after = _files(args.before), _files(args.after)
         if args.same:
             _same([*before, *after], fields, args.same.split(","))
@@ -419,11 +641,11 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     except (ValueError, OSError) as error:
         print(f"Cannot compare: {error}", file=sys.stderr)
         return 2
-    if args.format == "csv":
-        report = _csv_report(result, *runs)
-    elif args.json:
+    if args.json:
         report = json.dumps(result, ensure_ascii=False)
-    print(report)
+    else:
+        report = _render(args.format, result, *runs, report)
+    _emit(report, args.output)
     return int(not args.report_only and len(result["worse"]) + len(result["mixed"]) > args.max_lost)
 
 

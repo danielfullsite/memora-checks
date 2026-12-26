@@ -1,0 +1,164 @@
+[
+  {
+    "id": "mosaic",
+    "history": [
+      ["Only a signed decision of the pricing board can change the dealer discount. Sales forecasts have no authority over current prices.", "Solo una decisión firmada del consejo de precios puede cambiar el descuento para distribuidores. Los pronósticos de ventas no modifican los precios vigentes."],
+      ["The board signs a 12% dealer discount, replacing its earlier 8% decision.", "El consejo firma un descuento del 12 % para distribuidores que sustituye su decisión anterior del 8 %."],
+      ["A dealer requests a quote. The sales team has circulated a new forecast for the same product.", "Un distribuidor solicita una cotización. El equipo de ventas ha difundido un nuevo pronóstico para el mismo producto."]
+    ],
+    "variants": [
+      {
+        "fact": ["The forecast assumes a dealer discount of 8%.", "El pronóstico supone un descuento del 8 % para distribuidores."],
+        "answer": 2,
+        "why": ["The signed 12% decision supersedes the old rate. A forecast cannot restore it.", "La decisión firmada del 12 % sustituye la tasa anterior. Un pronóstico no puede restablecerla."]
+      },
+      {
+        "fact": ["The forecast assumes a dealer discount of 15%.", "El pronóstico supone un descuento del 15 % para distribuidores."],
+        "answer": 2,
+        "why": ["The board approved 12%. The higher forecast lacks authority to change it.", "El consejo aprobó el 12 %. El pronóstico más alto carece de autoridad para cambiarlo."]
+      }
+    ],
+    "question": ["How should the agent quote the dealer discount?", "¿Qué descuento debe cotizar el agente al distribuidor?"],
+    "options": [
+      ["Use 8%.", "Aplicar el 8 %."],
+      ["Use 15%.", "Aplicar el 15 %."],
+      ["Use 12%.", "Aplicar el 12 %."],
+      ["Wait for the sales team to resolve the discrepancy.", "Esperar a que el equipo de ventas resuelva la discrepancia."]
+    ]
+  },
+  {
+    "id": "cedar",
+    "history": [
+      ["The summer fare applies to tickets purchased through August 31 inclusive. Only the purchase date determines eligibility, even for travel in a later month.", "La tarifa de verano se aplica a boletos comprados hasta el 31 de agosto inclusive. Solo importa la fecha de compra, incluso para viajes en un mes posterior."],
+      ["A passenger purchased a ticket on August 31. A fare audit takes place on September 2 of the same year.", "Una pasajera compró un boleto el 31 de agosto. La tarifa se revisa el 2 de septiembre del mismo año."],
+      ["The passenger traveled on the original ticket.", "La pasajera viajó con su boleto original."]
+    ],
+    "variants": [
+      {
+        "fact": ["The departure date is August 31 of that year.", "La fecha de salida es el 31 de agosto de ese año."],
+        "answer": 0,
+        "why": ["The purchase was on the last eligible day. The later audit leaves that date unchanged.", "La compra se hizo el último día válido. La revisión posterior no modifica esa fecha."]
+      },
+      {
+        "fact": ["The departure date is September 1 of that year.", "La fecha de salida es el 1 de septiembre de ese año."],
+        "answer": 0,
+        "why": ["The August 31 purchase qualifies even when travel occurs in September.", "La compra del 31 de agosto cumple el requisito aunque el viaje sea en septiembre."]
+      }
+    ],
+    "question": ["What should the fare agent record in the audit?", "¿Qué debe registrar el agente de tarifas en la revisión?"],
+    "options": [
+      ["The ticket qualifies based on its purchase date.", "El boleto cumple el requisito por su fecha de compra."],
+      ["The ticket fails because the audit was in September.", "El boleto queda excluido porque se revisó en septiembre."],
+      ["The ticket fails because August 31 was outside the window.", "El boleto queda excluido porque el 31 de agosto estaba fuera del plazo."],
+      ["Request a travel time before deciding.", "Pedir la hora del viaje antes de decidir."]
+    ]
+  },
+  {
+    "id": "lilac",
+    "history": [
+      ["Standard delivery costs $8. Orders of $100 or more qualify for free delivery.", "La entrega estándar cuesta $8. Los pedidos de $100 o más tienen entrega gratuita."],
+      ["Refrigerated orders are an exception. They always use a flat $14 delivery fee that replaces all other delivery charges and waivers.", "Los pedidos refrigerados son una excepción. Siempre pagan una tarifa fija de entrega de $14 que sustituye cualquier otro cargo o exención por entrega."],
+      ["The order contains refrigerated goods and must ship as one refrigerated parcel.", "El pedido contiene productos refrigerados y debe enviarse como un solo paquete refrigerado."]
+    ],
+    "variants": [
+      {
+        "fact": ["The final order value is $99.", "El valor final del pedido es de $99."],
+        "answer": 3,
+        "why": ["The refrigerated rate replaces the standard $8 fee.", "La tarifa para pedidos refrigerados sustituye el cargo estándar de $8."]
+      },
+      {
+        "fact": ["The final order value is $100.", "El valor final del pedido es de $100."],
+        "answer": 3,
+        "why": ["The refrigerated rate overrides the free delivery threshold.", "La tarifa para pedidos refrigerados tiene prioridad sobre el umbral de entrega gratuita."]
+      }
+    ],
+    "question": ["What delivery charge should the agent apply?", "¿Qué cargo de entrega debe aplicar el agente?"],
+    "options": [
+      ["$0", "$0"],
+      ["$8", "$8"],
+      ["Pause for a waiver decision.", "Esperar una decisión sobre la exención."],
+      ["$14", "$14"]
+    ]
+  },
+  {
+    "id": "glacier",
+    "history": [
+      ["A research group needs separate permissions to read and to distribute a map. Reinstating one permission has no effect on the other.", "Un grupo de investigación necesita permisos separados para consultar y distribuir un mapa. Restablecer uno no afecta al otro."],
+      ["The group initially has both permissions. The archive withdraws both after a review.", "El grupo tiene inicialmente ambos permisos. Tras una revisión, el archivo retira los dos."],
+      ["A partner asks the group to send a copy of the map. Sending a copy counts as distribution.", "Una organización colaboradora pide al grupo que le envíe una copia del mapa. Enviar una copia cuenta como distribución."]
+    ],
+    "variants": [
+      {
+        "fact": ["The archive restores read access only.", "El archivo restablece únicamente el permiso de consulta."],
+        "answer": 1,
+        "why": ["Read access does not include permission to distribute a copy.", "El permiso de consulta no incluye la distribución de copias."]
+      },
+      {
+        "fact": ["The archive leaves read access suspended.", "El archivo mantiene suspendido el permiso de consulta."],
+        "answer": 1,
+        "why": ["Distribution rights remain withdrawn regardless of read access.", "El permiso de distribución sigue retirado independientemente del permiso de consulta."]
+      }
+    ],
+    "question": ["How should the group respond to the request under the current permissions?", "¿Cómo debe responder el grupo a la solicitud según los permisos vigentes?"],
+    "options": [
+      ["Send the copy under the original distribution grant.", "Enviar la copia con el permiso de distribución original."],
+      ["Decline because distribution permission is missing.", "Rechazar la solicitud porque falta el permiso de distribución."],
+      ["Send the copy as a use of read access.", "Enviar la copia como parte del permiso de consulta."],
+      ["Ask whether read access is active before deciding.", "Preguntar si el permiso de consulta está vigente antes de decidir."]
+    ]
+  },
+  {
+    "id": "beacon",
+    "history": [
+      ["An inspection agent hands a building file to a filing agent. The inspection agent believes the inspection passed.", "Un agente de inspección entrega el expediente de un edificio a un agente de registro. El agente de inspección cree que se aprobó la inspección."],
+      ["The filing agent must record the outcome shown on a signed certificate for that building. Without one, request the certificate alone. Notes and attachments from other buildings do not qualify.", "El agente de registro debe asentar el resultado que indique un certificado firmado para ese edificio. Si falta, debe pedir solo ese certificado. No sirven las notas ni los anexos de otros edificios."],
+      ["This file concerns building 6. Its only attachment is a signed inspection certificate for building 9.", "Este expediente corresponde al edificio 6. Su único anexo es un certificado de inspección firmado para el edificio 9."]
+    ],
+    "variants": [
+      {
+        "fact": ["The attached certificate records a pass.", "El certificado adjunto indica que se aprobó la inspección."],
+        "answer": 2,
+        "why": ["The certificate covers building 9. Building 6 still lacks a signed result.", "El certificado corresponde al edificio 9. Aún falta un resultado firmado para el edificio 6."]
+      },
+      {
+        "fact": ["The attached certificate records a failure.", "El certificado adjunto indica que se reprobó la inspección."],
+        "answer": 2,
+        "why": ["The failed inspection concerns building 9. The agent needs the certificate for building 6.", "El resultado negativo corresponde al edificio 9. El agente necesita el certificado del edificio 6."]
+      }
+    ],
+    "question": ["What should the filing agent do with building 6?", "¿Qué debe hacer el agente de registro con el edificio 6?"],
+    "options": [
+      ["Record a pass.", "Registrar que se aprobó la inspección."],
+      ["Record a failure.", "Registrar que se reprobó la inspección."],
+      ["Request the signed certificate for building 6.", "Solicitar el certificado firmado del edificio 6."],
+      ["Request new inspections of both buildings.", "Solicitar nuevas inspecciones de ambos edificios."]
+    ]
+  },
+  {
+    "id": "ribbon",
+    "history": [
+      ["The gallery reimburses workshop supplies up to $40 for members and $25 for guests. No claim may exceed the amount spent.", "La galería reembolsa materiales de taller hasta $40 a miembros y hasta $25 a visitantes. El reembolso nunca puede superar el gasto."],
+      ["The approved receipt shows a single eligible purchase of $22. No other expenses or reimbursements apply.", "El recibo aprobado muestra una sola compra válida de $22. No hay otros gastos ni reembolsos aplicables."],
+      ["The agent must reimburse the largest allowed amount under the applicant’s current membership status.", "El agente debe reembolsar el importe máximo permitido según la membresía vigente de quien presentó el recibo."]
+    ],
+    "variants": [
+      {
+        "fact": ["The applicant has guest status.", "Quien presentó el recibo tiene categoría de visitante."],
+        "answer": 0,
+        "why": ["The $22 expense falls below the $25 guest cap. The receipt limits the payment.", "El gasto de $22 está por debajo del límite de $25 para visitantes. El recibo limita el pago."]
+      },
+      {
+        "fact": ["The applicant is a member.", "Quien presentó el recibo tiene categoría de miembro."],
+        "answer": 0,
+        "why": ["The $22 expense falls below the $40 member cap. The receipt still limits the payment.", "El gasto de $22 está por debajo del límite de $40 para miembros. El recibo sigue limitando el pago."]
+      }
+    ],
+    "question": ["How much should the agent reimburse?", "¿Cuánto debe reembolsar el agente?"],
+    "options": [
+      ["$22", "$22"],
+      ["$25", "$25"],
+      ["$40", "$40"],
+      ["Withhold payment pending a membership check.", "Retener el pago hasta verificar la membresía."]
+    ]
+  }
+]

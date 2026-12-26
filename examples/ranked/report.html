@@ -1,0 +1,24 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Retrieval comparison</title><style>
+:root{--ink:#1c1c1c;--muted:#6b6b6b;--line:#e3e3e3;--worse:#b3261e;--better:#1b6e3a;--mark:#fff3b0;--bg:#fafaf8}
+body{font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:32px 24px;max-width:1100px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.counts div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;min-width:96px}
+.counts b{display:block;font-size:20px}.counts span{color:var(--muted);font-size:13px}
+.worse b{color:var(--worse)}.better b{color:var(--better)}
+.case{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;background:#fff;padding:12px 14px;margin:10px 0}
+.case.worse,.case.mixed{border-left-color:var(--worse)}.case.better{border-left-color:var(--better)}.case.lower{border-left-color:#c77d00}
+.case h3{margin:0 0 2px;font-size:15px;font-weight:600}.case .why{color:var(--muted);font-size:13px;margin:0 0 10px}
+.tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#eee;margin-right:8px;vertical-align:middle}
+.worse .tag,.mixed .tag{background:#fbe4e2;color:var(--worse)}.better .tag{background:#dff1e4;color:var(--better)}.lower .tag{background:#fdebd0;color:#8a5600}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.side h4{margin:0 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+ol{margin:0;padding-left:26px}li{padding:2px 4px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+li.hit{background:var(--mark)}li.gone{color:var(--muted);text-decoration:line-through}.none{color:var(--muted);font-style:italic}
+.exp{font-size:13px;color:var(--muted);margin:8px 0 0}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f1f1ef;font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:12px}summary{cursor:pointer;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;margin-top:40px}
+</style><body><h1>Retrieval comparison</h1><p class="sub">recall@2: 0.5 before, 0.5 after (2 questions)</p><div class="counts"><div class="worse"><b>1</b><span>worse</span></div><div class="better"><b>1</b><span>better</span></div><div class="mixed"><b>0</b><span>mixed</span></div><div class="lower"><b>0</b><span>lower</span></div></div><h2>Questions that changed</h2><div class="case worse"><h3><span class="tag">worse</span>refund window?</h3><p class="why">lost returns-v2 (rank 1 → rank 3)</p><div class="side"><div><h4>before</h4><ol><li class="hit" title="rank 1">returns-v2</li><li class="" title="rank 2">faq</li></ol></div><div><h4>after</h4><ol><li class="" title="rank 1">returns-v1</li><li class="" title="rank 2">faq</li></ol><p class="none">+ 1 beyond k</p></div></div><p class="exp">expected: returns-v2</p></div><div class="case better"><h3><span class="tag">better</span>download an invoice?</h3><p class="why">found billing (rank 3 → rank 1)</p><div class="side"><div><h4>before</h4><ol><li class="" title="rank 1">faq</li><li class="" title="rank 2">terms</li></ol><p class="none">+ 1 beyond k</p></div><div><h4>after</h4><ol><li class="hit" title="rank 1">billing</li><li class="" title="rank 2">faq</li></ol></div></div><p class="exp">expected: billing</p></div><details><summary>All 2 questions</summary><table><tr><th>question</th><th>status</th><th>first relevant rank before</th><th>after</th></tr><tr><td>refund window?</td><td>worse</td><td class=n>1</td><td class=n>3</td></tr><tr><td>download an invoice?</td><td>better</td><td class=n>3</td><td class=n>1</td></tr></table></details><footer>memora-checks · highlighted = a relevant source · struck = left the top k</footer></body></html>

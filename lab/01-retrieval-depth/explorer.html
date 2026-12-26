@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Retrieval depth · Memora Benchmark Lab 01</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f7f7fc;--card:#fff;--ink:#191829;--mute:#58586a;--line:#dedeea;--a:#5936c7;--accent:#7955e9;--weak:#eeebfe;--bad:#b72149;--ok:#007454}
+@media(prefers-color-scheme:dark){
+:root{--bg:#11111a;--ink:#f6f5ff;--mute:#bcbacf;--card:#191924;--line:#363649;--a:#c5adff;--accent:#9576ff;--weak:#30294b;--bad:#ff8aa8;--ok:#60dbb8}}
+body{margin:auto;max-width:1056px;padding:0 24px 40px;color:var(--ink);background:var(--bg);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.brand,.save,.tabs,.depth{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:18px}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{gap:9px;font-size:21px;letter-spacing:-.045em}
+.brand svg{width:38px;height:38px}
+button,select,.save{font:inherit;color:inherit;cursor:pointer;background:var(--card);min-height:44px;border-radius:9px;border:1px solid var(--line);padding:6px 12px}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+select:hover,button:hover{border-color:var(--a)}
+button{flex:1;font-weight:650;border-color:transparent;background:none}
+button[aria-pressed=true]{background:var(--a);color:var(--card)}
+.tabs{gap:3px;padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+header .tabs{font-size:13px}
+header button{min-height:36px}
+.kicker,label,.controls span,.eyebrow{display:block;color:var(--mute);font-size:14px;font-weight:600}
+.kicker,.eyebrow{text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--a)}
+.kicker{margin:34px 0 10px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,4.6vw,52px);line-height:1.07;max-width:870px;letter-spacing:-.05em;text-wrap:balance}
+p,footer{color:var(--mute)}
+.intro{max-width:790px;margin:16px 0 24px;font-size:17px}
+section,.controls{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.controls,.split,.metrics{display:grid;gap:16px}
+.controls{grid-template-columns:1.3fr 1fr 1fr;padding:18px 22px}
+.controls>*{min-width:0}
+.controls span{margin-bottom:7px}
+select{width:100%;font-size:15px;font-weight:500;height:52px}
+section{margin-top:16px}
+h2{font-size:22px;letter-spacing:-.035em;line-height:1.25;margin:6px 0 10px}
+.split{grid-template-columns:1fr 1.1fr;align-items:center;gap:28px}
+.big{font-size:clamp(48px,6vw,78px);line-height:1.13;letter-spacing:-.065em;color:var(--a)}
+.summary{font-weight:600;font-size:18px;color:var(--ink);margin:6px 0}
+.depth{display:grid;grid-template-columns:48px 1fr 62px;padding:12px 10px;gap:9px;color:var(--mute);font-size:14px;border-radius:10px}
+.depth.selected{background:var(--weak);color:var(--a);font-weight:700}
+.depth span:last-child{text-align:right}
+.track{background:var(--line);border-radius:6px;height:16px;overflow:hidden}
+.fill{display:block;background:var(--accent);height:100%;border-radius:6px}
+.selected .fill{background:var(--a)}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .28s ease}}
+.note{font-size:14px;margin-top:12px}
+.metrics{grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);padding:15px 0;margin-top:17px}
+.metrics div{display:flex;flex-direction:column;justify-content:space-between}
+.metrics span{font-size:14px;color:var(--mute)}
+.metrics b{display:block;font-size:29px;letter-spacing:-.04em}
+#lost{color:var(--bad)}
+#gained{color:var(--ok)}
+footer{font-size:14px;margin-top:20px;flex-wrap:wrap;justify-content:flex-start;gap:12px}
+.save{font-weight:650;gap:8px;color:var(--card);background:var(--a);border:none;text-decoration:none;padding:10px 18px}
+.save:hover{box-shadow:0 0 0 4px var(--weak)}
+footer p{flex:1 1 360px}
+#downloadPng{flex:none;color:var(--a);background:var(--weak)}
+a{color:var(--a);text-underline-offset:3px}
+@media(max-width:800px){
+.controls{grid-template-columns:1fr 1fr}
+.controls label:first-child{grid-column:1/-1}
+.split{grid-template-columns:1fr;gap:18px}
+.metrics{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){
+body{padding:0 14px 24px}
+header{padding:14px 0}
+.kicker{margin-top:24px}
+.intro{font-size:16px;margin:12px 0 18px}
+.controls{grid-template-columns:100%}
+section,.controls{padding:16px}
+.depth{padding:11px 6px;grid-template-columns:45px 1fr 55px;gap:6px;font-size:13px}
+.metrics b{font-size:24px}
+.save{justify-content:center;width:100%}}
+</style>
+<header>
+  <div class="brand"><svg viewBox="0 0 1024 1024" aria-hidden="true">
+  <defs>
+    <linearGradient id="memora-violet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop stop-color="#a88aff"/>
+      <stop offset="1" stop-color="#552fe8"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#memora-violet)" stroke-width="76" fill="none"
+    d="M512 112a184 400 0 1 1 0 800a184 400 0 1 1 0-800Z
+       M858.41016 312a184 400 60 1 1-692.82032 400a184 400 60 1 1 692.82032-400Z
+       M165.58984 312a184 400-60 1 1 692.82032 400a184 400-60 1 1-692.82032-400Z"/>
+</svg><strong>Memora</strong></div>
+  <div class="tabs" role="group" aria-label="Language / Idioma">
+    <button lang="en" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button lang="es" data-lang="es" aria-label="Español" aria-pressed="false">ES</button>
+  </div>
+</header>
+<main>
+  <div class="kicker">Benchmark Lab &nbsp; / &nbsp; 01</div>
+  <h1 id="title"></h1>
+  <p class="intro" id="intro"></p>
+  <div class="controls">
+    <label><span id="modelLabel"></span><select id="model"></select></label>
+    <label><span id="corpusLabel"></span><select id="corpus"></select></label>
+    <div><span id="depthLabel"></span><div class="tabs" role="group" aria-labelledby="depthLabel">
+      <button data-k="3">3</button><button data-k="6">6</button><button data-k="10">10</button><button data-k="20">20</button>
+    </div></div>
+  </div>
+  <section class="split">
+    <div>
+      <span class="eyebrow" id="cohort"></span>
+      <h2 id="fixed"></h2>
+      <div aria-live="polite" aria-atomic="true">
+        <strong class="big" id="rate"></strong>
+        <p class="summary" id="counts"></p>
+        <p id="same_doc"></p>
+        <p id="missing"></p>
+      </div>
+    </div>
+    <div>
+      <div id="chart"></div>
+      <p class="note" id="slots"></p>
+    </div>
+  </section>
+  <section>
+    <span class="eyebrow" id="scope"></span>
+    <h2 id="matched"></h2>
+    <p id="explain"></p>
+    <div class="metrics">
+      <div><span id="beforeLabel"></span><b id="before"></b></div>
+      <div><span id="afterLabel"></span><b id="after"></b></div>
+      <div><span id="lostLabel"></span><b id="lost"></b></div>
+      <div><span id="gainedLabel"></span><b id="gained"></b></div>
+    </div>
+    <p class="note" id="limits"></p>
+  </section>
+</main>
+<footer>
+  <a class="save" id="download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span id="save"></span></a>
+  <button class="save" id="downloadPng"></button>
+  <p><span id="privacy"></span> <a href="https://github.com/danielfullsite/memora-checks/tree/main/lab/01-retrieval-depth/" id="study"></a> · <span id="lineage"></span></p>
+</footer>
+<noscript>Enable JavaScript to explore the results offline. Activa JavaScript para explorar los resultados sin conexión.</noscript>
+<script>
+'use strict';
+const data=[{"model":"mpnet","corpus":"all","k":3,"n":3672,"before":1682,"after":1731,"lost":318,"gained":367,"initial_lost":318,"recovered":0,"same_doc":0,"missing":318},{"model":"mpnet","corpus":"all","k":6,"n":3672,"before":2217,"after":2244,"lost":303,"gained":330,"initial_lost":318,"recovered":170,"same_doc":156,"missing":148},{"model":"mpnet","corpus":"all","k":10,"n":3672,"before":2573,"after":2631,"lost":219,"gained":277,"initial_lost":318,"recovered":260,"same_doc":247,"missing":58},{"model":"mpnet","corpus":"all","k":20,"n":3672,"before":2937,"after":2983,"lost":164,"gained":210,"initial_lost":318,"recovered":305,"same_doc":291,"missing":13},{"model":"mpnet","corpus":"scifact","k":3,"n":300,"before":191,"after":187,"lost":18,"gained":14,"initial_lost":18,"recovered":0,"same_doc":0,"missing":18},{"model":"mpnet","corpus":"scifact","k":6,"n":300,"before":218,"after":210,"lost":21,"gained":13,"initial_lost":18,"recovered":9,"same_doc":9,"missing":9},{"model":"mpnet","corpus":"scifact","k":10,"n":300,"before":236,"after":231,"lost":19,"gained":14,"initial_lost":18,"recovered":14,"same_doc":14,"missing":4},{"model":"mpnet","corpus":"scifact","k":20,"n":300,"before":249,"after":249,"lost":14,"gained":14,"initial_lost":18,"recovered":17,"same_doc":17,"missing":1},{"model":"mpnet","corpus":"nfcorpus","k":3,"n":323,"before":184,"after":189,"lost":15,"gained":20,"initial_lost":15,"recovered":0,"same_doc":0,"missing":15},{"model":"mpnet","corpus":"nfcorpus","k":6,"n":323,"before":209,"after":210,"lost":14,"gained":15,"initial_lost":15,"recovered":10,"same_doc":8,"missing":5},{"model":"mpnet","corpus":"nfcorpus","k":10,"n":323,"before":226,"after":224,"lost":14,"gained":12,"initial_lost":15,"recovered":11,"same_doc":8,"missing":4},{"model":"mpnet","corpus":"nfcorpus","k":20,"n":323,"before":242,"after":244,"lost":11,"gained":13,"initial_lost":15,"recovered":14,"same_doc":11,"missing":1},{"model":"mpnet","corpus":"arguana","k":3,"n":1401,"before":565,"after":585,"lost":165,"gained":185,"initial_lost":165,"recovered":0,"same_doc":0,"missing":165},{"model":"mpnet","corpus":"arguana","k":6,"n":1401,"before":877,"after":874,"lost":157,"gained":154,"initial_lost":165,"recovered":92,"same_doc":92,"missing":73},{"model":"mpnet","corpus":"arguana","k":10,"n":1401,"before":1066,"after":1105,"lost":87,"gained":126,"initial_lost":165,"recovered":142,"same_doc":142,"missing":23},{"model":"mpnet","corpus":"arguana","k":20,"n":1401,"before":1251,"after":1272,"lost":45,"gained":66,"initial_lost":165,"recovered":163,"same_doc":163,"missing":2},{"model":"mpnet","corpus":"scidocs","k":3,"n":1000,"before":424,"after":417,"lost":77,"gained":70,"initial_lost":77,"recovered":0,"same_doc":0,"missing":77},{"model":"mpnet","corpus":"scidocs","k":6,"n":1000,"before":543,"after":538,"lost":75,"gained":70,"initial_lost":77,"recovered":40,"same_doc":30,"missing":37},{"model":"mpnet","corpus":"scidocs","k":10,"n":1000,"before":635,"after":620,"lost":70,"gained":55,"initial_lost":77,"recovered":60,"same_doc":52,"missing":17},{"model":"mpnet","corpus":"scidocs","k":20,"n":1000,"before":729,"after":717,"lost":68,"gained":56,"initial_lost":77,"recovered":72,"same_doc":63,"missing":5},{"model":"mpnet","corpus":"fiqa","k":3,"n":648,"before":318,"after":353,"lost":43,"gained":78,"initial_lost":43,"recovered":0,"same_doc":0,"missing":43},{"model":"mpnet","corpus":"fiqa","k":6,"n":648,"before":370,"after":412,"lost":36,"gained":78,"initial_lost":43,"recovered":19,"same_doc":17,"missing":24},{"model":"mpnet","corpus":"fiqa","k":10,"n":648,"before":410,"after":451,"lost":29,"gained":70,"initial_lost":43,"recovered":33,"same_doc":31,"missing":10},{"model":"mpnet","corpus":"fiqa","k":20,"n":648,"before":466,"after":501,"lost":26,"gained":61,"initial_lost":43,"recovered":39,"same_doc":37,"missing":4},{"model":"l6_fp32","corpus":"all","k":3,"n":3672,"before":1682,"after":1667,"lost":102,"gained":87,"initial_lost":102,"recovered":0,"same_doc":0,"missing":102},{"model":"l6_fp32","corpus":"all","k":6,"n":3672,"before":2217,"after":2212,"lost":78,"gained":73,"initial_lost":102,"recovered":94,"same_doc":94,"missing":8},{"model":"l6_fp32","corpus":"all","k":10,"n":3672,"before":2573,"after":2561,"lost":63,"gained":51,"initial_lost":102,"recovered":101,"same_doc":101,"missing":1},{"model":"l6_fp32","corpus":"all","k":20,"n":3672,"before":2937,"after":2939,"lost":53,"gained":55,"initial_lost":102,"recovered":102,"same_doc":102,"missing":0},{"model":"l6_fp32","corpus":"scifact","k":3,"n":300,"before":191,"after":193,"lost":5,"gained":7,"initial_lost":5,"recovered":0,"same_doc":0,"missing":5},{"model":"l6_fp32","corpus":"scifact","k":6,"n":300,"before":218,"after":217,"lost":4,"gained":3,"initial_lost":5,"recovered":5,"same_doc":5,"missing":0},{"model":"l6_fp32","corpus":"scifact","k":10,"n":300,"before":236,"after":235,"lost":3,"gained":2,"initial_lost":5,"recovered":5,"same_doc":5,"missing":0},{"model":"l6_fp32","corpus":"scifact","k":20,"n":300,"before":249,"after":251,"lost":2,"gained":4,"initial_lost":5,"recovered":5,"same_doc":5,"missing":0},{"model":"l6_fp32","corpus":"nfcorpus","k":3,"n":323,"before":184,"after":183,"lost":4,"gained":3,"initial_lost":4,"recovered":0,"same_doc":0,"missing":4},{"model":"l6_fp32","corpus":"nfcorpus","k":6,"n":323,"before":209,"after":209,"lost":4,"gained":4,"initial_lost":4,"recovered":4,"same_doc":4,"missing":0},{"model":"l6_fp32","corpus":"nfcorpus","k":10,"n":323,"before":226,"after":225,"lost":5,"gained":4,"initial_lost":4,"recovered":4,"same_doc":4,"missing":0},{"model":"l6_fp32","corpus":"nfcorpus","k":20,"n":323,"before":242,"after":244,"lost":2,"gained":4,"initial_lost":4,"recovered":4,"same_doc":4,"missing":0},{"model":"l6_fp32","corpus":"arguana","k":3,"n":1401,"before":565,"after":553,"lost":55,"gained":43,"initial_lost":55,"recovered":0,"same_doc":0,"missing":55},{"model":"l6_fp32","corpus":"arguana","k":6,"n":1401,"before":877,"after":869,"lost":40,"gained":32,"initial_lost":55,"recovered":49,"same_doc":49,"missing":6},{"model":"l6_fp32","corpus":"arguana","k":10,"n":1401,"before":1066,"after":1057,"lost":26,"gained":17,"initial_lost":55,"recovered":54,"same_doc":54,"missing":1},{"model":"l6_fp32","corpus":"arguana","k":20,"n":1401,"before":1251,"after":1244,"lost":24,"gained":17,"initial_lost":55,"recovered":55,"same_doc":55,"missing":0},{"model":"l6_fp32","corpus":"scidocs","k":3,"n":1000,"before":424,"after":415,"lost":26,"gained":17,"initial_lost":26,"recovered":0,"same_doc":0,"missing":26},{"model":"l6_fp32","corpus":"scidocs","k":6,"n":1000,"before":543,"after":540,"lost":24,"gained":21,"initial_lost":26,"recovered":26,"same_doc":26,"missing":0},{"model":"l6_fp32","corpus":"scidocs","k":10,"n":1000,"before":635,"after":624,"lost":20,"gained":9,"initial_lost":26,"recovered":26,"same_doc":26,"missing":0},{"model":"l6_fp32","corpus":"scidocs","k":20,"n":1000,"before":729,"after":733,"lost":15,"gained":19,"initial_lost":26,"recovered":26,"same_doc":26,"missing":0},{"model":"l6_fp32","corpus":"fiqa","k":3,"n":648,"before":318,"after":323,"lost":12,"gained":17,"initial_lost":12,"recovered":0,"same_doc":0,"missing":12},{"model":"l6_fp32","corpus":"fiqa","k":6,"n":648,"before":370,"after":377,"lost":6,"gained":13,"initial_lost":12,"recovered":10,"same_doc":10,"missing":2},{"model":"l6_fp32","corpus":"fiqa","k":10,"n":648,"before":410,"after":420,"lost":9,"gained":19,"initial_lost":12,"recovered":12,"same_doc":12,"missing":0},{"model":"l6_fp32","corpus":"fiqa","k":20,"n":648,"before":466,"after":467,"lost":10,"gained":11,"initial_lost":12,"recovered":12,"same_doc":12,"missing":0},{"model":"l12","corpus":"all","k":3,"n":3672,"before":1682,"after":1652,"lost":313,"gained":283,"initial_lost":313,"recovered":0,"same_doc":0,"missing":313},{"model":"l12","corpus":"all","k":6,"n":3672,"before":2217,"after":2189,"lost":280,"gained":252,"initial_lost":313,"recovered":197,"same_doc":188,"missing":116},{"model":"l12","corpus":"all","k":10,"n":3672,"before":2573,"after":2557,"lost":229,"gained":213,"initial_lost":313,"recovered":265,"same_doc":259,"missing":48},{"model":"l12","corpus":"all","k":20,"n":3672,"before":2937,"after":2931,"lost":161,"gained":155,"initial_lost":313,"recovered":303,"same_doc":300,"missing":10},{"model":"l12","corpus":"scifact","k":3,"n":300,"before":191,"after":192,"lost":12,"gained":13,"initial_lost":12,"recovered":0,"same_doc":0,"missing":12},{"model":"l12","corpus":"scifact","k":6,"n":300,"before":218,"after":220,"lost":12,"gained":14,"initial_lost":12,"recovered":9,"same_doc":8,"missing":3},{"model":"l12","corpus":"scifact","k":10,"n":300,"before":236,"after":234,"lost":15,"gained":13,"initial_lost":12,"recovered":10,"same_doc":10,"missing":2},{"model":"l12","corpus":"scifact","k":20,"n":300,"before":249,"after":253,"lost":8,"gained":12,"initial_lost":12,"recovered":11,"same_doc":11,"missing":1},{"model":"l12","corpus":"nfcorpus","k":3,"n":323,"before":184,"after":181,"lost":16,"gained":13,"initial_lost":16,"recovered":0,"same_doc":0,"missing":16},{"model":"l12","corpus":"nfcorpus","k":6,"n":323,"before":209,"after":216,"lost":10,"gained":17,"initial_lost":16,"recovered":13,"same_doc":11,"missing":3},{"model":"l12","corpus":"nfcorpus","k":10,"n":323,"before":226,"after":230,"lost":10,"gained":14,"initial_lost":16,"recovered":15,"same_doc":14,"missing":1},{"model":"l12","corpus":"nfcorpus","k":20,"n":323,"before":242,"after":246,"lost":11,"gained":15,"initial_lost":16,"recovered":16,"same_doc":15,"missing":0},{"model":"l12","corpus":"arguana","k":3,"n":1401,"before":565,"after":510,"lost":180,"gained":125,"initial_lost":180,"recovered":0,"same_doc":0,"missing":180},{"model":"l12","corpus":"arguana","k":6,"n":1401,"before":877,"after":831,"lost":163,"gained":117,"initial_lost":180,"recovered":110,"same_doc":110,"missing":70},{"model":"l12","corpus":"arguana","k":10,"n":1401,"before":1066,"after":1047,"lost":115,"gained":96,"initial_lost":180,"recovered":155,"same_doc":155,"missing":25},{"model":"l12","corpus":"arguana","k":20,"n":1401,"before":1251,"after":1244,"lost":58,"gained":51,"initial_lost":180,"recovered":175,"same_doc":175,"missing":5},{"model":"l12","corpus":"scidocs","k":3,"n":1000,"before":424,"after":430,"lost":72,"gained":78,"initial_lost":72,"recovered":0,"same_doc":0,"missing":72},{"model":"l12","corpus":"scidocs","k":6,"n":1000,"before":543,"after":541,"lost":65,"gained":63,"initial_lost":72,"recovered":46,"same_doc":41,"missing":26},{"model":"l12","corpus":"scidocs","k":10,"n":1000,"before":635,"after":622,"lost":59,"gained":46,"initial_lost":72,"recovered":58,"same_doc":56,"missing":14},{"model":"l12","corpus":"scidocs","k":20,"n":1000,"before":729,"after":716,"lost":58,"gained":45,"initial_lost":72,"recovered":68,"same_doc":67,"missing":4},{"model":"l12","corpus":"fiqa","k":3,"n":648,"before":318,"after":339,"lost":33,"gained":54,"initial_lost":33,"recovered":0,"same_doc":0,"missing":33},{"model":"l12","corpus":"fiqa","k":6,"n":648,"before":370,"after":381,"lost":30,"gained":41,"initial_lost":33,"recovered":19,"same_doc":18,"missing":14},{"model":"l12","corpus":"fiqa","k":10,"n":648,"before":410,"after":424,"lost":30,"gained":44,"initial_lost":33,"recovered":27,"same_doc":24,"missing":6},{"model":"l12","corpus":"fiqa","k":20,"n":648,"before":466,"after":472,"lost":26,"gained":32,"initial_lost":33,"recovered":33,"same_doc":32,"missing":0},{"model":"bge","corpus":"all","k":3,"n":3672,"before":1682,"after":1678,"lost":386,"gained":382,"initial_lost":386,"recovered":0,"same_doc":0,"missing":386},{"model":"bge","corpus":"all","k":6,"n":3672,"before":2217,"after":2192,"lost":372,"gained":347,"initial_lost":386,"recovered":191,"same_doc":166,"missing":195},{"model":"bge","corpus":"all","k":10,"n":3672,"before":2573,"after":2481,"lost":369,"gained":277,"initial_lost":386,"recovered":255,"same_doc":227,"missing":131},{"model":"bge","corpus":"all","k":20,"n":3672,"before":2937,"after":2765,"lost":355,"gained":183,"initial_lost":386,"recovered":315,"same_doc":287,"missing":71},{"model":"bge","corpus":"scifact","k":3,"n":300,"before":191,"after":202,"lost":17,"gained":28,"initial_lost":17,"recovered":0,"same_doc":0,"missing":17},{"model":"bge","corpus":"scifact","k":6,"n":300,"before":218,"after":231,"lost":14,"gained":27,"initial_lost":17,"recovered":10,"same_doc":9,"missing":7},{"model":"bge","corpus":"scifact","k":10,"n":300,"before":236,"after":245,"lost":16,"gained":25,"initial_lost":17,"recovered":15,"same_doc":15,"missing":2},{"model":"bge","corpus":"scifact","k":20,"n":300,"before":249,"after":253,"lost":13,"gained":17,"initial_lost":17,"recovered":16,"same_doc":16,"missing":1},{"model":"bge","corpus":"nfcorpus","k":3,"n":323,"before":184,"after":187,"lost":16,"gained":19,"initial_lost":16,"recovered":0,"same_doc":0,"missing":16},{"model":"bge","corpus":"nfcorpus","k":6,"n":323,"before":209,"after":214,"lost":19,"gained":24,"initial_lost":16,"recovered":5,"same_doc":4,"missing":11},{"model":"bge","corpus":"nfcorpus","k":10,"n":323,"before":226,"after":228,"lost":15,"gained":17,"initial_lost":16,"recovered":10,"same_doc":7,"missing":6},{"model":"bge","corpus":"nfcorpus","k":20,"n":323,"before":242,"after":238,"lost":16,"gained":12,"initial_lost":16,"recovered":14,"same_doc":10,"missing":2},{"model":"bge","corpus":"arguana","k":3,"n":1401,"before":565,"after":618,"lost":163,"gained":216,"initial_lost":163,"recovered":0,"same_doc":0,"missing":163},{"model":"bge","corpus":"arguana","k":6,"n":1401,"before":877,"after":908,"lost":153,"gained":184,"initial_lost":163,"recovered":94,"same_doc":94,"missing":69},{"model":"bge","corpus":"arguana","k":10,"n":1401,"before":1066,"after":1064,"lost":132,"gained":130,"initial_lost":163,"recovered":127,"same_doc":127,"missing":36},{"model":"bge","corpus":"arguana","k":20,"n":1401,"before":1251,"after":1196,"lost":106,"gained":51,"initial_lost":163,"recovered":152,"same_doc":152,"missing":11},{"model":"bge","corpus":"scidocs","k":3,"n":1000,"before":424,"after":369,"lost":127,"gained":72,"initial_lost":127,"recovered":0,"same_doc":0,"missing":127},{"model":"bge","corpus":"scidocs","k":6,"n":1000,"before":543,"after":481,"lost":133,"gained":71,"initial_lost":127,"recovered":48,"same_doc":30,"missing":79},{"model":"bge","corpus":"scidocs","k":10,"n":1000,"before":635,"after":559,"lost":148,"gained":72,"initial_lost":127,"recovered":64,"same_doc":44,"missing":63},{"model":"bge","corpus":"scidocs","k":20,"n":1000,"before":729,"after":650,"lost":153,"gained":74,"initial_lost":127,"recovered":84,"same_doc":64,"missing":43},{"model":"bge","corpus":"fiqa","k":3,"n":648,"before":318,"after":302,"lost":63,"gained":47,"initial_lost":63,"recovered":0,"same_doc":0,"missing":63},{"model":"bge","corpus":"fiqa","k":6,"n":648,"before":370,"after":358,"lost":53,"gained":41,"initial_lost":63,"recovered":34,"same_doc":29,"missing":29},{"model":"bge","corpus":"fiqa","k":10,"n":648,"before":410,"after":385,"lost":58,"gained":33,"initial_lost":63,"recovered":39,"same_doc":34,"missing":24},{"model":"bge","corpus":"fiqa","k":20,"n":648,"before":466,"after":428,"lost":67,"gained":29,"initial_lost":63,"recovered":49,"same_doc":45,"missing":14}];
+const $ = id => document.getElementById(id);
+const baseline = 'all-MiniLM-L6-v2 (quint8)';
+const models = {mpnet:'all-mpnet-base-v2 (quint8)',l6_fp32:'all-MiniLM-L6-v2 (fp32)',l12:'all-MiniLM-L12-v2 (quint8)',bge:'bge-small-en-v1.5 (quantized)'};
+const corpora = {all:'All five datasets',scifact:'SciFact',nfcorpus:'NFCorpus',arguana:'ArguAna',scidocs:'SCIDOCS',fiqa:'FiQA'};
+for (const [id, labels] of Object.entries({model:models,corpus:corpora})) {
+  for (const [key, value] of Object.entries(labels)) $(id).add(new Option(value,key));
+}
+const depths = document.querySelectorAll('[data-k]');
+const languages = document.querySelectorAll('[data-lang]');
+for (const button of depths) {
+  const row = document.createElement('div');
+  row.className = 'depth';
+  row.innerHTML = '<span></span><div class="track"><i class="fill"></i></div><span></span>';
+  $('chart').append(row);
+}
+function saveImage(row, name, copy, tr, num) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 630;
+  const c = canvas.getContext('2d');
+  const ink = '#faf9ff', muted = '#c6c3de', purple = '#baa2ff', mint = '#66e2c1', gray = '#666580';
+  function text(value, x, y, size, color = ink, weight = 600, width = 1088) {
+    c.fillStyle = color;
+    c.font = weight+' '+size+'px system-ui, sans-serif';
+    c.fillText(value, x, y, width);
+  }
+  c.fillStyle = '#181728';
+  c.fillRect(0, 0, 1200, 630);
+  c.save();
+  c.translate(51, 34);
+  c.scale(56/1024, 56/1024);
+  const gradient = c.createLinearGradient(0, 0, 1024, 1024);
+  gradient.addColorStop(0, '#a88aff');
+  gradient.addColorStop(1, '#552fe8');
+  c.strokeStyle = gradient;
+  c.lineWidth = 76;
+  for (const angle of [0, Math.PI/3, -Math.PI/3]) {
+    c.beginPath();
+    c.ellipse(512, 512, 184, 400, angle, 0, Math.PI*2);
+    c.stroke();
+  }
+  c.restore();
+  text('Memora', 114, 72, 30, ink, 750);
+  text('Benchmark Lab  /  01', 265, 71, 23, purple);
+  c.textAlign = 'right';
+  text('BEIR  ·  '+name+'  ·  n = '+num(row.n), 1144, 71, 22, muted, 500, 560);
+  c.textAlign = 'left';
+  const title = row.k === 3 ? tr('Starting point · Top 3 losses','Punto de partida · Pérdidas del top 3') :
+    tr('Top 3 losses recovered at top ', 'Pérdidas del top 3 recuperadas en el top ')+row.k;
+  text(title, 56, 166, 49, ink, 700);
+  text(baseline+'   →   '+models[row.model], 57, 211, 25, muted, 500);
+  text(copy.rate, 48, 341, 113, purple, 750, 404);
+  text(num(row.recovered)+' / '+num(row.initial_lost), 493, 295, 52, ink, 700);
+  text(tr('lost queries regained a relevant result','consultas recuperaron un resultado relevante'), 495, 337, 25, muted, 500, 649);
+
+  const segments = [
+    [row.same_doc, purple, tr('With original top 3 hit','Con acierto original')],
+    [row.recovered - row.same_doc, mint, tr('With new hits only','Solo aciertos nuevos')],
+    [row.missing, gray, tr('Still missing','Aún sin acierto')]
+  ];
+  let x = 56;
+  segments.forEach(([count, color, label], i) => {
+    const width = row.initial_lost ? 1088 * count / row.initial_lost : 0;
+    c.fillStyle = color;
+    c.fillRect(x, 395, width, 25);
+    x += width;
+    const left = 56 + 388*i;
+    c.fillRect(left, 455, 16, 16);
+    text(num(count)+'  '+label, left+28, 471, 22, ink, 600, 310);
+  });
+  text(tr('Judged hits only. Relevance labels may be incomplete. Answer quality was not tested.',
+    'Las etiquetas de relevancia pueden estar incompletas. No se evaluaron respuestas.'), 56, 544, 22, muted, 450);
+  text('github.com/danielfullsite/memora-checks', 56, 590, 22, purple);
+  const link = document.createElement('a');
+  link.download = $('download').download.replace(/\.md$/, '.png');
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+let k = 6, lang = 'en';
+function render() {
+  document.documentElement.lang = lang;
+  const tr = (en, es) => lang === 'es' ? es : en;
+  const locale = tr('en-US','es-MX');
+  const num = n => n.toLocaleString(locale);
+  const rate = row => row.initial_lost ? (row.recovered / row.initial_lost).toLocaleString(locale,
+    {style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}) : '—';
+  const model = $('model').value, corpus = $('corpus').value;
+  const at = depth => data.find(r => r.model === model && r.corpus === corpus && r.k === depth);
+  const row = at(k);
+  if (!row) throw new Error('Missing benchmark data');
+  $('corpus').options[0].text = tr('All five datasets','Los cinco conjuntos');
+  const name = $('corpus').selectedOptions[0].text;
+  languages.forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  depths.forEach((button, i) => {
+    const depth = Number(button.dataset.k), r = at(depth), bar = $('chart').children[i];
+    button.setAttribute('aria-pressed', depth === k);
+    bar.classList.toggle('selected', depth === k);
+    bar.firstElementChild.textContent = 'Top ' + depth;
+    bar.querySelector('.fill').style.width = (r.initial_lost ? 100*r.recovered/r.initial_lost : 0) + '%';
+    bar.lastElementChild.textContent = rate(r);
+  });
+
+  const extra = k - 3;
+  const copy = {
+    title:tr('Can a deeper search recover what a model switch lost?', '¿Una búsqueda más profunda recupera lo que se perdió al cambiar de modelo?'),
+    intro:tr('Focus on queries where '+baseline+' found a relevant document in the top 3 and the candidate found none. How often does a match appear further down the candidate’s list?',
+      'Partimos de consultas donde '+baseline+' encontró un documento evaluado como relevante en los primeros 3 resultados y el candidato no encontró ninguno. ¿Cuántas recuperan un documento relevante al revisar más resultados del candidato?'),
+    modelLabel:tr('Candidate model','Modelo candidato'),
+    corpusLabel:tr('BEIR dataset','Conjunto de BEIR'),
+    depthLabel:tr('Results per query','Resultados por consulta'),
+    cohort:tr('Fixed set · Top 3 losses','Grupo fijo · Pérdidas del top 3'),
+    fixed:tr('Queries recovered at top ','Consultas recuperadas en el top ')+k,
+    rate:rate(row),
+    counts:row.initial_lost ? tr('Hits restored for ','Aciertos recuperados en ')+num(row.recovered)+tr(' of ',' de ')+num(row.initial_lost)+tr(' queries',' consultas') :
+      tr('No initial losses to recover','Sin pérdidas iniciales que recuperar'),
+    same_doc:!row.recovered ? tr('No original hits recovered.','Ningún acierto original recuperado.') :
+      tr('Of these, ','De estas, ')+num(row.same_doc)+(row.same_doc === 1 ? tr(' includes',' incluye') : tr(' include',' incluyen'))+
+      tr(' a relevant document from the original top 3.',' un documento relevante del top 3 original.'),
+    missing:tr('Queries still missing a hit','Consultas aún sin acierto')+' · '+num(row.missing),
+    slots:tr('Compared with the top 3, the candidate gets ','Respecto al top 3, el candidato recibe ')+extra+
+      tr(' extra result slots per query. Token use and latency were not measured.',' espacios adicionales por consulta. No se midieron los tokens ni la latencia.'),
+    scope:tr('All queries','Todas las consultas')+' · '+num(row.n),
+    matched:tr('What if both models get ','¿Y si ambos modelos reciben ')+k+tr(' results?',' resultados?'),
+    explain:tr('Compare all queries at the same depth. A loss means only the baseline had a hit. A gain means only the candidate did.',
+      'Compara todas las consultas a la misma profundidad. En una pérdida solo acertó el modelo base. En una ganancia solo acertó el candidato.'),
+    beforeLabel:tr('Baseline hits','Aciertos del modelo base'),
+    afterLabel:tr('Candidate hits','Aciertos del candidato'),
+    lostLabel:tr('Losses','Pérdidas'), gainedLabel:tr('Gains','Ganancias'),
+    limits:tr('One hit means a query retrieved at least one document judged relevant. The document can differ from the original. Judgments may be incomplete. Answer quality was not evaluated.',
+      'Un acierto significa que la consulta recuperó al menos un documento evaluado como relevante. Puede ser distinto del original. Las evaluaciones pueden estar incompletas. No se evaluó la calidad de las respuestas.'),
+    save:tr('Save summary (.md)','Guardar resumen (.md)'),
+    downloadPng:tr('Save image (.png)','Guardar imagen (.png)'),
+    privacy:tr('Offline. Downloads contain only public results.','Sin conexión. Ambas descargas solo contienen resultados públicos.'),
+    study:tr('Reproduce on GitHub','Reproducir en GitHub'),
+    lineage:tr('Memora rank-v4/v5 on BEIR. Original dataset licenses apply.','Memora rank-v4/v5 sobre BEIR. Aplican las licencias originales de los conjuntos.')
+  };
+  const metrics = ['before','after','lost','gained'];
+  for (const key of metrics) copy[key] = num(row[key]);
+  for (const [key,value] of Object.entries(copy)) $(key).textContent = value;
+  document.title = copy.title + ' · Memora Benchmark Lab 01';
+
+  const markdown = [
+    '# Memora Benchmark Lab 01 · '+name, copy.title, copy.intro,
+    '**'+copy.modelLabel+'** '+models[model],
+    '## '+copy.cohort, copy.fixed+' · **'+copy.rate+'**',
+    copy.counts, copy.same_doc, copy.missing, copy.slots,
+    '## '+copy.scope, copy.matched, copy.explain,
+    metrics.map(key => '- '+copy[key+'Label']+' · '+copy[key]).join('\n'),
+    copy.limits, copy.lineage, '['+copy.study+']('+$('study').href+')'
+  ].join('\n\n')+'\n';
+  $('downloadPng').onclick = () => saveImage(row, name, copy, tr, num);
+  $('download').download = ['memora-lab-01',model,corpus,'k'+k,lang].join('-')+'.md';
+  $('download').href = 'data:text/markdown;charset=utf-8,'+encodeURIComponent(markdown);
+}
+languages.forEach(b => b.onclick = () => { lang = b.dataset.lang; render(); });
+depths.forEach(b => b.onclick = () => { k = Number(b.dataset.k); render(); });
+$('model').onchange = $('corpus').onchange = render;
+render();
+</script>
+</html>

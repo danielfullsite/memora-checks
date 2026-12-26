@@ -1,0 +1,3 @@
+{"user_input":"Can I return a gift?","reference_context_ids":["gift","returns"],"retrieved_context_ids":["gift","returns","faq"]}
+{"user_input":"Can I change an invoice address?","reference_context_ids":["invoice","address"],"retrieved_context_ids":["invoice","faq","address"]}
+{"user_input":"Can a team use phone support?","reference_context_ids":["phone","team"],"retrieved_context_ids":["phone","faq","team"]}

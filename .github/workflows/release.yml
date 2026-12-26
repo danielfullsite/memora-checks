@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Publish only the selected registry after a reviewed tag (npm v0.1.11, PyPI v0.1.10)
+        description: Publish only the selected registry after a reviewed tag (npm and PyPI v0.1.13, LangChain langchain-v0.1.0)
         type: choice
         default: verify
-        options: [verify, npm, pypi]
+        options: [verify, npm, pypi, pypi-langchain]
 permissions:
   contents: read
 jobs:
@@ -54,7 +54,7 @@ jobs:
           python -m pip install --no-index --no-deps dist/pypi-langchain/*.whl
           python -m unittest discover -s integrations/langchain/tests
   npm:
-    if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.11'
+    if: inputs.target == 'npm' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.13'
     needs: verify
     environment: npm
     runs-on: ubuntu-latest
@@ -72,7 +72,7 @@ jobs:
           path: dist
       - run: npm publish --provenance --access public --ignore-scripts dist/npm/*.tgz
   pypi:
-    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.10'
+    if: inputs.target == 'pypi' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/v0.1.13'
     needs: verify
     environment: pypi
     runs-on: ubuntu-latest
@@ -87,7 +87,21 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: dist/pypi/
-      # Second project on PyPI (langchain-memora-checks); needs its own trusted publisher for this workflow and environment.
+  # Second project on PyPI (langchain-memora-checks); needs its own trusted publisher for this workflow and environment.
+  # Its own job and tag, so it can ship without a new memora-checks version.
+  pypi-langchain:
+    if: inputs.target == 'pypi-langchain' && github.repository == 'danielfullsite/memora-checks' && github.ref == 'refs/tags/langchain-v0.1.0'
+    needs: verify
+    environment: pypi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: memora-distributions
+          path: dist
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: dist/pypi-langchain/

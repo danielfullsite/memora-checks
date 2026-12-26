@@ -19,6 +19,8 @@ pip install memora-checks && memora-checks --demo      # Python 3.10+
 npx memora-checks --demo                                # 或 Node.js 20+
 ```
 
+无需安装：[在浏览器中打开演示](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html)（英文），对比 LanceDB 升级前后的 300 个公开问题。
+
 两条命令都会用两个虚构的问题打印出上面那三行。然后把它指向你自己的导出文件：见下面的「第一次检查自己的项目」。
 
 如果它点名了一个你本来会带着 bug 上线的问题，给这个仓库一颗星，就是下一个人找到它的方式。
@@ -27,7 +29,7 @@ npx memora-checks --demo                                # 或 Node.js 20+
 
 ![同样的 3,672 条 BEIR 查询，四种检索改动：有多少首命中下移、有多少掉出前三](research/rank-v4/chart.svg)
 
-在来自五个 BEIR 语料（SciFact、NFCorpus、ArguAna、SCIDOCS、FiQA）的 3,672 条查询上，用交叉编码器（ms-marco-MiniLM-L6-v2）对同一份 BM25 前十结果重排序，Recall@10 按构造必然不变。但逐个问题看完全是另一回事：第一个被判相关的命中在 **495** 条查询里下移（818 条上移），**214 条查询在前三名里失去了最后一个相关命中**（405 条获得一个）。一个只把前三篇文档交给模型的流水线，会在这 214 条上丢掉证据，而所有平均指标都说「没变化」。双编码器重排序的结果相同（485 条下移，220 条掉出前三）；图中的 dense 和 hybrid 两组会改变 recall，放在一起作对比。
+在来自五个 BEIR 语料（SciFact、NFCorpus、ArguAna、SCIDOCS、FiQA）的 3,672 条查询上，用交叉编码器（ms-marco-MiniLM-L6-v2）对同一份 BM25 前十结果重排序，Recall@10 按构造必然不变。但逐个问题看完全是另一回事：第一个被判相关的命中在 **495** 条查询里下移（818 条上移），**214 条查询在前三名里失去了最后一个相关命中**（405 条获得一个）。一个只把前三篇文档交给模型的流水线，会在这 214 条上丢掉证据，而 Recall@10 却说「没变化」。双编码器重排序的结果相同（485 条下移，220 条掉出前三）；图中的 dense 和 hybrid 两组会改变 recall，放在一起作对比。
 
 用冻结的排序结果离线复现，只需标准库：
 

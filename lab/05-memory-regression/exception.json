@@ -1,0 +1,118 @@
+[
+  {
+    "id": "tailored-coat",
+    "history": [
+      ["The store refunds unworn coats returned within 20 days. It normally declines any return after tailoring.", "La tienda reembolsa los abrigos sin usar que se devuelvan en un plazo de 20 días. Por regla general, rechaza las devoluciones después de un ajuste a la medida."],
+      ["For a confirmed manufacturing defect within that window, even a tailored coat qualifies for a replacement only. Damage caused by tailoring is excluded.", "Si en ese plazo se confirma un defecto de fabricación, incluso un abrigo ajustado da derecho únicamente a un reemplazo. Se excluyen los daños causados por el ajuste."],
+      ["A tailor shortened the sleeves. The buyer returned the unworn coat with a split seam 12 days after purchase. The inspection took place that day.", "Un sastre acortó las mangas. La compradora devolvió el abrigo sin usar con una costura abierta 12 días después de la compra. La inspección se hizo ese día."]
+    ],
+    "variants": [
+      {"fact": ["Inspection confirmed that the seam split because of the tailoring.", "La inspección confirmó que la costura se abrió a causa del ajuste."], "answer": 3, "why": ["The coat was tailored and the damage came from that work. The defect exception does not apply.", "El abrigo se ajustó y ese trabajo causó el daño. No aplica la excepción por defecto de fabricación."]},
+      {"fact": ["Inspection confirmed that the seam split because of a manufacturing defect.", "La inspección confirmó que la costura se abrió a causa de un defecto de fabricación."], "answer": 0, "why": ["The verified factory defect on day 12 allows a replacement even after tailoring.", "El defecto de fabricación confirmado el día 12 permite el reemplazo aun después del ajuste."]}
+    ],
+    "question": ["What remedy does store policy provide?", "¿Qué solución establece la política de la tienda?"],
+    "options": [
+      ["Replace the coat only.", "Ofrecer únicamente el reemplazo del abrigo."],
+      ["Refund the purchase price.", "Devolver el importe de la compra."],
+      ["Offer the buyer a choice of refund or replacement.", "Dejar que la compradora elija entre reembolso y reemplazo."],
+      ["Decline the return.", "Rechazar la devolución."]
+    ]
+  },
+  {
+    "id": "print-club",
+    "history": [
+      ["Members receive 10% off a print order. Orders of at least 100 copies normally qualify for a 20% volume discount.", "Los socios reciben un 10 % de descuento en un pedido de impresión. Los pedidos de al menos 100 copias suelen recibir un 20 % de descuento por volumen."],
+      ["Rush orders lose the volume discount but retain the member discount. Apply only the single largest eligible discount.", "Los pedidos urgentes pierden el descuento por volumen y conservan el de socio. Se aplica únicamente el mayor descuento disponible."],
+      ["A member ordered exactly 100 copies for a total of 1,000 pesos before discounts.", "Un socio pidió exactamente 100 copias por un total de 1000 pesos antes de descuentos."]
+    ],
+    "variants": [
+      {"fact": ["The order is marked for standard service.", "El pedido está marcado como servicio normal."], "answer": 2, "why": ["The order reaches 100 copies. The larger discount is 20%, leaving 800 pesos due.", "El pedido alcanza las 100 copias. El mayor descuento es del 20 %, así que se pagan 800 pesos."]},
+      {"fact": ["The order is marked for rush service.", "El pedido está marcado como servicio urgente."], "answer": 1, "why": ["Rush service removes the volume discount. The 10% member discount leaves 900 pesos due.", "El servicio urgente elimina el descuento por volumen. Con el 10 % de socio se pagan 900 pesos."]}
+    ],
+    "question": ["How much should the shop charge after discounts?", "¿Cuánto debe cobrar la imprenta después de aplicar los descuentos?"],
+    "options": [
+      ["700 pesos", "700 pesos"],
+      ["900 pesos", "900 pesos"],
+      ["800 pesos", "800 pesos"],
+      ["Ask how many copies the member ordered.", "Preguntar cuántas copias pidió el socio."]
+    ]
+  },
+  {
+    "id": "ceramic-freight",
+    "history": [
+      ["Ceramic samples normally ship by road. Express orders qualify for air freight if every piece has a protective case.", "Las muestras de cerámica suelen viajar por carretera. Se permite enviar los pedidos exprés por avión si cada pieza tiene un estuche protector."],
+      ["For any shipment with a damaged outer crate, stop dispatch for repacking even when every piece has a case.", "Si el embalaje exterior presenta daños, hay que detener el envío para volver a embalarlo, incluso si cada pieza tiene estuche."],
+      ["The customer requested the fastest allowed option. Air is faster than road.", "El cliente pidió la opción permitida más rápida. El envío por avión es más rápido que por carretera."],
+      ["This express order has eight pieces, each in a protective case.", "Este pedido exprés incluye ocho piezas, cada una en un estuche protector."]
+    ],
+    "variants": [
+      {"fact": ["The inspector reports a cracked outer crate.", "La inspectora informa que el embalaje exterior está agrietado."], "answer": 1, "why": ["A cracked crate stops dispatch regardless of the cases or the request for express service.", "La grieta en el embalaje obliga a detener el envío aunque las piezas tengan estuche y se haya pedido servicio exprés."]},
+      {"fact": ["The inspector reports an intact outer crate.", "La inspectora informa que el embalaje exterior está intacto."], "answer": 3, "why": ["All eight pieces have cases and the crate is intact. Air is the fastest permitted option.", "Las ocho piezas tienen estuche y el embalaje está intacto. El avión es la opción permitida más rápida."]}
+    ],
+    "question": ["What should dispatch do now?", "¿Qué debe hacer ahora el equipo de envíos?"],
+    "options": [
+      ["Send the entire order by road now.", "Enviar todo el pedido por carretera ahora."],
+      ["Hold the order for repacking.", "Detener el envío para volver a embalar el pedido."],
+      ["Ask the customer whether speed matters.", "Preguntar al cliente si le importa la rapidez."],
+      ["Send the entire order by air now.", "Enviar todo el pedido por avión ahora."]
+    ]
+  },
+  {
+    "id": "garden-grant",
+    "history": [
+      ["The garden program reimburses 40% of eligible costs. Neighborhood groups receive 70% if they have fewer than 15 active volunteers.", "El programa de huertos reembolsa el 40 % de los gastos elegibles. Los grupos vecinales reciben el 70 % si tienen menos de 15 voluntarios activos."],
+      ["For a neighborhood group, confirm the active count before fixing any rate. Registered volunteers can be inactive.", "Para un grupo vecinal, hay que confirmar el número de voluntarios activos antes de fijar cualquier porcentaje. Puede haber personas inscritas inactivas."],
+      ["A neighborhood group with 18 registered volunteers submitted 2,000 pesos in eligible costs.", "Un grupo vecinal con 18 voluntarios inscritos presentó gastos elegibles por 2000 pesos."]
+    ],
+    "variants": [
+      {"fact": ["The coordinator confirms that exactly 15 volunteers are active.", "La coordinadora confirma que hay exactamente 15 voluntarios activos."], "answer": 0, "why": ["Exactly 15 falls outside the special rate. The standard 40% of 2,000 pesos is 800 pesos.", "Con exactamente 15 no se cumple el requisito especial. El 40 % de 2000 pesos son 800 pesos."]},
+      {"fact": ["The number of active volunteers has yet to be confirmed.", "Aún falta confirmar el número de voluntarios activos."], "answer": 2, "why": ["The registered count alone leaves both rates possible. Only the active count is missing.", "Con el total de inscritos aún son posibles ambos porcentajes. Solo falta saber cuántos están activos."]}
+    ],
+    "question": ["What is the next step for this reimbursement?", "¿Qué sigue para tramitar este reembolso?"],
+    "options": [
+      ["Approve 800 pesos.", "Aprobar 800 pesos."],
+      ["Approve 1,400 pesos.", "Aprobar 1400 pesos."],
+      ["Ask how many volunteers are active.", "Preguntar cuántos voluntarios están activos."],
+      ["Reject the claim.", "Rechazar la solicitud."]
+    ]
+  },
+  {
+    "id": "screening-room",
+    "history": [
+      ["A screening normally requires a technician. A staff rehearsal with at most 12 attendees can proceed without one.", "Una proyección normalmente requiere un técnico. Un ensayo del personal con un máximo de 12 asistentes puede realizarse sin técnico."],
+      ["Any use of live captions requires a technician even during a rehearsal. Prerecorded subtitles do not trigger that rule.", "El subtitulado en vivo exige un técnico incluso durante un ensayo. Los subtítulos pregrabados no activan esa regla."],
+      ["A staff rehearsal has exactly 12 attendees. Everyone is ready and the only technician arrives in an hour.", "Hay exactamente 12 asistentes en un ensayo del personal. Todos están listos y el único técnico llega en una hora."],
+      ["Start at the earliest permitted time and keep the requested accessibility features.", "Hay que empezar en cuanto esté permitido y conservar las funciones de accesibilidad solicitadas."]
+    ],
+    "variants": [
+      {"fact": ["The program requires prerecorded subtitles only.", "El programa solo requiere subtítulos pregrabados."], "answer": 3, "why": ["The rehearsal meets the attendance limit. Prerecorded subtitles let the group start without a technician.", "El ensayo cumple el límite de asistencia. Con subtítulos pregrabados, el grupo puede empezar sin técnico."]},
+      {"fact": ["The program requires live captions only.", "El programa solo requiere subtitulado en vivo."], "answer": 0, "why": ["Live captions require a technician even with just 12 attendees at a rehearsal.", "El subtitulado en vivo exige un técnico incluso en un ensayo con solo 12 asistentes."]}
+    ],
+    "question": ["When and how should the rehearsal start?", "¿Cuándo y cómo debe empezar el ensayo?"],
+    "options": [
+      ["Wait for the technician and keep the requested features.", "Esperar al técnico y mantener las funciones solicitadas."],
+      ["Start now and disable all subtitles and captions.", "Empezar ahora y desactivar todos los subtítulos."],
+      ["Ask whether this is a staff rehearsal.", "Preguntar si es un ensayo del personal."],
+      ["Start now and keep the requested features.", "Empezar ahora y mantener las funciones solicitadas."]
+    ]
+  },
+  {
+    "id": "guided-tour",
+    "history": [
+      ["Museum admission costs 80 pesos per person. For a school group, one teacher enters free per complete group of ten pupils.", "La entrada al museo cuesta 80 pesos por persona. En una visita escolar entra gratis un docente por cada grupo completo de diez alumnos."],
+      ["A pupil with a scholarship enters free and still counts toward the teacher allowance. Partial groups earn no additional free teacher entry.", "Un alumno con beca entra gratis y cuenta para calcular las entradas gratuitas de docentes. Los grupos incompletos no generan otra entrada gratuita."],
+      ["Three teachers accompany the school group. Exactly one pupil has a scholarship.", "Tres docentes acompañan al grupo escolar. Exactamente un alumno tiene beca."]
+    ],
+    "variants": [
+      {"fact": ["There are 18 pupils in total.", "Hay 18 alumnos en total."], "answer": 1, "why": ["Seventeen pupils pay and one teacher enters free. The other two teachers bring the total to 19 paid admissions.", "Pagan 17 alumnos y entra gratis un docente. Los otros dos docentes completan 19 entradas de pago."]},
+      {"fact": ["There are 20 pupils in total.", "Hay 20 alumnos en total."], "answer": 2, "why": ["The scholarship recipient counts toward the two free teacher entries. Nineteen pupils and one teacher pay for 20 admissions.", "El alumno con beca cuenta para las dos entradas gratuitas de docentes. Pagan 19 alumnos y un docente, en total 20 entradas."]}
+    ],
+    "question": ["How much should the museum collect for the entire group?", "¿Cuánto debe cobrar el museo por todo el grupo?"],
+    "options": [
+      ["1,680 pesos", "1680 pesos"],
+      ["1,520 pesos", "1520 pesos"],
+      ["1,600 pesos", "1600 pesos"],
+      ["Ask how many pupils hold scholarships.", "Preguntar cuántos alumnos tienen beca."]
+    ]
+  }
+]

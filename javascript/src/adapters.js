@@ -36,6 +36,24 @@ export function qdrantToCases(results, expected, { questions } = {}) {
   });
 }
 
+/** Export the first hit from each Pinecone query's match list. */
+export function pineconeToCases(responses, expected, { questions } = {}) {
+  if (!Array.isArray(responses))
+    throw new TypeError("Expected a list of Pinecone responses, one per query.");
+  return toCases(responses, expected, questions, (response) => {
+    const matches = Array.isArray(response) ? response : response?.matches;
+    if (!Array.isArray(matches))
+      throw new TypeError("Expected Pinecone results with a list of matches per query.");
+    for (const match of matches) {
+      if (!match || typeof match !== "object" || Array.isArray(match))
+        throw new TypeError("Expected Pinecone results with a list of matches per query.");
+      if (!Object.hasOwn(match, "id") || match.id == null)
+        throw new TypeError("Every Pinecone match needs an id.");
+    }
+    return matches.length ? matches[0].id : null;
+  });
+}
+
 /** Export the first hit from each ID list in a Chroma query result. */
 export function chromaToCases(result, expected, { questions } = {}) {
   const ids = result?.ids;
@@ -45,5 +63,20 @@ export function chromaToCases(result, expected, { questions } = {}) {
     if (!Array.isArray(hits))
       throw new TypeError("Expected Chroma query results with a list of ID lists in 'ids'.");
     return hits.length ? hits[0] : null;
+  });
+}
+
+/** Export the first hit from each LlamaIndex query's NodeWithScore list. */
+export function llamaindexToCases(results, expected, { questions } = {}) {
+  if (!Array.isArray(results))
+    throw new TypeError("Expected a list of LlamaIndex results, one per query.");
+  return toCases(results, expected, questions, (hits) => {
+    if (!Array.isArray(hits))
+      throw new TypeError("Expected a list of LlamaIndex hits for each query.");
+    if (!hits.length) return null;
+    const node = hits[0]?.node;
+    const id = node?.id_ ?? node?.node_id;
+    if (id == null) throw new TypeError("The first LlamaIndex hit needs a node ID.");
+    return id;
   });
 }
