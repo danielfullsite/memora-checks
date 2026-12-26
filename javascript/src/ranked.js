@@ -514,22 +514,22 @@ async function against(baseline, candidates, fields, k, values) {
     if (!process.env.GITHUB_STEP_SUMMARY) throw new Error("--github-summary needs GITHUB_STEP_SUMMARY");
     await appendFile(process.env.GITHUB_STEP_SUMMARY, `## Candidates against ${baseline}\n\n\`\`\`\`text\n${plain}\n\`\`\`\`\n`);
   }
-  if (values.json) console.log(JSON.stringify({ k, baseline, candidates: rows }));
+  const csvRecall = (value) => value === null ? "" : recall(value);
+  let rendered;
+  if (values.json) rendered = JSON.stringify({ k, baseline, candidates: rows });
   else if (values.format === "csv") {
-    const csvRecall = (value) => value === null ? "" : recall(value);
-    console.log(csvRows([
+    rendered = csvRows([
       ["candidate", "recall_before", "recall_after", ...KINDS],
       ...rows.map((r) => [r.label, csvRecall(r.recall_before), csvRecall(r.recall_after), ...counts(r)]),
-    ]));
+    ]);
   } else if (values.format === "markdown") {
-    const csvRecall = (value) => value === null ? "" : recall(value);
-    const rendered = [lines[0], "", markdownTable([
+    rendered = [lines[0], "", markdownTable([
       ["candidate", "recall before", "recall after", ...KINDS],
       ...rows.map((r) => [r.label, csvRecall(r.recall_before), csvRecall(r.recall_after), ...counts(r)]),
     ])].join("\n");
-    if (values.output) await writeFile(values.output, rendered + "\n", "utf8");
-    else console.log(rendered);
-  } else console.log(plain);
+  } else rendered = plain;
+  if (values.output) await writeFile(values.output, rendered + "\n", "utf8");
+  else console.log(rendered);
   return !values["report-only"] && rows.some((r) => r.worse.length + r.mixed.length > Number(values["max-lost"])) ? 1 : 0;
 }
 
