@@ -324,14 +324,12 @@ def text(result: dict) -> str:
     return "\n".join(lines)
 
 
-def _csv_report(result: dict, before: list[dict], after: list[dict]) -> str:
+def _comparison_rows(result: dict, before: list[dict], after: list[dict]) -> list[list]:
     changed = {case["id"]: (kind, [x["source"] for x in case["lost"]], [x["source"] for x in case["found"]])
                for kind in ("worse", "better", "mixed", "lower") for case in result[kind]}
     changed.update({case["id"]: ("", case["gone"], case["new"]) for case in result["changed"]})
     unstable = set(result.get("unstable", []))
-    output = io.StringIO(newline="")
-    writer = csv.writer(output, quoting=csv.QUOTE_ALL, lineterminator="\n")
-    writer.writerow(["question", "status", "lost_ids", "gained_ids", "rank_before", "rank_after"])
+    rows = [["question", "status", "lost_ids", "gained_ids", "rank_before", "rank_after"]]
     runs = [*before, *after]
     for key, (_, _, abstain, _) in before[0].items():
         expected = next((run[key][0] for run in runs if run[key][0] is not None), [])
@@ -342,8 +340,40 @@ def _csv_report(result: dict, before: list[dict], after: list[dict]) -> str:
             first = {next((i for i, source in enumerate(run[key][1], 1) if source in targets), None) for run in side}
             ranks.append(first.pop() if len(first) == 1 else None)
         ids = [json.dumps(value, ensure_ascii=False, separators=(",", ":")) for value in (lost, gained)]
-        writer.writerow([key, status, *ids, *ranks])
+        rows.append([key, status, *ids, *ranks])
+    return rows
+
+
+def _csv_report(result: dict, before: list[dict], after: list[dict]) -> str:
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, quoting=csv.QUOTE_ALL, lineterminator="\n")
+    writer.writerows(_comparison_rows(result, before, after))
     return output.getvalue().removesuffix("\n")
+
+
+def _markdown_table(rows: list[list]) -> str:
+    def cell(value: object) -> str:
+        text = "" if value is None else str(value)
+        return text.replace("\\", "\\\\").replace("|", "\\|").replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+
+    def line(row: list) -> str:
+        return "| " + " | ".join(map(cell, row)) + " |"
+
+    return "\n".join([line(rows[0]), line(["---"] * len(rows[0])), *map(line, rows[1:])])
+
+
+def _markdown_report(result: dict, before: list[dict], after: list[dict]) -> str:
+    summary = []
+    if result["scored"]:
+        summary.append(
+            f"recall@{result['k']}: {result['recall_before']} before, {result['recall_after']} after"
+            f" ({result['scored']} questions)"
+        )
+    if result["scored"] or result["abstentions"]:
+        summary.append(", ".join(f"{len(result[kind])} {kind}" for kind in ("worse", "better", "mixed", "lower")))
+    rows = _comparison_rows(result, before, after)
+    rows[0] = ["question", "status", "lost", "gained", "rank before", "rank after"]
+    return "\n".join([*(["; ".join(summary), ""] if summary else []), _markdown_table(rows)])
 
 
 _HTML_STYLE = """
@@ -516,6 +546,11 @@ def _against(args, fields: dict, k: int) -> int:
         for label, r in rows:
             writer.writerow([label, r["recall_before"], r["recall_after"], len(r["worse"]), len(r["better"]), len(r["mixed"]), len(r["lower"])])
         report = out.getvalue().removesuffix("\n")
+    elif args.format == "markdown":
+        report = "\n".join([lines[0], "", _markdown_table(
+            [["candidate", "recall before", "recall after", "worse", "better", "mixed", "lower"],
+             *[[label, r["recall_before"], r["recall_after"], len(r["worse"]), len(r["better"]),
+                len(r["mixed"]), len(r["lower"])] for label, r in rows]])])
     elif args.format == "html":
         bodies = [html_report(r, *runs, title=f"{args.before} vs {label}").partition("<body>")[2].rpartition("</body>")[0]
                   for label, r, runs in pages]
@@ -541,6 +576,8 @@ def _against(args, fields: dict, k: int) -> int:
 def _render(fmt: str, result: dict, before: list[dict], after: list[dict], plain: str) -> str:
     if fmt == "csv":
         return _csv_report(result, before, after)
+    if fmt == "markdown":
+        return _markdown_report(result, before, after)
     if fmt == "html":
         return html_report(result, before, after)
     return plain
@@ -595,7 +632,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     parser.add_argument("--report-only", action="store_true", help="exit 0 whatever got worse")
     parser.add_argument("--github-summary", action="store_true", help="also write the report to the job summary")
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--format", choices=("text", "csv", "html"), default="text", help="ranked report output format")
+    parser.add_argument("--format", choices=("text", "csv", "html", "markdown"), default="text", help="ranked report output format")
     parser.add_argument("--output", help="write the report to this file instead of stdout (needed for html)")
     parser.add_argument("--against", nargs="+", metavar="FILE", help="compare the first file with each of these, side by side")
     parser.add_argument("--labels", help="names for the --against files, comma separated (default: file names)")
