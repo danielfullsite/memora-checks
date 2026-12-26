@@ -189,7 +189,7 @@ test("own files, several runs and the job summary match Python", { skip: run("py
         writeFileSync(summary, "");
         const out = normalize(spawnSync(command, [script, ...args, ...extra], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: summary } }));
         const printed = extra.length && out.status !== 2 ? JSON.parse(out.stdout) : out.stdout;
-        return [out.status, printed, out.stderr, readFileSync(summary, "utf8")];
+        return [out.status, printed, out.stderr, readFileSync(summary, "utf8").replaceAll("\r\n", "\n")];
       });
       assert.deepEqual(both[0], both[1], args.join(" "));
       statuses.add(both[0][0]);
