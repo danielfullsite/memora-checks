@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
 
         return start.main(argv)
     # --k, --demo and --fields belong to the comparison of ranked results, which names each question that broke.
-    if any(arg.partition("=")[0] in ("--k", "--demo", "--fields") for arg in argv):
+    if any(arg.partition("=")[0] in ("--k", "--demo", "--fields", "--baseline-from-git") for arg in argv):
         return ranked.main([arg for arg in argv if arg != "--no-telemetry"], "memora-checks")
     parser = argparse.ArgumentParser(
         description="Compare the first result of two retrieval runs in the same case order.",
