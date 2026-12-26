@@ -7,7 +7,7 @@ We tested full-text search with default settings on LanceDB 0.17.0 and 0.42.1. T
 ## Explore the 300 questions
 
 1. [Open the demo in your browser](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html). To use it offline, [download the ZIP](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/examples/lancedb-upgrade/memora-demo.zip), unzip it and open `demo.html`. If you cloned the repo, open [demo.html](demo.html) directly.
-2. Choose Top 1, 3, 5 or 10. Filter by lost sources, gains or drops in rank. Search by question or paragraph ID.
+2. Choose any cutoff from Top 1 to Top 10. Try 5, 6 and 7 to see the net change go from +4 to 0 to −1. Filter by lost sources, gains or drops in rank. Search by question or paragraph ID.
 3. Select **Save full summary** to export a Markdown table for the selected cutoff. It contains aggregate counts across all 300 questions and the public example link.
 
 All questions and ranks are in that one HTML file. No uploads, model calls or account required.

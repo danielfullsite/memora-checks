@@ -29,7 +29,8 @@ button{background:transparent;font:inherit;color:inherit;cursor:pointer;border:0
 button:hover{background:var(--weak)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:3px}
 [aria-pressed=true]{background:var(--weak);color:var(--a)}
-#limits{border:1px solid var(--line);border-radius:12px;display:flex;padding:3px}
+#limits{border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:3px}
+#limits button{padding:6px 9px}
 #limits button[aria-pressed=true]{background:#5c38cf;color:white}
 #dots{display:grid;grid-template-columns:repeat(50,1fr);gap:4px;margin:26px 0 12px}
 i{display:block;aspect-ratio:1;border-radius:25%;background:var(--ash)}
@@ -54,7 +55,7 @@ nav button[aria-pressed=true]{border-color:currentColor}
 details{padding:17px 0 4px}summary{font-weight:600;cursor:pointer}
 footer{display:block;font-size:13px;margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
 code{white-space:pre-wrap;overflow-wrap:anywhere;display:block;background:var(--card);padding:14px;border:1px solid var(--line);border-radius:9px}
-@media(max-width:620px){header{padding:18px 0}.brand{font-size:18px}body{font-size:15px}section{padding:26px 0 17px}.row{grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;font-size:14px}.row.labels{font-size:12px}nav{display:grid;grid-template-columns:1fr 1fr}button{padding:7px 10px}#dots{grid-template-columns:repeat(25,1fr);gap:3px;margin:19px 0 10px}.eyebrow{font-size:11px}#limits{width:100%}#limits button{flex:1;padding:5px}small{font-size:12px}}
+@media(max-width:620px){header{padding:18px 0}.brand{font-size:18px}body{font-size:15px}section{padding:26px 0 17px}.row{grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;font-size:14px}.row.labels{font-size:12px}nav{display:grid;grid-template-columns:1fr 1fr}button{padding:7px 10px}#dots{grid-template-columns:repeat(25,1fr);gap:3px;margin:19px 0 10px}.eyebrow{font-size:11px}#limits{width:100%}#limits button{font-size:13px;padding:1px}small{font-size:12px}}
 </style>
 <header><div class="brand"><svg viewBox="0 0 1024 1024" aria-hidden="true">
   <defs>
@@ -68,11 +69,11 @@ code{white-space:pre-wrap;overflow-wrap:anywhere;display:block;background:var(--
        M858.41016 312a184 400 60 1 1-692.82032 400a184 400 60 1 1 692.82032-400Z
        M165.58984 312a184 400-60 1 1 692.82032 400a184 400-60 1 1-692.82032-400Z"/>
 </svg>Memora <span>Checks</span></div>
-<a href="https://github.com/danielfullsite/memora-checks">GitHub</a></header>
+<a href="https://github.com/danielfullsite/memora-checks">View on GitHub</a></header>
 <main>
 <section><div class="eyebrow">LANCEDB &nbsp; 0.17.0 → 0.42.1</div>
 <h1>Would you ship this upgrade?</h1>
-<p>Same 300 questions. Same 2,067 paragraphs. Change how many search results your app uses.</p></section>
+<p>Same 300 questions. Same 2,067 paragraphs. Try Top 5, 6 and 7. Does the upgrade still win?</p></section>
 <div class="box">
 <div class="bar"><div><div class="stats" id="score"></div><small id="metric"></small></div>
 <div id="limits" role="group" aria-label="Search results used per question"></div></div>
@@ -98,7 +99,7 @@ let topK=5,filter='lost'
 const labels={lost:'Lost',gained:'Gained',lower:'Rank dropped',all:'All'}
 function make(tag,cls='',s=''){const n=document.createElement(tag);n.className=cls;n.textContent=s;return n}
 function button(root,s,kind,fn){const b=make('button',kind,s);b.onclick=fn;el(root).append(b);return b}
-const cuts=[1,3,5,10].map(n=>[n,button('limits','Top '+n,'',()=>{topK=n;draw()})])
+const cuts=Array.from({length:10},(_,i)=>i+1).map(n=>[n,button('limits','Top '+n,'',()=>{topK=n;draw()})])
 const tabs=Object.keys(labels).map(key=>[key,button('filters','',key,()=>{filter=key;draw()})])
 el('search').addEventListener('input',draw)
 function draw(){
