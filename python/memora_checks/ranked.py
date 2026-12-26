@@ -399,7 +399,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         except ValueError as error:
             print(str(error), file=sys.stderr)
             return 2
-    elif not args.before or not args.after:
+    elif not args.demo and (not args.before or not args.after):
         parser.error("before and after are required unless --baseline-from-git is used")
     if args.json and args.format == "csv":
         parser.error("choose --json or --format csv, not both")
