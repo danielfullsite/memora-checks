@@ -154,3 +154,4 @@ export function summarize({
 export { pineconeToCases } from "./adapters.js";
 export { integrity } from "./integrityV1.js";
 export { chromaToCases, llamaindexToCases, qdrantToCases } from "./adapters.js";
+export { weaviateToCases } from "./adapters.js";
