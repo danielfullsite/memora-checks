@@ -9,8 +9,8 @@ authors:
 repository-code: "https://github.com/danielfullsite/memora-checks"
 url: "https://memora.services"
 license: Apache-2.0
-version: 0.1.13
-date-released: 2026-12-25
+version: 0.1.15
+date-released: 2026-12-26
 keywords:
   - retrieval-augmented generation
   - regression testing

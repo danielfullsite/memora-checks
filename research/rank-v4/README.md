@@ -15,6 +15,21 @@ Counts are over the queries whose judged hit set in the top 10 is identical befo
 
 ![Same 3,672 BEIR queries, four retrieval changes](chart.svg)
 
+## Correction, December 26, 2026
+
+ArguAna's queries are also documents in its collection. In the saved BM25 lists, 1,291 of its 1,401 queries retrieve their own text first. It is never judged relevant, so it takes one of the three places. [John6666 found this](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4) while repeating the study.
+
+These are the counts after dropping that document from both lists, without retrieving another one to replace it. The other four corpora don't change.
+
+| Arm | Left the top 3, as published | Without the query's own text | Entered the top 3, as published | Without the query's own text |
+|---|---|---|---|---|
+| Cross-encoder rerank | 214 | **182** | 405 | 386 |
+| Bi-encoder rerank | 220 | **184** | 460 | 432 |
+| Hybrid (RRF) | 143 | **127** | 319 | 294 |
+| Dense | 192 | **185** | 253 | 227 |
+
+For the cross-encoder, the share of queries that lose their evidence goes from 214 of 1,388 (15%) to 182 of 1,500 (12%). The table and chart above keep the published counts. `python without_own_text.py` repeats this recount offline.
+
 ## Replay locally
 
 From research/rank-v4. The first command reads only the frozen rankings and needs the standard library (Python 3.11+).

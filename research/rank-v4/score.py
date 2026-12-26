@@ -28,27 +28,28 @@ def load(corpus):
         rows = json.loads(Path(corpus + ".bm25.json").read_text())
     return rows, json.loads(Path(corpus + ".json").read_text())
 
-for arm in ARMS:
-    all_pairs = []
-    for corpus in CORPORA:
-        if not Path(corpus + ".json").exists():
-            continue
-        rows, data = load(corpus)
-        assert len(data) == len(rows)
-        pairs = []
-        for row in rows:
-            v = data[row["id"]]; lex = row["before"]; gold = set(row["gold"])
-            assert len(set(v["dense"])) == len(v["dense"]) == 20
-            assert sorted(lex[:10]) == sorted(v["rerank"]) == sorted(v["cross"])
-            fusion = {}
-            for ranking in (lex, v["dense"]):
-                for i, d in enumerate(ranking, 1):
-                    fusion[d] = fusion.get(d, 0) + 1 / (60 + i)
-            assert sorted(fusion, key=lambda d: (-fusion[d], d))[:10] == v["hybrid"]
-            pairs.append((hits(lex, gold), hits(v[arm], gold), len(gold)))
-        all_pairs.extend((a, b) for a, b, _ in pairs)
-        def metrics(idx):
-            return [round(mean(len(p[idx]) / p[2] for p in pairs), 6),
-                    round(mean(1 / min(p[idx].values()) if p[idx] else 0 for p in pairs), 6)]
-        print(arm, corpus, metrics(0), metrics(1), measure([(a, b) for a, b, _ in pairs]))
-    print(arm, "combined", measure(all_pairs))
+if __name__ == "__main__":
+    for arm in ARMS:
+        all_pairs = []
+        for corpus in CORPORA:
+            if not Path(corpus + ".json").exists():
+                continue
+            rows, data = load(corpus)
+            assert len(data) == len(rows)
+            pairs = []
+            for row in rows:
+                v = data[row["id"]]; lex = row["before"]; gold = set(row["gold"])
+                assert len(set(v["dense"])) == len(v["dense"]) == 20
+                assert sorted(lex[:10]) == sorted(v["rerank"]) == sorted(v["cross"])
+                fusion = {}
+                for ranking in (lex, v["dense"]):
+                    for i, d in enumerate(ranking, 1):
+                        fusion[d] = fusion.get(d, 0) + 1 / (60 + i)
+                assert sorted(fusion, key=lambda d: (-fusion[d], d))[:10] == v["hybrid"]
+                pairs.append((hits(lex, gold), hits(v[arm], gold), len(gold)))
+            all_pairs.extend((a, b) for a, b, _ in pairs)
+            def metrics(idx):
+                return [round(mean(len(p[idx]) / p[2] for p in pairs), 6),
+                        round(mean(1 / min(p[idx].values()) if p[idx] else 0 for p in pairs), 6)]
+            print(arm, corpus, metrics(0), metrics(1), measure([(a, b) for a, b, _ in pairs]))
+        print(arm, "combined", measure(all_pairs))

@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from .ranked import compare, load, record, text
+from .ranked import _files, compare, compare_runs, load, record, text
 
 
 def pytest_addoption(parser):
@@ -51,12 +51,14 @@ def _judge(result: dict, max_lost: int) -> dict:
 
 @pytest.fixture
 def retrieval_check(request):
-    """Compare two files in the ranked format (one JSON line per question) and fail when a question got worse."""
+    """Compare ranked-result files or folders of runs and fail when retrieval gets worse."""
 
     def run(before: str | Path, after: str | Path, *, k: int | None = None, max_lost: int | None = None,
             fields: Mapping[str, str] | None = None) -> dict:
         k, max_lost = _settings(request, k, max_lost)
-        return _judge(compare(load(before, fields), load(after, fields), k), max_lost)
+        old_runs = [load(path, fields) for path in _files(before)]
+        new_runs = [load(path, fields) for path in _files(after)]
+        return _judge(compare_runs(old_runs, new_runs, k), max_lost)
 
     return run
 

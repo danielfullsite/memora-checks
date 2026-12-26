@@ -1,0 +1,4 @@
+{"id": "rank-only", "relevant": ["a"], "retrieved": ["a", "x", "y"]}
+{"id": "partial-loss", "relevant": ["a", "b"], "retrieved": ["a", "b", "x"]}
+{"id": "empty-answerable", "relevant": ["a"], "retrieved": ["a"]}
+{"id": "unchanged", "relevant": ["a"], "retrieved": ["x", "a"]}

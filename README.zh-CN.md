@@ -29,6 +29,8 @@ npx memora-checks --demo                                # 或 Node.js 20+
 
 在来自五个 BEIR 语料（SciFact、NFCorpus、ArguAna、SCIDOCS、FiQA）的 3,672 条查询上，用交叉编码器（ms-marco-MiniLM-L6-v2）对同一份 BM25 前十结果重排序，Recall@10 按构造必然不变。逐个问题看则不同：第一个被判相关的命中在 **495** 条查询里下移（818 条上移），**214 条查询在前三名里失去了最后一个相关命中**（405 条获得一个）。一个只把前三篇文档交给模型的流水线，会在这 214 条上丢掉证据，而 Recall@10 却说「没变化」。双编码器重排序的结果相同（485 条下移，220 条掉出前三）；图中的 dense 和 hybrid 两组会改变 recall，放在一起作对比。
 
+**更正，2026 年 12 月 26 日**：在五个语料之一的 ArguAna 中，大多数查询会检索到自己的文本，占去前三名中的一个位置。去掉它之后，重排序在 1,500 个命中里丢失 **182** 个，新增 386 个；更换嵌入模型在 1,799 个命中里丢失 **323** 个，新增 376 个。感谢 John6666 [发现了这个问题](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4)。[详情（英文）](research/rank-v4/README.md#correction-december-26-2026)
+
 用冻结的排序结果离线复现，只需标准库：
 
 ```sh

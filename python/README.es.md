@@ -9,7 +9,7 @@ Python 3.10 o superior, sin dependencias en tiempo de ejecución, sin cuenta ni 
 ## Pruébalo en funcionamiento
 
 ```sh
-python -m pip install memora-checks==0.1.13
+python -m pip install memora-checks==0.1.15
 memora-checks --demo
 ```
 
@@ -24,11 +24,11 @@ recall@2: 0.5 before, 0.5 after (2 questions)
 Ejecuta esto una vez, desde la carpeta donde se ejecuta tu aplicación y en el mismo entorno, para que pueda importar tu código:
 
 ```sh
-python -m pip install memora-checks==0.1.13
+python -m pip install memora-checks==0.1.15
 memora-checks init
 ```
 
-Con uv: `uv run --with memora-checks==0.1.13 memora-checks init`
+Con uv: `uv run --with memora-checks==0.1.15 memora-checks init`
 
 Lee tu código sin ejecutarlo, lista las funciones que parecen ser tu búsqueda y pregunta cuál responde a tus usuarios. Sin terminal se detiene ahí: nómbrala con `--search module:function`. Luego llama a esa función, hasta 70 veces para las 12 preguntas por defecto, y escribe cuatro archivos. Nunca reemplaza uno que ya exista:
 
@@ -195,6 +195,6 @@ Esta distribución independiente está bajo licencia Apache-2.0; consulta LICENS
 
 ## Privacidad del CLI / CLI privacy
 
-Checks 0.1.13 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
+Checks 0.1.15 no transmite datos de uso ni crea un identificador incluso con MEMORA_TELEMETRY_URL configurada. Usa `--no-telemetry` o `MEMORA_TELEMETRY=0` para desactivar la medición. El aviso aparece en stderr. El SDK sigue siendo local.
 
-Checks 0.1.13 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.
+Checks 0.1.15 does not transmit usage data or create an installation ID, even with MEMORA_TELEMETRY_URL set. Use `--no-telemetry` or `MEMORA_TELEMETRY=0` to opt out. The notice goes to stderr. SDK calls remain local.

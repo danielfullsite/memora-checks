@@ -4,7 +4,7 @@
 import { appendFile, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { htmlReport } from "./ranked-html.js";
+import { htmlReport, style, escape } from "./ranked-html.js";
 
 const KINDS = ["worse", "better", "mixed", "lower"];
 
@@ -152,8 +152,15 @@ const same = (a, b) => a.length === b.length && a.every((item, i) => item === b[
 /** Compare what each run found in its first k results, question by question. */
 export function compare(before, after, k) {
   if (!Number.isInteger(k) || k < 1) throw new Error("k must be an integer of at least 1");
-  if (before.size !== after.size || [...before.keys()].some((id) => !after.has(id)))
-    throw new Error("the two runs do not hold the same questions");
+  if (before.size !== after.size || [...before.keys()].some((id) => !after.has(id))) {
+    const onlyFirst = [...before.keys()].filter((id) => !after.has(id));
+    const onlySecond = [...after.keys()].filter((id) => !before.has(id));
+    const side = (only, label) =>
+      `${only.length} only in the ${label}${only.length ? ` (such as ${JSON.stringify(only[0])})` : ""}`;
+    throw new Error(
+      `the two runs do not hold the same questions: ${side(onlyFirst, "first")}, ${side(onlySecond, "second")}. Use --common to compare the ones they share`,
+    );
+  }
   let [scored, abstentions, unlabeled] = [0, 0, 0];
   const totals = [0, 0];
   const changed = Object.fromEntries(KINDS.map((kind) => [kind, []]));
@@ -467,6 +474,7 @@ async function against(baseline, candidates, fields, k, values) {
   const baseContents = await Promise.all(basePaths.map(read));
   const base = baseContents.map((content) => parse(content, fields));
   const rows = [];
+  const pages = [];
   let everywhere;
   for (const [index, candidate] of candidates.entries()) {
     const paths = await files(candidate);
@@ -477,6 +485,7 @@ async function against(baseline, candidates, fields, k, values) {
     if (values.common) [before, after, extra] = shared(before, after);
     const result = { ...compareRuns(before, after, k), ...extra };
     rows.push({ label: labels[index], ...result });
+    pages.push({ label: labels[index], result, before, after });
     const ids = new Set([...result.worse, ...result.mixed].map(({ id }) => id));
     everywhere = everywhere ? new Set([...everywhere].filter((id) => ids.has(id))) : ids;
   }
@@ -507,22 +516,34 @@ async function against(baseline, candidates, fields, k, values) {
     if (!process.env.GITHUB_STEP_SUMMARY) throw new Error("--github-summary needs GITHUB_STEP_SUMMARY");
     await appendFile(process.env.GITHUB_STEP_SUMMARY, `## Candidates against ${baseline}\n\n\`\`\`\`text\n${plain}\n\`\`\`\`\n`);
   }
-  if (values.json) console.log(JSON.stringify({ k, baseline, candidates: rows }));
+  const csvRecall = (value) => value === null ? "" : recall(value);
+  let rendered;
+  if (values.json) rendered = JSON.stringify({ k, baseline, candidates: rows });
   else if (values.format === "csv") {
-    const csvRecall = (value) => value === null ? "" : recall(value);
-    console.log(csvRows([
+    rendered = csvRows([
       ["candidate", "recall_before", "recall_after", ...KINDS],
       ...rows.map((r) => [r.label, csvRecall(r.recall_before), csvRecall(r.recall_after), ...counts(r)]),
-    ]));
+    ]);
   } else if (values.format === "markdown") {
-    const csvRecall = (value) => value === null ? "" : recall(value);
-    const rendered = [lines[0], "", markdownTable([
+    rendered = [lines[0], "", markdownTable([
       ["candidate", "recall before", "recall after", ...KINDS],
       ...rows.map((r) => [r.label, csvRecall(r.recall_before), csvRecall(r.recall_after), ...counts(r)]),
     ])].join("\n");
-    if (values.output) await writeFile(values.output, rendered + "\n", "utf8");
-    else console.log(rendered);
-  } else console.log(plain);
+  } else if (values.format === "html") {
+    const pyValue = (value) => value === null ? "None" : recall(value);
+    const table = rows.map((r) => `<tr><td>${escape(r.label)}</td><td class=n>${pyValue(r.recall_before)}</td><td class=n>${pyValue(r.recall_after)}</td>` +
+      KINDS.map((kind) => `<td class=n>${r[kind].length}</td>`).join("") + "</tr>").join("");
+    const bodies = pages.map(({ label, result, before, after }) => {
+      const page = htmlReport(result, before, after, `${baseline} vs ${label}`);
+      return page.split("<body>")[1].split("</body>")[0];
+    });
+    rendered = `<!doctype html><html lang=en><meta charset=utf-8><title>${escape(baseline)}: ${rows.length} candidates</title>` +
+      `<style>${style}</style><body><h1>${escape(baseline)} against ${rows.length} candidates</h1>` +
+      `<table><tr><th>candidate</th><th>recall@${k} before</th><th>after</th><th>worse</th><th>better</th><th>mixed</th>` +
+      `<th>lower</th></tr>${table}</table>` + bodies.map((body) => `<hr>${body}`).join("") + "</body></html>";
+  } else rendered = plain;
+  if (values.output) await writeFile(values.output, rendered + "\n", "utf8");
+  else console.log(rendered);
   return !values["report-only"] && rows.some((r) => r.worse.length + r.mixed.length > Number(values["max-lost"])) ? 1 : 0;
 }
 

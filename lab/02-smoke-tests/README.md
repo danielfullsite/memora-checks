@@ -41,6 +41,17 @@ The three percentages divide **all possible samples of 20** into mutually exclus
 
 For MiniLM → MPNet, even a sample of 33 finds just **2.86 of the 318 losses on average**. A smoke test can tell you to investigate. Finding every affected question requires more coverage.
 
+## Correction, December 26, 2026
+
+ArguAna's queries are also documents in its collection, so most of them retrieve their own text, which is never judged relevant and takes one of the places. These are the two BEIR rows after dropping it from both lists. The next saved result fills the place. LanceDB doesn't change.
+
+| Change and cutoff | Losses / questions | No loss sampled | Losses offset by gains | Hit rate fell | Minimum for 95% detection |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MiniLM-L6 quint8 → fp32, top 3 | 104 / 3,672 | 56.21% | 12.50% | 31.30% | 103 |
+| MiniLM-L6 → MPNet, top 3 | 323 / 3,672 | 15.78% | 50.27% | 33.95% | 33 |
+
+For MPNet, a sample of 33 finds 2.90 of the 323 losses on average. Sampling only previous hits takes 50 of 1,799 questions for fp32 and 16 of 1,799 for MPNet. The conclusion doesn't change. The rest of this page, the chart, the CSV and the calculator keep the published counts. [How it was found](../../research/rank-v4/README.md#correction-december-26-2026)
+
 ## How to use this before a release
 
 1. **Always run the questions you cannot afford to miss.** For example, test return deadlines and warranty exceptions every time. Keep those cases separate from the random sample.

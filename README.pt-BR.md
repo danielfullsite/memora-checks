@@ -29,6 +29,8 @@ Os dois comandos imprimem as três linhas acima a partir de duas perguntas inven
 
 Em 3.672 consultas de cinco corpora do BEIR (SciFact, NFCorpus, ArguAna, SCIDOCS, FiQA), reordenar o mesmo top 10 do BM25 com um cross-encoder (ms-marco-MiniLM-L6-v2) mantém o Recall@10 inalterado por construção. Pergunta por pergunta, houve mudanças: o primeiro acerto julgado relevante desceu em **495** consultas (subiu em 818), e **214 consultas perderam o último acerto relevante do top 3** (405 ganharam um). Um pipeline que passa só três documentos ao modelo perde a evidência nessas 214 enquanto o Recall@10 diz «sem mudança». Um reranker bi-encoder faz o mesmo (485 abaixo, 220 fora do top 3).
 
+**Correção, 26 de dezembro de 2026:** em um dos cinco corpora, ArguAna, a maioria das consultas recupera o próprio texto, que ocupa uma das três posições. Sem ele, o reranker perde **182** de 1.500 acertos e ganha 386, e a troca de embeddings perde **323** de 1.799 e ganha 376. Obrigado a John6666, que [descobriu isso](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Detalhes, em inglês](research/rank-v4/README.md#correction-december-26-2026)
+
 Reproduza offline com as classificações congeladas, só biblioteca padrão:
 
 ```sh
