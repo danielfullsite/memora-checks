@@ -45,6 +45,8 @@ python ranked_diff.py before.jsonl after.jsonl --k 5
 
 Exit code 0 means no question got worse, 1 means at least one did, 2 means the files cannot be compared. `lower` lists sources that are still inside `--k` but fell in the ranking. They are shown, and they do not fail the check. Allow a few losses with `--max-lost`, or add `--json` for CI.
 
+If the baseline run is already committed, you do not need a separate `before.jsonl`: compare the working file against itself as it was at another git ref with `python ranked_diff.py --baseline-from-git HEAD~1 results.jsonl --k 5` (the packaged CLI accepts the same flag). The baseline is read with `git show`, so nothing extra needs to be checked in.
+
 ## Keep it for your next change
 
 - **Stop a bad change before it ships:** save `before.jsonl` once, create `after.jsonl` in each build, and run the same command there. The build fails when a question loses its source.
@@ -62,6 +64,7 @@ Any language works. Write one JSON object per line:
 
 ```json
 {"id": "q1", "relevant": ["returns-v2"], "retrieved": ["returns-v2", "faq"]}
+
 ```
 
 `expected` or `evidence` is accepted in place of `relevant`, `ranked` in place of `retrieved`, and `kind` in place of `group`. If a line has an `event` field, only `"event": "question"` lines are read. Lines with an empty list of expected sources are counted as skipped. Lines that leave the field out show what changed, without a verdict.
