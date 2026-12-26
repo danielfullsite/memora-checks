@@ -49,7 +49,7 @@
 </p>
 
 - **Resultados por pregunta.** Cada fuente perdida o ganada, con su puesto antes y después.
-- **Hecho para integración continua.** Código de salida 1 cuando una pregunta pierde su fuente.
+- **Hecho para integración continua y pre-commit.** Código de salida 1 cuando una pregunta pierde su fuente. [Cómo configurarlo](docs/guide.md#make-the-check-part-of-your-next-release) (en inglés).
 - **Python y Node.js.** La misma comparación desde cualquiera de las dos líneas de comandos, o como biblioteca.
 - **Texto, JSON, CSV o HTML.** El reporte HTML es un solo archivo que puedes abrir y compartir.
 - **Corre en tu computadora.** Sin dependencias, sin cuenta y sin clave de API.

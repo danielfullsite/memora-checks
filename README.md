@@ -49,7 +49,7 @@
 </p>
 
 - **Per-question results.** Every lost or gained source, with its rank before and after.
-- **Made for CI.** Exit code 1 when a question loses its source.
+- **Made for CI and pre-commit.** Exit code 1 when a question loses its source. [Set it up](docs/guide.md#make-the-check-part-of-your-next-release).
 - **Python and Node.js.** The same comparison from either command line, or as a library.
 - **Text, JSON, CSV or HTML.** The HTML report is a single file you can open and share.
 - **Runs on your machine.** No dependencies, no account and no API key.
