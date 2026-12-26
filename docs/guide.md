@@ -1,6 +1,6 @@
-# The long guide
+# Extended guide
 
-Everything that does not fit on the [front page](../README.md): examples by stack, the reviewed baseline workflow, notebooks, agent skills and privacy.
+Examples by stack, the reviewed baseline workflow, notebooks, agent skills and privacy. For a shorter list, see the [documentation index](README.md).
 
 ## Start here
 
@@ -34,7 +34,7 @@ It checks which sources were retrieved, not the wording of the generated answer.
 ## Research
 
 - [Four retrieval changes on 3,672 public queries](../research/rank-v4/README.md): dense, hybrid and two rerankers against a keyword baseline.
-- [Swapping only the embedding model](../research/rank-v5/README.md): the same model in fp32 instead of quint8 already changes 363 first results.
+- [Swapping only the embedding model](../research/rank-v5/README.md): the same model in fp32 instead of quint8 changes 579 first results ([corrected from 363](../research/rank-v5/README.md#correction-december-26-2026)).
 - [The earlier 623-query run](../research/rank-v3/README.md).
 - [Explore the rankings in the browser](https://memora.services/benchmarks/recall-at-k.html?method=rerank&corpus=scifact&k=3&q=scifact-1363#explore).
 
@@ -166,7 +166,7 @@ Keep both files local. If a previously correct case fails, investigate the candi
 
 ### Make the check part of your next release
 
-**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.13):
+**With pre-commit.** Add this to `.pre-commit-config.yaml` and the comparison runs on every commit; it fails the commit on one regression and passes once the index is fixed (verified with pre-commit 4 and memora-checks 0.1.14):
 
 ```yaml
 repos:
@@ -175,7 +175,7 @@ repos:
       - id: memora-checks
         name: memora-checks (paired retrieval regression check)
         language: python
-        additional_dependencies: ["memora-checks==0.1.13"]
+        additional_dependencies: ["memora-checks==0.1.14"]
         entry: memora-checks
         args: ["baseline.json", "candidate.json", "--max-regressions", "0"]
         pass_filenames: false

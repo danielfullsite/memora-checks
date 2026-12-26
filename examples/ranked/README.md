@@ -74,7 +74,7 @@ Two fields are optional. `"group": "policies"` adds a count per group, so you ca
 
 It checks source IDs, not the wording of an answer. Keep the questions, the expected sources and `--k` the same in both runs, and use IDs that stay stable when you rebuild the index. The output prints question IDs and source IDs, so keep it private if they are sensitive.
 
-Run the tests with `python -m unittest` in this folder.
+Run the tests with `python -m unittest` in this folder. The [four shared cases](shared-paired-cases/) show each kind of change with its expected result.
 
 ---
 

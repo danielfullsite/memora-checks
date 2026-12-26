@@ -15,21 +15,48 @@ import tempfile
 from html import escape
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
+from uuid import UUID
 
 
 def record(
-    path: str | Path, cases: Mapping[str, Iterable[str]] | Iterable[str], retrieve: Callable[[str], Iterable[str]]
+    path: str | Path,
+    cases: Mapping[str, Iterable[str | int | UUID] | str | int | UUID | None] | Iterable[str],
+    retrieve: Callable[[str], Iterable[str | int | UUID | None]],
 ) -> None:
     """Ask your retriever every question and save the ranked source IDs, one JSON line each.
 
-    Pass {question: [expected source, ...]}, or only the questions if you have no expected sources yet.
+    Pass {question: [expected source, ...]}, a single expected source, or only the questions
+    if you have no expected sources yet. The retriever must return an iterable of source IDs.
+    UUIDs are stored as text; None in a result list preserves a gap in the ranking.
     """
     labels = cases if isinstance(cases, Mapping) else {question: None for question in cases}
     rows = []
     for question, expected in labels.items():
-        row = {"id": question} if expected is None else {"id": question, "relevant": list(expected)}
-        rows.append({**row, "retrieved": list(retrieve(question))})
+        row = {"id": question}
+        if expected is not None:
+            row["relevant"] = _record_ids(expected, f"question {question!r}: relevant")
+        rows.append({**row, "retrieved": _record_ids(retrieve(question), f"question {question!r}: retrieved", gaps=True)})
     Path(path).write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf8")
+
+
+def _record_ids(value: object, where: str, *, gaps: bool = False) -> list[str | int | None]:
+    if not gaps and (isinstance(value, (str, UUID)) or type(value) is int):
+        value = [value]
+    if isinstance(value, (str, bytes, bytearray, Mapping)):
+        raise ValueError(f"{where} must be an iterable of IDs")
+    try:
+        items = iter(value)
+    except TypeError:
+        raise ValueError(f"{where} must be an iterable of IDs") from None
+    result = []
+    for item in items:
+        if isinstance(item, UUID):
+            result.append(str(item))
+        elif isinstance(item, str) and item or type(item) is int or gaps and item is None:
+            result.append(item)
+        else:
+            raise ValueError(f"{where} holds something that is not an ID")
+    return result
 
 
 def _ids(value: object, where: str, *, gaps: bool = False) -> list:
@@ -57,7 +84,7 @@ def _at(value: object, path: str) -> object:
 
 def _document(path: str | Path, fields: Mapping[str, str]) -> tuple[list[tuple[int, object]], object]:
     """The questions of a file, numbered, and what the file says about the run itself."""
-    content = Path(path).read_text(encoding="utf8")
+    content = Path(path).read_text(encoding="utf-8-sig")
     try:
         whole = json.loads(content)
     except ValueError:
@@ -68,7 +95,7 @@ def _document(path: str | Path, fields: Mapping[str, str]) -> tuple[list[tuple[i
             raise ValueError(f"no list of questions in {fields['rows']}")
         return list(enumerate(rows, 1)), whole if isinstance(whole, dict) else {}
     rows = []
-    for number, line in enumerate(content.splitlines(), 1):
+    for number, line in enumerate(content.split("\n"), 1):
         if line.strip():
             try:
                 rows.append((number, json.loads(line)))
@@ -143,10 +170,21 @@ def _rank(ranked: list, source: str) -> int | None:
     return ranked.index(source) + 1 if source in ranked else None
 
 
+def _side_missing(only: list[str], label: str) -> str:
+    example = f" (such as {json.dumps(only[0], ensure_ascii=False)})" if only else ""
+    return f"{len(only)} only in the {label}{example}"
+
+
 def compare(before: dict, after: dict, k: int) -> dict:
     """Compare what each run found in its first k results, question by question."""
     if before.keys() != after.keys():
-        raise ValueError("the two runs do not hold the same questions")
+        only_first = [key for key in before if key not in after]
+        only_second = [key for key in after if key not in before]
+        raise ValueError(
+            "the two runs do not hold the same questions: "
+            f"{_side_missing(only_first, 'first')}, {_side_missing(only_second, 'second')}. "
+            "Use --common to compare the ones they share"
+        )
     scored, totals = 0, [0.0, 0.0]
     changed = {"worse": [], "better": [], "mixed": [], "lower": []}
     unlabeled, moves = 0, []

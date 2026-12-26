@@ -2,7 +2,9 @@
 
 **Symptom.** You replaced the embedding model (a new provider, a newer version of the same model, a smaller model for cost) and the aggregate numbers look the same or better. Some users report that specific questions now return the wrong document.
 
-**Why the average did not warn you.** A model swap changes the neighbourhood of every vector. Hundreds of questions move: some gain the right document, some lose it. Recall@k and MRR sum both directions into one number, and the gains and losses often cancel. On 3,672 BEIR queries, the dense arm of our benchmark moved the first judged hit on 869 questions (385 down, 484 up) while the average changed by a few points. The per-corpus lines are in [`research/rank-v4/results.txt`](../../research/rank-v4/results.txt).
+**Why the average did not warn you.** A model swap changes the neighbourhood of every vector. Hundreds of questions move: some gain the right document, some lose it. Recall@k and MRR sum both directions into one number, and the gains and losses often cancel. On 3,672 BEIR queries, replacing all-MiniLM-L6-v2 with all-mpnet-base-v2 raised Recall@10 from 0.511 to 0.530. Among the queries whose set of judged hits did not change at all, 527 had their first hit pushed down and 588 had it move up. The counts are in [`research/rank-v5`](../../research/rank-v5/README.md#correction-december-26-2026).
+
+**Correction, December 26, 2026:** this page used to cite 869 questions (385 down, 484 up). That count came from replacing keyword search with embeddings, not from swapping one embedding model for another. The figures above come from a model swap and leave out the ArguAna queries' own text, which most of them retrieve.
 
 **Procedure.**
 

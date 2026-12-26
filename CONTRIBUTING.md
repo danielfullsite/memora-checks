@@ -8,6 +8,15 @@ Thank you for helping. This repository holds the Apache-2.0 SDKs and CLIs (Pytho
 - Issues labeled **good first issue** are scoped so a first contribution fits in one afternoon. **help wanted** marks work we would merge but have not scheduled.
 - Keep private data out of everything you post: no customer questions, documents, source IDs or credentials. Synthetic fixtures only.
 
+## Optional: try your own retriever
+
+Pick one question with a known source and run it before and after an index change. Keep the question, the approved source and the cutoff fixed. Did the right document lose its place?
+
+- For a first-result check in Claude or Dify, use [First Check](docs/README.md#get-started). Use anonymous aliases only.
+- For ranked results, [map your files](python/README.md#your-own-result-file) and compare them locally. Keep your files outside the repository.
+
+If you tried this on your own system, [share an optional result](https://github.com/danielfullsite/memora-checks/issues/new?template=tried-it.yml). Zero regressions and setup problems are useful too. Report only the stack and aggregate counts. Skip this if you already shared the same run. No report is required for a contribution.
+
 ## Set up
 
 ```sh

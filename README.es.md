@@ -1,65 +1,214 @@
-# Memora Checks
+<h1 align="center">
+  <img src="docs/brand/memora.svg" width="72" height="72" alt=""><br>
+  Memora Checks
+</h1>
 
-**¿Qué preguntas dejaron de encontrar su fuente después de actualizar tu buscador?**
+<p align="center">
+  <strong>Pruebas de regresión para RAG y buscadores de documentos.</strong>
+</p>
 
-[English](README.md) · [Python](python/README.es.md) · [Node.js](javascript/README.es.md) · [Skills](skills/README.es.md)
+<p align="center">
+  Para quien desarrolla aplicaciones que buscan en documentos antes de que una IA responda. Después de cambiar el modelo de embeddings, la forma de partir los textos, el reranker o el índice, Memora Checks compara las dos versiones pregunta por pregunta y nombra las que perdieron su fuente.
+</p>
 
-En una [prueba con LanceDB](reports/2026-12-two-year-upgrade/), el número de preguntas que recuperaron la fuente esperada entre los cinco primeros resultados subió de **278 a 282 sobre 300**. La mejora neta de cuatro oculta dos grupos.
+<p align="center">
+  <a href="https://github.com/danielfullsite/memora-checks/actions/workflows/ci.yml"><img alt="Estado de las pruebas" src="https://img.shields.io/github/actions/workflow/status/danielfullsite/memora-checks/ci.yml?branch=main&label=CI"></a>
+  <a href="https://pypi.org/project/memora-checks/"><img alt="Versión en PyPI" src="https://img.shields.io/pypi/v/memora-checks?label=PyPI"></a>
+  <a href="https://www.npmjs.com/package/memora-checks"><img alt="Versión en npm" src="https://img.shields.io/npm/v/memora-checks?label=npm"></a>
+  <a href="LICENSE"><img alt="Licencia: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+</p>
 
-| Qué pasó con la fuente esperada | Preguntas |
-| --- | ---: |
-| Apareció entre los cinco primeros resultados | 12 |
-| Salió de los cinco primeros resultados | 8 |
-| Siguió dentro o siguió fuera | 280 |
+<p align="center">
+  <a href="docs/README.es.md">Documentación</a> ·
+  <a href="https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html">Demo en vivo (en inglés)</a> ·
+  <a href="examples/README.md">Ejemplos</a> ·
+  <a href="lab/README.md">Estudios</a>
+</p>
 
-Por ejemplo, para una pregunta sobre presidentes de EE. UU., el párrafo de Harvard pasó del puesto 2 al 8. Si solo envías cinco pasajes al modelo, ese párrafo ya no llega al contexto. La prueba mide la recuperación de evidencia. Para saber si cambió la respuesta final hay que evaluarla por separado.
+<p align="center">
+  <a href="README.md">English</a> · Español · <a href="README.pt-BR.md">Português</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a>
+</p>
 
-**[Abrir la demo en el navegador](https://htmlpreview.github.io/?https://github.com/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/demo.html)** (en inglés) · Pasa de 5 a 10 resultados y mira qué fuentes vuelven.
+<p align="center">
+  <a href="examples/lancedb-upgrade/README.md">
+    <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/terminal-dark-narrow.svg">
+      <source media="(max-width: 600px)" srcset="docs/img/terminal-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/terminal-dark.svg">
+      <img src="docs/img/terminal-light.svg" width="880" alt="Salida de memora-checks en la terminal con 300 preguntas. El acierto entre los cinco primeros resultados sube de 0.9267 a 0.94, pero 8 preguntas empeoran. Aparecen las tres primeras, con la fuente que perdieron y su puesto antes y después. El código de salida es 1.">
+    </picture>
+  </a>
+</p>
 
-**[Probar en Google Colab](https://colab.research.google.com/github/danielfullsite/memora-checks/blob/main/examples/lancedb-upgrade/compare.ipynb)** · Elige seis pasajes. Ambas versiones logran 284 aciertos de 300, pero siete preguntas pierden su fuente y otras siete la ganan. Cambia el límite para ver cuáles son. No necesitas instalar nada ni usar claves.
+<p align="center">
+  <sub>Actualización de LanceDB, de la 0.17.0 a la 0.42.1, con 300 preguntas públicas. El promedio subió y ocho preguntas perdieron su fuente.<br>Salida real, con color añadido, líneas largas partidas y la lista abreviada.</sub>
+</p>
 
-## Reproduce el resultado
+- **Resultados por pregunta.** Cada fuente perdida o ganada, con su puesto antes y después.
+- **Hecho para integración continua.** Código de salida 1 cuando una pregunta pierde su fuente.
+- **Python y Node.js.** La misma comparación desde cualquiera de las dos líneas de comandos, o como biblioteca.
+- **Texto, JSON, CSV o HTML.** El reporte HTML es un solo archivo que puedes abrir y compartir.
+- **Corre en tu computadora.** Sin dependencias, sin cuenta y sin clave de API.
 
-Con Git y Python 3.10 o superior puedes comparar los archivos guardados sin instalar dependencias ni usar claves.
+## Instalación
 
 ```sh
-git clone --depth 1 https://github.com/danielfullsite/memora-checks
-cd memora-checks/examples/lancedb-upgrade
-python ../ranked/ranked_diff.py before.jsonl after.jsonl --k 5
+pip install memora-checks                  # Python 3.10 o posterior
+npm install --save-dev memora-checks       # Node.js 20 o posterior
 ```
 
-El código de salida 1 indica que hay pérdidas. Busca la primera línea con WORSE y repite la comparación con diez pasajes.
+Para probarlo con un ejemplo pequeño e inventado antes de agregarlo a un proyecto:
 
 ```sh
-python ../ranked/ranked_diff.py before.jsonl after.jsonl --k 10 --report-only
+uvx memora-checks --demo
+npx memora-checks --demo
 ```
 
-El párrafo del puesto 8 vuelve a entrar. Ahora hay seis pérdidas respecto a la búsqueda anterior al cambio con el mismo límite de diez. [Compara las preguntas para cada límite](examples/lancedb-upgrade/eight-losses.md).
+<a id="prueba-tu-aplicación"></a>
 
-## ¿Qué olvida tu agente cuando cambias de modelo?
+## Uso
 
-[Lab 06 · El reto del relevo](lab/06-agent-handoff/#en-español) sigue una decisión en un hilo público. Dos listas conservaron siete motivos para pedir revisión humana, pero cambió quién podía resolver un desacuerdo. ¿Qué pasa cuando Claude, ChatGPT o Gemini reciben solo una nota de 160 caracteres a mitad de una tarea?
+**1. Guarda lo que tu buscador devuelve hoy.** Escribe algunas preguntas con la fuente que cada una debe encontrar y pasa tu propia función de búsqueda. Cinco preguntas bastan para empezar.
 
-[Descargar el reto de relevo](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/06-agent-handoff/memora-lab-06.zip) · [Guardar el avance y compartir resultados](lab/06-agent-handoff/RESULTS.md#en-español) · [Ver los pasajes originales](lab/06-agent-handoff/TRAIL.md)
+```python
+# record_search.py
+import sys
 
-[Lab 05](lab/05-memory-regression/#en-español) contiene 36 escenarios originales con dos variantes en inglés y español. El agente programa un envío para las 11:00 y a esa hora le retiran el permiso. ¿Qué cambia si lo retiran a las 11:01? Compara las decisiones de dos modelos con el mismo historial o después de un relevo.
+from memora_checks import record
+from my_app import search  # tu función de búsqueda
 
-[Descargar el reto bilingüe](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/05-memory-regression/memora-lab-05.zip) · [Comparar dos agentes](lab/05-memory-regression/CHECK.md#en-español)
+questions = {
+    "What is the refund window?": ["returns-v2"],
+    "Where do I download an invoice?": ["billing"],
+}
 
-## ¿Lo publicarías?
+record(sys.argv[1], questions, lambda q: [hit.id for hit in search(q)])
+```
 
-Dos agentes intentan resolver las mismas 50 tareas de vuelos. El porcentaje de aciertos sube del 50 % al 59 %. [Toma la decisión en Lab 04](lab/04-would-you-ship/) o [descarga el reto en español](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/04-would-you-ship/memora-lab-04.zip). Puedes guardar una tarjeta en PNG para preguntarle a tu equipo antes de revelar el resultado.
+```sh
+python record_search.py before.jsonl
+```
 
-## Misma fuente, respuesta incorrecta
+**2. Haz tu cambio y guarda otra vez.**
 
-En [Benchmark Lab 03](lab/03-same-source/#en-español), cinco cambios de vuelo simulados obtuvieron la puntuación máxima. Cuatro respuestas indicaron mal el reembolso de 414 USD. [Prueba el caso de la tienda en español](https://github.com/danielfullsite/memora-checks/raw/refs/heads/main/lab/03-same-source/memora-lab-03.zip) y decide cuál de dos agentes tenía permiso para cancelar un pedido.
+```sh
+python record_search.py after.jsonl
+```
 
-## Prueba tu aplicación
+**3. Compara.** En `--k` pon cuántos resultados recibe tu modelo.
 
-1. Elige cinco preguntas importantes y marca la fuente esperada de cada una.
-2. Guarda los identificadores de los pasajes en orden antes y después del cambio. Usa identificadores estables y el límite real de tu aplicación.
-3. Revisa cada fuente perdida antes de decidir si aceptas la actualización.
+```sh
+memora-checks before.jsonl after.jsonl --k 5
+```
 
-[Comparar archivos propios](python/README.md#your-own-result-file) · [Ejemplo de reindexación](examples/stale-rag/) · [Capturar resultados de Dify](examples/dify-capture/) · [Calcular el tamaño de la muestra](lab/02-smoke-tests/) · [Comparar dos archivos de Ragas](examples/ragas/)
+```text
+recall@5: 1.0 before, 0.5 after (2 questions)
+1 worse, 0 better, 0 mixed, 0 lower
+  WORSE What is the refund window?: lost returns-v2 (rank 1 -> not returned)
+```
 
-Si la comparación te sirvió, puedes guardar el proyecto con **Star** en GitHub. Para compartir un caso reproducible, consulta la [guía de contribución](CONTRIBUTING.md) y usa datos sintéticos.
+Para obtener un reporte que se abre en el navegador, agrega `--format html --output report.html`. Contiene tus preguntas y los identificadores de tus fuentes, así que revísalo antes de compartirlo.
+
+<details>
+<summary>Los mismos pasos en Node.js</summary>
+
+```js
+// record-search.mjs
+import { record } from "memora-checks/ranked";
+import { search } from "./my-app.js"; // tu función de búsqueda
+
+const questions = {
+  "What is the refund window?": ["returns-v2"],
+  "Where do I download an invoice?": ["billing"],
+};
+
+await record(process.argv[2], questions, async (q) => (await search(q)).map((hit) => hit.id));
+```
+
+```sh
+node record-search.mjs before.jsonl
+# haz tu cambio
+node record-search.mjs after.jsonl
+npx memora-checks before.jsonl after.jsonl --k 5
+```
+
+</details>
+
+¿Ya tienes archivos de resultados? [Indica los nombres de tus campos JSON o JSONL](python/README.es.md#tu-propio-archivo-de-resultados) en lugar de guardar otra vez.
+
+## Integración continua
+
+Guarda `before.jsonl` en el repositorio y compáralo en cada pull request. El trabajo falla cuando una pregunta pierde su fuente. Usa un índice de prueba que el trabajo pueda construir o alcanzar.
+
+```yaml
+# .github/workflows/retrieval.yml
+name: Retrieval
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt memora-checks
+      - run: python record_search.py after.jsonl
+      - run: memora-checks before.jsonl after.jsonl --k 5 --github-summary
+```
+
+| Código de salida | Significado |
+| ---: | --- |
+| 0 | Ninguna pregunta empeoró, o no más de las que permite `--max-lost` |
+| 1 | Al menos una pregunta perdió su fuente |
+| 2 | No se pueden comparar los archivos |
+
+`memora-checks init` puede escribir por ti las preguntas, la referencia y el flujo de trabajo, en [Python](python/README.es.md#configúralo-en-tu-propio-repositorio) o en [Node.js](javascript/README.es.md#configura-tu-proyecto). Si prefieres no guardar un archivo de referencia, usa el [flujo que corre las dos versiones](examples/github-actions/README.md) (en inglés).
+
+## Integraciones
+
+| Herramienta | Guía |
+| --- | --- |
+| LangChain | [Comparar dos buscadores](docs/guides/langchain-retriever.md) · [Registrar una cadena](python/README.es.md#langchain) · [`langchain-memora-checks`](integrations/langchain/README.md) |
+| LlamaIndex | [Revisar una reindexación](examples/stale-rag/README.md) |
+| pytest | [Dos fixtures](python/README.md#inside-pytest) |
+| Bases vectoriales | [Adaptadores](examples/adapters/README.md) para Qdrant, Chroma y otras |
+| Ragas, Promptfoo, DeepEval | [Aprovechar tus exportaciones](docs/README.es.md#integraciones) |
+| Haystack, Dify | [Ejemplo con Haystack](examples/haystack/README.md) · [Captura de Dify](examples/dify-capture/README.md) |
+
+## Resultados medidos
+
+Tres cambios que subieron el total de aciertos, y lo que pasó con cada pregunta. Hay acierto cuando una fuente esperada está entre los primeros 5 o 3 resultados.
+
+| Cambio | Preguntas | Aciertos | Perdidas | Ganadas |
+| --- | ---: | ---: | ---: | ---: |
+| [LanceDB, de 0.17.0 a 0.42.1](reports/2026-12-two-year-upgrade/README.md), primeros 5 | 300 | 278 a 282 | **8** | 12 |
+| [Embeddings, de MiniLM-L6 a MPNet](lab/01-retrieval-depth/README.md), primeros 3 | 3,672 | 1,682 a 1,731 | **318** | 367 |
+| [Agregar un reranker cross-encoder](research/rank-v4/README.md), primeros 3 | 3,672 | 1,388 a 1,579 | **214** | 405 |
+
+La primera fila usa preguntas de SQuAD y las otras dos, cinco conjuntos de datos de BEIR. Cada estudio incluye sus datos, su código y sus límites. [Todos los estudios](docs/README.es.md#estudios)
+
+**Corrección, 26 de diciembre de 2026:** en uno de los cinco conjuntos, ArguAna, casi todas las consultas encuentran su propio texto, que ocupa uno de los tres lugares. Sin él, el reranker pierde **182** de 1,500 aciertos y gana 386, y el cambio de embeddings pierde **323** de 1,799 y gana 376. Gracias a John6666, que [lo encontró](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Detalles, en inglés](research/rank-v4/README.md#correction-december-26-2026)
+
+## Límites
+
+- Revisa qué fuentes se recuperaron, no si la respuesta generada es correcta.
+- Tú decides qué fuente debe encontrar cada pregunta. Una etiqueta equivocada da un resultado equivocado.
+- Los identificadores de las fuentes deben ser los mismos en las dos corridas. Si cambian al reconstruir el índice, asócialos primero.
+- Una muestra pequeña puede no detectar una regresión. [Calcula cuántas preguntas necesitas](lab/02-smoke-tests/README.md).
+
+## Documentación
+
+- [Índice de la documentación](docs/README.es.md)
+- Guías según el cambio (en inglés): [modelo de embeddings](docs/guides/embedding-model-change.md), [índice](docs/guides/reindex.md), [partición de textos](docs/guides/chunking-change.md), [reranker](docs/guides/reranker-change.md), [entorno de ejecución](docs/guides/runtime-change.md)
+- Referencia: [Python](python/README.es.md), [Node.js](javascript/README.es.md)
+
+## Contribuir
+
+Los reportes de fallos, los adaptadores y los ejemplos son bienvenidos. Empieza por la [guía para contribuir](CONTRIBUTING.md) o por una [tarea para principiantes](https://github.com/danielfullsite/memora-checks/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Para pedir ayuda, usa [Discussions](https://github.com/danielfullsite/memora-checks/discussions). Las vulnerabilidades se reportan según la [política de seguridad](SECURITY.md).
+
+## Licencia
+
+[Apache-2.0](LICENSE). Memora Core y Cloud son productos aparte, de código cerrado, y no hacen falta.

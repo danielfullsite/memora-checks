@@ -50,10 +50,11 @@ def verify(npm_dir, pypi_dir):
     for name, text, install in [
         ('Python', py_readme, f'python -m pip install memora-checks=={version}'),
         ('npm', js_readme, f'npm install --save-dev --ignore-scripts memora-checks@{npm_version}'),
-        ('root Python', root_readme, 'python -m pip install memora-checks'),
-        ('root npm', root_readme, 'npm install --save-dev --ignore-scripts memora-checks'),
+        ('root Python', root_readme, 'pip install memora-checks'),
+        ('root npm', root_readme, 'npm install --save-dev memora-checks'),
     ]:
-        require(install in text.splitlines(), f'{name} README is missing its registry install command')
+        lines = [line.split('  #')[0].rstrip() for line in text.splitlines()]  # The front page explains each command after it.
+        require(install in lines, f'{name} README is missing its registry install command')
         require(not re.search(r'https://memora\.services/memora[-_]checks[-_]0\.1\.2', text),
                 f'{name} README contains an obsolete 0.1.2 download link')
 

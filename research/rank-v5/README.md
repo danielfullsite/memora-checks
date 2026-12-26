@@ -17,6 +17,21 @@
 
 The first row is not a model change. It is the same weights, the same tokenizer and the same pooling, run in fp32 instead of 8-bit. Recall@10 moves by -0.001 and 363 queries get a different first document. Anyone who switched inference runtime, hardware or quantization and saw "no change" in their eval has seen this number without knowing it.
 
+## Correction, December 26, 2026
+
+ArguAna's queries are also documents in its collection, so most of them retrieve their own text. In the baseline, 1,258 of its 1,401 queries have it in first place. It is never judged relevant. [How it was found](../rank-v4/README.md#correction-december-26-2026)
+
+These are the counts after dropping it from both lists. The saved lists hold 20 documents, so the next one fills the place. The other four corpora don't change.
+
+| Swap | Recall@10 before → after | First result changed | First judged hit moved down | Left the top 3 |
+|---|---|---|---|---|
+| Same model, fp32 instead of quint8 | 0.511 → 0.509 | **579** | 397 | 98 |
+| MiniLM-L6 → MiniLM-L12 | 0.511 → 0.512 | 1,729 | 580 | 236 |
+| MiniLM-L6 → bge-small-en-v1.5 | 0.511 → 0.493 | 2,220 | 438 | 176 |
+| MiniLM-L6 → mpnet-base | 0.511 → 0.530 | 2,037 | 527 | 215 |
+
+The repeated text usually held first place before and after a swap, which hid the changes right below it. More first results change than we published: 579 instead of 363 for the same model in fp32. MiniLM-L12 now raises recall by 0.001 instead of lowering it by 0.003. With mpnet-base, 588 first hits moved up. The conclusion holds: a small move in the average hides many individual changes. The text, table and chart above keep the published counts. From the repository root, `python research/without_own_text.py` repeats this recount offline.
+
 ## Replay locally
 
 From research/rank-v5. The first command reads only the frozen rankings and needs the standard library (Python 3.11+).
