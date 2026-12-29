@@ -766,7 +766,8 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
         parser.error("--format html needs --output report.html")
     if args.demo:
         result = compare(*DEMO, 2)
-        report = _render(args.format, result, [DEMO[0]], [DEMO[1]], text(result))
+        report = (json.dumps(result, ensure_ascii=False) if args.json
+                  else _render(args.format, result, [DEMO[0]], [DEMO[1]], text(result)))
         _emit(report, args.output)
         if args.format == "text" and not args.json:
             print(NEXT, file=sys.stderr)

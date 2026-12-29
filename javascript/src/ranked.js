@@ -660,7 +660,7 @@ export async function main(argv) {
     };
     if (values.demo) {
       const result = compare(...DEMO, 2);
-      await emit(result, [DEMO[0]], [DEMO[1]], text(result));
+      await emit(result, [DEMO[0]], [DEMO[1]], values.json ? JSON.stringify(result) : text(result));
       if (values.format === "text" && !values.json) console.error(NEXT);
       return 0;
     }
