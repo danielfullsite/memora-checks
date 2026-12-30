@@ -31,6 +31,7 @@ Pick one question with a known source and run it before and after an index chang
 
 - For a first-result check in Claude or Dify, use [First Check](docs/README.md#get-started). Use anonymous aliases only.
 - For ranked results, [map your files](python/README.md#your-own-result-file) and compare them locally. Keep your files outside the repository.
+- To repeat the check on your next PR, [add one report-only step](docs/guides/github-action.md#with-results-you-already-have) after your tests write both rankings. Use approved aliases only. Read the run summary and decide whether to ship, investigate or fix the change.
 
 If you tried this on your own system, [share an optional result](https://github.com/danielfullsite/memora-checks/issues/new?template=tried-it.yml). Zero regressions and setup problems are useful too. Report only the stack and aggregate counts. Skip this if you already shared the same run. No report is required for a contribution.
 
