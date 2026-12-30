@@ -4,11 +4,16 @@
 </h1>
 
 <p align="center">
-  <strong>Pruebas de regresión de código abierto para RAG y buscadores de documentos, en tu computadora y en integración continua.</strong>
+  <strong>¿Qué preguntas fallaron al actualizar tu buscador?</strong>
 </p>
 
 <p align="center">
-  Para quien desarrolla aplicaciones que buscan en documentos antes de que una IA responda. Después de cambiar el modelo de embeddings, la forma de partir los textos, el reranker o el índice, Memora Checks compara las dos versiones pregunta por pregunta y nombra las que perdieron su fuente.
+  Memora Checks compara dos versiones de tu buscador o sistema RAG y muestra qué preguntas perdieron su fuente. Funciona en local y en CI.
+</p>
+
+<p align="center">
+  <a href="https://danielfullsite.github.io/memora-checks/what-the-average-hides/#es-bge-3"><img src="docs/what-the-average-hides/minilm-bge-top3.png" width="640" alt="Pasamos de MiniLM-L6 a BGE-small. Con tres resultados por pregunta, los aciertos bajaron de 1,799 a 1,797. Perdieron su fuente 382 preguntas y la ganaron 380."></a><br>
+  <a href="https://danielfullsite.github.io/memora-checks/what-the-average-hides/#es-bge-3"><strong>Explora las 3,672 preguntas de BEIR</strong></a>
 </p>
 
 <p align="center">
@@ -60,10 +65,6 @@
 
 <p align="center">
   <sub>Actualización de LanceDB, de la 0.17.0 a la 0.42.1, con 300 preguntas públicas. El promedio subió y ocho preguntas perdieron su fuente.<br>Salida real, con color añadido, líneas largas partidas y la lista abreviada.</sub>
-</p>
-
-<p align="center">
-  <a href="https://danielfullsite.github.io/memora-checks/what-the-average-hides/#es-bge-3"><strong>Mira lo que el promedio esconde</strong></a>: diez cambios de búsqueda, 3,672 preguntas públicas, cada una antes y después.
 </p>
 
 - **Resultados por pregunta.** Cada fuente perdida o ganada, con su puesto antes y después.
@@ -216,12 +217,12 @@ Tres cambios que subieron el total de aciertos, y lo que pasó con cada pregunta
 | Cambio | Preguntas | Aciertos | Perdidas | Ganadas |
 | --- | ---: | ---: | ---: | ---: |
 | [LanceDB, de 0.17.0 a 0.42.1](reports/2026-12-two-year-upgrade/README.md), primeros 5 | 300 | 278 a 282 | **8** | 12 |
-| [Embeddings, de MiniLM-L6 a MPNet](lab/01-retrieval-depth/README.md), primeros 3 | 3,672 | 1,682 a 1,731 | **318** | 367 |
-| [Agregar un reranker cross-encoder](research/rank-v4/README.md), primeros 3 | 3,672 | 1,388 a 1,579 | **214** | 405 |
+| [Embeddings, de MiniLM-L6 a MPNet](lab/01-retrieval-depth/README.md), primeros 3 | 3,672 | 1,799 a 1,852 | **323** | 376 |
+| [Agregar un reranker cross-encoder](research/rank-v4/README.md), primeros 3 | 3,672 | 1,500 a 1,704 | **182** | 386 |
 
 La primera fila usa preguntas de SQuAD y las otras dos, cinco conjuntos de datos de BEIR. Cada estudio incluye sus datos, su código y sus límites. [Todos los estudios](docs/README.es.md#estudios)
 
-**Corrección, 26 de diciembre de 2026:** en uno de los cinco conjuntos, ArguAna, casi todas las consultas encuentran su propio texto. Sin él, el reranker pierde **182** aciertos y el cambio de embeddings pierde **323**. Gracias a John6666, que [lo encontró](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Detalles, en inglés](research/rank-v4/README.md#correction-december-26-2026)
+**Corrección, 26 de diciembre de 2026:** la tabla ya excluye el texto de la propia consulta en ArguAna. Con el recuento original, MPNet perdía 318 aciertos y el reranker, 214. Gracias a John6666, que [lo encontró](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Detalles, en inglés](research/rank-v4/README.md#correction-december-26-2026)
 
 ## Límites
 
@@ -235,6 +236,8 @@ La primera fila usa preguntas de SQuAD y las otras dos, cinco conjuntos de datos
 Los reportes de fallos, los adaptadores y los ejemplos son bienvenidos. Empieza por la [guía para contribuir](CONTRIBUTING.md) o por una [tarea para principiantes](https://github.com/danielfullsite/memora-checks/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Para pedir ayuda, usa [Discussions](https://github.com/danielfullsite/memora-checks/discussions). Las vulnerabilidades se reportan según la [política de seguridad](SECURITY.md).
 
 ¿Lo corriste en tu propio proyecto? [Cuéntanos qué encontró](https://github.com/danielfullsite/memora-checks/issues/new?template=tried-it.yml), también si no encontró nada o no corrió. Para enterarte de las versiones nuevas, elige **Watch → Custom → Releases** arriba en esta página. Cada versión está en el [historial de cambios](CHANGELOG.md), en inglés, y [lo que sigue](CONTRIBUTING.md#what-comes-next) está en la guía para contribuir.
+
+Si Memora te ayudó a detectar una fuente perdida, puedes marcar el repositorio con **Star** para volver a encontrarlo.
 
 ## Licencia
 

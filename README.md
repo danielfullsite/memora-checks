@@ -4,11 +4,16 @@
 </h1>
 
 <p align="center">
-  <strong>Open source retrieval regression testing for RAG and document search, on your machine and in CI.</strong>
+  <strong>Which questions did your search upgrade break?</strong>
 </p>
 
 <p align="center">
-  For developers whose app looks up documents before an AI answers. After you change the embedding model, chunking, reranker or index, Memora Checks compares both versions question by question and names the ones that lost their source.
+  Open source retrieval regression testing for RAG and document search. Compare two versions locally or in CI to see which questions lost their source.
+</p>
+
+<p align="center">
+  <a href="https://danielfullsite.github.io/memora-checks/what-the-average-hides/#bge-3"><img src="docs/what-the-average-hides/minilm-bge-top3.png" width="640" alt="We swapped MiniLM-L6 for BGE-small. Top-three hits went from 1,799 to 1,797. Across 3,672 queries, 382 lost a hit and 380 gained one."></a><br>
+  <a href="https://danielfullsite.github.io/memora-checks/what-the-average-hides/#bge-3"><strong>Explore all 3,672 BEIR queries</strong></a>
 </p>
 
 <p align="center">
@@ -60,10 +65,6 @@ Want help with two changes? [Request a free pilot](https://github.com/danielfull
 
 <p align="center">
   <sub>A LanceDB upgrade, 0.17.0 to 0.42.1, on 300 public questions. The score rose and eight questions lost their source.<br>Real output with color added, long lines wrapped and the list shortened.</sub>
-</p>
-
-<p align="center">
-  <a href="https://danielfullsite.github.io/memora-checks/what-the-average-hides/"><strong>See what the average hides</strong></a>: ten search changes, 3,672 public questions, each one before and after.
 </p>
 
 - **Per-question results.** Every lost or gained source, with its rank before and after.
@@ -277,12 +278,12 @@ Three changes that raised the total number of hits, and what happened to individ
 | Change | Questions | Hits | Lost | Gained |
 | --- | ---: | ---: | ---: | ---: |
 | [LanceDB 0.17.0 to 0.42.1](reports/2026-12-two-year-upgrade/README.md), first 5 | 300 | 278 to 282 | **8** | 12 |
-| [MiniLM-L6 to MPNet embeddings](lab/01-retrieval-depth/README.md), first 3 | 3,672 | 1,682 to 1,731 | **318** | 367 |
-| [Adding a cross-encoder reranker](research/rank-v4/README.md), first 3 | 3,672 | 1,388 to 1,579 | **214** | 405 |
+| [MiniLM-L6 to MPNet embeddings](lab/01-retrieval-depth/README.md), first 3 | 3,672 | 1,799 to 1,852 | **323** | 376 |
+| [Adding a cross-encoder reranker](research/rank-v4/README.md), first 3 | 3,672 | 1,500 to 1,704 | **182** | 386 |
 
 The first row uses SQuAD questions and the other two use five BEIR datasets. Each study includes its data, code and limitations. [All studies](lab/README.md)
 
-**Correction, December 26, 2026:** in one of the five datasets, ArguAna, most queries retrieve their own text. Without it, the reranker loses **182** hits and the embedding change loses **323**. Thanks to John6666, who [found it](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Details](research/rank-v4/README.md#correction-december-26-2026)
+**Correction, December 26, 2026:** the table now excludes each ArguAna query’s own text from the results. The original counts were 318 lost hits for MPNet and 214 for the reranker. Thanks to John6666, who [found it](https://discuss.huggingface.co/t/a-reranker-left-recall-10-identical-and-214-of-1-388-queries-lost-their-evidence/194610/4). [Details](research/rank-v4/README.md#correction-december-26-2026)
 
 ## Limitations
 
@@ -296,6 +297,8 @@ The first row uses SQuAD questions and the other two use five BEIR datasets. Eac
 Bug reports, adapters and examples are welcome. Start with the [contributing guide](CONTRIBUTING.md) or a [good first issue](https://github.com/danielfullsite/memora-checks/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). For help, use [Discussions](https://github.com/danielfullsite/memora-checks/discussions). Report vulnerabilities through the [security policy](SECURITY.md).
 
 Ran it on your own project? [Tell us what it found](https://github.com/danielfullsite/memora-checks/issues/new?template=tried-it.yml), also when it found nothing or did not run. To hear about new versions, choose **Watch → Custom → Releases** at the top of this page. Each version is in the [changelog](CHANGELOG.md), and [what comes next](CONTRIBUTING.md#what-comes-next) is in the contributing guide.
+
+If this helped you catch a lost source, star Memora Checks to find it again.
 
 ## License
 
