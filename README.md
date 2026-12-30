@@ -8,12 +8,15 @@
 </p>
 
 <p align="center">
-  For developers whose app looks up documents before an AI answers. After you change the embedding model, chunking, reranker or index, Memora Checks compares both versions question by question and names the ones that lost their source.
+  After a LanceDB upgrade, <strong>282 of 300</strong> questions found their source in the top five, up from 278.
+  <a href="examples/lancedb-upgrade/eight-losses.md">Eight questions lost theirs.</a>
+  Memora Checks shows which ones when you change your index, embeddings, chunking or reranker.
 </p>
 
 <p align="center">
-  <a href="https://danielfullsite.github.io/memora-checks/try/#en/one"><strong>Try one question</strong></a> · <a href="https://danielfullsite.github.io/memora-checks/try/#en/resume">Reopen a saved pair</a><br>
-  Compare two rankings in your browser with anonymous IDs. No install or account.
+  <a href="https://memora.services/try?lang=en&amp;utm_source=github#one"><strong>Check one source today</strong></a> · <a href="https://danielfullsite.github.io/memora-checks/try/#en/one">Compare two rankings</a> · <a href="https://danielfullsite.github.io/memora-checks/try/#en/resume">Reopen a saved pair</a><br>
+  Only have today's result? Enter anonymous labels for the expected and returned sources.
+  Choose <strong>Save baseline</strong> to <a href="https://memora.services/try?lang=en&amp;utm_source=github#pair">check again after an update</a>. No install or account.
 </p>
 
 <p align="center">
@@ -34,8 +37,10 @@
   English · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a>
 </p>
 
+**Got stuck?** [Tell us which step](https://github.com/danielfullsite/memora-checks/issues/159) or reply **first try** for help. Keep queries, files and IDs private.
+
 <details>
-<summary>Check one change in your own app · free pilot</summary>
+<summary>How to compare two rankings and review a change with your team</summary>
 
 Have results from two versions? [Compare one question](https://danielfullsite.github.io/memora-checks/try/#en/one) with the rankings you already have. [See an example](https://danielfullsite.github.io/memora-checks/try/#en).
 
@@ -43,7 +48,9 @@ Have results from two versions? [Compare one question](https://danielfullsite.gi
 2. Enter the rankings and set `k` to the number of results your app uses. For example, with `k = 2`, source `D2` drops out when `D2 D1 D3` becomes `D1 D3 D2`.
 3. Confirm the method and choose **Compare locally**. Use **Save pair with IDs** to check the next update. Keep that file private.
 
-Want help with two changes? [Request a free pilot](https://github.com/danielfullsite/memora-checks/issues/159) with just your workflow, reviewer role and possible start week. Leave out questions, files and IDs.
+Did the report affect a release? [Share your decision](https://github.com/danielfullsite/memora-checks/issues/new?template=tried-it.yml) using counts only. If the check helped, star **Memora Checks** to find it before your next update.
+
+The [30-day pilot](https://github.com/danielfullsite/memora-checks/issues/159) covers one workflow, one reviewer and two reviews for each of three teams at no charge. Custom development, private service code and ongoing support are outside the pilot.
 
 </details>
 

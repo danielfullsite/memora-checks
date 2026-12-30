@@ -8,12 +8,15 @@
 </p>
 
 <p align="center">
-  Para quien desarrolla aplicaciones que buscan en documentos antes de que una IA responda. Después de cambiar el modelo de embeddings, la forma de partir los textos, el reranker o el índice, Memora Checks compara las dos versiones pregunta por pregunta y nombra las que perdieron su fuente.
+  Tras actualizar LanceDB, <strong>282 de 300</strong> preguntas encontraron su fuente entre los cinco primeros resultados. Antes eran 278.
+  <a href="examples/lancedb-upgrade/eight-losses.md">Ocho preguntas perdieron la suya.</a>
+  Memora Checks te dice cuáles cuando cambias el índice, los embeddings, la división de textos o el reranker.
 </p>
 
 <p align="center">
-  <a href="https://danielfullsite.github.io/memora-checks/try/#es/one"><strong>Probar una pregunta</strong></a> · <a href="https://danielfullsite.github.io/memora-checks/try/#es/resume">Abrir un par guardado</a><br>
-  Compara dos listas con alias anónimos en tu navegador. Sin instalación ni cuenta.
+  <a href="https://memora.services/try?lang=es&amp;utm_source=github#one"><strong>Comprobar una fuente hoy</strong></a> · <a href="https://danielfullsite.github.io/memora-checks/try/#es/one">Comparar dos listas</a> · <a href="https://danielfullsite.github.io/memora-checks/try/#es/resume">Abrir un par guardado</a><br>
+  ¿Solo tienes el resultado de hoy? Usa alias para la fuente esperada y la obtenida.
+  Elige <strong>Guardar referencia</strong> para <a href="https://memora.services/try?lang=es&amp;utm_source=github#pair">repetir la prueba tras un cambio</a>. Sin instalación ni cuenta.
 </p>
 
 <p align="center">
@@ -34,8 +37,10 @@
   <a href="README.md">English</a> · Español · <a href="README.pt-BR.md">Português</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a>
 </p>
 
+**¿Dónde te atascaste?** [Cuéntanos en qué paso](https://github.com/danielfullsite/memora-checks/issues/159) o escribe **primera prueba** para pedir ayuda. Omite consultas, archivos e identificadores.
+
 <details>
-<summary>Prueba un cambio en tu aplicación · piloto gratuito</summary>
+<summary>Cómo comparar dos listas y revisar un cambio en equipo</summary>
 
 ¿Ya tienes dos versiones? [Compara una pregunta](https://danielfullsite.github.io/memora-checks/try/#es/one) con los resultados que guardaste. [Ver un ejemplo](https://danielfullsite.github.io/memora-checks/try/#es).
 
@@ -43,7 +48,9 @@
 2. Escribe las dos listas en orden y ajusta `k` al número de resultados que usa tu aplicación. Por ejemplo, con `k = 2`, la fuente `D2` queda fuera cuando `D2 D1 D3` cambia a `D1 D3 D2`.
 3. Confirma el método y elige **Comparar en local**. Usa **Guardar par con identificadores** para revisar el siguiente cambio. Conserva ese archivo en privado.
 
-¿Quieres ayuda con dos cambios? [Solicita el piloto gratuito](https://github.com/danielfullsite/memora-checks/issues/159) indicando solo el flujo, el rol de quien revisa y una posible semana de inicio. Omite preguntas, archivos e identificadores.
+¿Influyó el informe en una publicación? [Cuéntanos qué decidiste](https://github.com/danielfullsite/memora-checks/issues/new?template=tried-it.yml) solo con cifras. Si te sirvió, dale una estrella a **Memora Checks** para encontrarlo en tu próxima actualización.
+
+El [piloto de 30 días](https://github.com/danielfullsite/memora-checks/issues/159) ofrece a tres equipos un flujo, un revisor y dos revisiones sin costo. Quedan fuera el desarrollo a medida, el código privado del servicio y el soporte continuo.
 
 </details>
 
