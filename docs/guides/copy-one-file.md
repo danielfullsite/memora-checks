@@ -39,6 +39,18 @@ If the results file is committed, compare it with an earlier commit instead of k
 python tools/memora_ranked.py --baseline-from-git HEAD~1 results.jsonl --k 5
 ```
 
+## Node.js
+
+The same comparison is one file for Node.js 20 or later, with the same ranked comparison and exit codes:
+
+```sh
+mkdir -p tools
+curl -fsSL https://raw.githubusercontent.com/danielfullsite/memora-checks/main/examples/ranked/ranked_diff.mjs -o tools/memora_ranked.mjs
+node tools/memora_ranked.mjs last-night.jsonl tonight.jsonl --k 5
+```
+
+Keep the `.mjs` ending, so that Node.js reads it as a module. You can also import from it, for example `import { record } from "./tools/memora_ranked.mjs"`. The file is generated: [`scripts/build-single-file.mjs`](../../scripts/build-single-file.mjs) joins the two source files of the package.
+
 ## Update it
 
 Copy the file again from a newer [release](https://github.com/danielfullsite/memora-checks/releases) and read the diff. Nothing updates by itself. `python tools/memora_ranked.py --version` prints the copied file's version.
