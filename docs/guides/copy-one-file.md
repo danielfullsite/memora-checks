@@ -41,7 +41,7 @@ python tools/memora_ranked.py --baseline-from-git HEAD~1 results.jsonl --k 5
 
 ## Node.js
 
-The same comparison is one file for Node.js 20 or later, with the same options and exit codes:
+The same comparison is one file for Node.js 20 or later, with the same ranked comparison and exit codes:
 
 ```sh
 mkdir -p tools
