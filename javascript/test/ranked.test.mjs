@@ -443,6 +443,15 @@ test("Markdown and JSON flags conflict", () => {
   assert.equal(result.stdout, "");
 });
 
+test("demo JSON prints the result as JSON", () => {
+  const result = run(process.execPath, [cli, "--demo", "--json"]);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, "");
+  const parsed = JSON.parse(result.stdout);
+  assert.deepEqual([parsed.k, parsed.scored], [2, 2]);
+  assert.deepEqual(parsed.worse[0].lost, [{ source: "returns-v2", before: 1, after: 3 }]);
+});
+
 test("mismatched questions name missing counts, JSON examples, and --common like Python", () => {
   const pythonCommand = process.platform === "win32" ? "python" : "python3";
   const qFirst = 'only in "first"\nline 2';

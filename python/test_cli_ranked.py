@@ -115,6 +115,13 @@ class RankedCommand(unittest.TestCase):
         self.assertEqual((code, out), (2, ""))
         self.assertIn("choose --json or --format markdown, not both", err)
 
+    def test_demo_json_prints_the_result_as_json(self):
+        code, out, err = self.run_cli("--demo", "--json")
+        result = json.loads(out)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual((result["k"], result["scored"]), (2, 2))
+        self.assertEqual(result["worse"][0]["lost"], [{"source": "returns-v2", "before": 1, "after": 3}])
+
     def test_csv_preserves_question_order_and_exact_ranked_cells(self):
         with tempfile.TemporaryDirectory() as tmp:
             a, b = (Path(tmp) / name for name in ("a.jsonl", "b.jsonl"))
