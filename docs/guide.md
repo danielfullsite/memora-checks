@@ -199,6 +199,26 @@ repos:
         always_run: true
 ```
 
+For a Node project that does not want a Python package in its hook, take the same local form with `language: node`:
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: memora-checks
+        name: memora-checks (paired retrieval regression check)
+        language: node
+        additional_dependencies: ["memora-checks@0.1.27"]
+        entry: memora-checks
+        args: ["--baseline-from-git", "HEAD", "results.jsonl", "--k", "5"]
+        pass_filenames: false
+        always_run: true
+```
+
+pre-commit installs the package in its own Node environment, so nothing is added to your project's `package.json`; if the machine has no suitable Node, pin one with `language_version`. The Node CLI has supported `--baseline-from-git` since 0.1.17 (#151), so the hook compares the committed `results.jsonl` with the one in the working tree and keeps no second file, the same as the Python forms above.
+
+The hook only compares two snapshots of `results.jsonl`; it never runs your retriever itself. `--baseline-from-git HEAD` loads the committed file as the baseline, and the positional `results.jsonl` is the working-tree copy it is compared against. That makes one step load-bearing: after every change to the retriever or the documents it reads, run a fresh check, write its output over `results.jsonl`, and stage that file together with the code change. If the retrieval code changes but the working-tree `results.jsonl` stays old, the hook compares two identical snapshots and passes — even though a fresh run would have lost sources. The exit code only means "the staged snapshot is no worse than the committed one", which is meaningful only when the staged snapshot was produced by the code you are committing.
+
 On your next distinct knowledge update, repeat the comparison before releasing. Only promote a reviewed candidate to the new baseline after the release decision. Keep the reviewed label set and baseline version associated with that decision. Once the local workflow is reliable, run the same command as part of your CI tests and verify that nonzero exit codes fail the job before depending on it as a release gate. A passing retrieval check is only one condition for release; generated-answer quality and other application tests still matter.
 
 Need help? [Request free, asynchronous integration guidance](https://github.com/danielfullsite/memora-checks/issues/4). Tell us only your framework and where you're blocked (install, export, compare, release, or CI). You can keep your project and evaluation data private. Optionally report which milestone you reached: installation, synthetic example, first own-project comparison, a second distinct knowledge update, or a verified CI check. Share aggregate counts only and omit project-identifying details if you prefer. You do not need to post anything to use the local CLI.
