@@ -62,6 +62,9 @@ capture("before.jsonl", before)
 capture("after.jsonl", after)
 ```
 
+In Haystack 3.x, use `Document(content=text)` rather than `Document(text)`:
+the first positional argument corresponds to the document ID, not its content.
+
 ## 2. Record the baseline
 
 The first call to `capture` builds the original index and records up to five source
