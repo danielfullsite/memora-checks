@@ -6,6 +6,7 @@ Each guide is the same five-step procedure applied to one kind of change. Pick t
 |---|---|
 | Swap the embedding model | [Test retrieval after changing the embedding model](embedding-model-change.md) |
 | Change anything behind a LangChain retriever | [Test a LangChain retriever after changing the embedding model](langchain-retriever.md) |
+| Change anything behind a Haystack retriever | [Test a Haystack retriever after a change](haystack-retriever.md) |
 | Reindex, or update documents in the index | [Test retrieval after a reindex](reindex.md) |
 | Change chunk size or chunking strategy | [Test retrieval after changing chunking](chunking-change.md) |
 | Add or swap a reranker | [Test retrieval after adding a reranker](reranker-change.md) |
